@@ -1,0 +1,24 @@
+User-agent: *
+Allow: /
+
+# Disallow admin and private areas
+Disallow: /admin/
+Disallow: /settings/
+Disallow: /profile/
+Disallow: /partner/dashboard/
+Disallow: /partner/analytics/
+
+# Crawl-delay directive
+Crawl-delay: 1
+
+# Additional directives for specific bots
+User-agent: Googlebot
+Allow: /
+Disallow: /admin/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin/
+
+# Sitemap
+Sitemap: https://vela.com/sitemap.xml
