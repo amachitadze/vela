@@ -1,0 +1,601 @@
+"use client"
+
+import type React from "react"
+
+import { useState, useEffect } from "react"
+import { useParams, useRouter } from "next/navigation"
+import Image from "next/image"
+import Link from "next/link"
+import {
+  ArrowLeft,
+  Clock,
+  ChefHat,
+  Users,
+  Star,
+  Heart,
+  Share2,
+  MessageCircle,
+  Printer,
+  Bookmark,
+  ShoppingCart,
+  ExternalLink,
+} from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
+import { Textarea } from "@/components/ui/textarea"
+import { useToast } from "@/components/ui/use-toast"
+import { useAuthStore } from "@/lib/auth-store"
+import { useTranslation } from "@/lib/translations"
+import { useAppStore } from "@/lib/store"
+
+// Mock recipe data
+const mockRecipes = [
+  {
+    id: "1",
+    title: "Mediterranean Olive Oil Pasta",
+    image: "/placeholder.svg?height=500&width=800",
+    prepTime: 15,
+    cookTime: 10,
+    totalTime: 25,
+    servings: 4,
+    difficulty: "Easy",
+    description:
+      "A simple and delicious pasta dish with extra virgin olive oil, garlic, and fresh herbs. Perfect for a quick weeknight dinner or a light lunch.",
+    author: {
+      name: "Chef Maria",
+      image: "/placeholder.svg?height=50&width=50",
+      verified: true,
+      bio: "Professional chef specializing in Mediterranean cuisine",
+    },
+    date: "2023-04-15",
+    tags: ["pasta", "mediterranean", "quick", "vegetarian"],
+    featured: true,
+    promoted: true,
+    ingredients: [
+      "400g spaghetti or linguine",
+      "1/2 cup extra virgin olive oil",
+      "6 cloves garlic, thinly sliced",
+      "1/2 teaspoon red pepper flakes",
+      "1/4 cup fresh parsley, chopped",
+      "2 tablespoons fresh basil, chopped",
+      "Zest of 1 lemon",
+      "2 tablespoons lemon juice",
+      "1/2 cup grated Parmesan cheese",
+      "Salt and freshly ground black pepper to taste",
+    ],
+    instructions: [
+      "Bring a large pot of salted water to a boil. Cook pasta according to package instructions until al dente.",
+      "While pasta is cooking, heat olive oil in a large skillet over medium-low heat.",
+      "Add sliced garlic and red pepper flakes to the oil and cook gently until garlic is golden but not browned, about 2-3 minutes.",
+      "Reserve 1/2 cup of pasta cooking water, then drain the pasta.",
+      "Add the pasta to the skillet with the garlic oil, along with the reserved pasta water, lemon zest, and lemon juice. Toss to coat.",
+      "Remove from heat and add the fresh herbs and Parmesan cheese. Toss again until well combined.",
+      "Season with salt and freshly ground black pepper to taste.",
+      "Serve immediately with additional Parmesan cheese if desired.",
+    ],
+    nutritionInfo: {
+      calories: 450,
+      fat: 22,
+      carbs: 52,
+      protein: 12,
+      fiber: 3,
+      sugar: 2,
+    },
+    tips: [
+      "For the best flavor, use high-quality extra virgin olive oil.",
+      "Don't overcook the garlic as it can become bitter.",
+      "This dish is best served immediately while hot.",
+      "For a protein boost, add grilled chicken or shrimp.",
+    ],
+    rating: 4.8,
+    likes: 128,
+    reviews: [
+      {
+        id: "r1",
+        user: {
+          name: "Laura M.",
+          image: "/placeholder.svg?height=40&width=40",
+        },
+        rating: 5,
+        comment: "Absolutely delicious! So simple yet so flavorful. This will be a regular in our house.",
+        date: "2023-05-10",
+      },
+      {
+        id: "r2",
+        user: {
+          name: "David K.",
+          image: "/placeholder.svg?height=40&width=40",
+        },
+        rating: 4,
+        comment: "Great recipe! I added some cherry tomatoes and it was perfect.",
+        date: "2023-04-28",
+      },
+      {
+        id: "r3",
+        user: {
+          name: "Sofia R.",
+          image: "/placeholder.svg?height=40&width=40",
+        },
+        rating: 5,
+        comment: "So easy and tasty! My kids loved it too.",
+        date: "2023-04-20",
+      },
+    ],
+    relatedProducts: [
+      {
+        id: "p1",
+        name: "Premium Extra Virgin Olive Oil",
+        image: "/placeholder.svg?height=100&width=100",
+        price: 12.99,
+        url: "/product/1",
+      },
+      {
+        id: "p2",
+        name: "Organic Spaghetti",
+        image: "/placeholder.svg?height=100&width=100",
+        price: 3.49,
+        url: "/product/2",
+      },
+      {
+        id: "p3",
+        name: "Parmesan Cheese",
+        image: "/placeholder.svg?height=100&width=100",
+        price: 5.99,
+        url: "/product/3",
+      },
+    ],
+  },
+]
+
+export default function RecipePage() {
+  const params = useParams()
+  const router = useRouter()
+  const { toast } = useToast()
+  const { isAuthenticated, user } = useAuthStore()
+  const { t } = useTranslation()
+  const { addToSavedRecipes, isSavedRecipe, removeSavedRecipe } = useAppStore()
+  const [recipe, setRecipe] = useState<any>(null)
+  const [loading, setLoading] = useState(true)
+  const [userRating, setUserRating] = useState(0)
+  const [comment, setComment] = useState("")
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
+  const [likeCount, setLikeCount] = useState(0)
+
+  useEffect(() => {
+    // In a real app, we would fetch this from an API
+    const foundRecipe = mockRecipes.find((r) => r.id === params.id)
+    setRecipe(foundRecipe)
+
+    if (foundRecipe) {
+      setLikeCount(foundRecipe.likes || 0)
+
+      // Check if this recipe is saved
+      if (isAuthenticated) {
+        const saved = isSavedRecipe(foundRecipe.id)
+        setIsSaved(saved)
+      }
+    }
+
+    setLoading(false)
+  }, [params.id, isAuthenticated, isSavedRecipe])
+
+  const handleRating = (rating: number) => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to rate recipes",
+        variant: "destructive",
+      })
+      return
+    }
+    setUserRating(rating)
+  }
+
+  const handleSubmitComment = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to comment",
+        variant: "destructive",
+      })
+      return
+    }
+    if (!comment.trim()) {
+      toast({
+        title: "Empty comment",
+        description: "Please write something before submitting",
+        variant: "destructive",
+      })
+      return
+    }
+
+    // In a real app, we would send this to an API
+    toast({
+      title: "Comment submitted",
+      description: "Your comment has been posted successfully",
+    })
+    setComment("")
+  }
+
+  const toggleFavorite = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to like recipes",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const newIsFavorite = !isFavorite
+    setIsFavorite(newIsFavorite)
+
+    // Update like count
+    setLikeCount((prevCount) => (newIsFavorite ? prevCount + 1 : prevCount - 1))
+
+    toast({
+      title: newIsFavorite ? "Recipe liked" : "Like removed",
+      description: newIsFavorite ? "You liked this recipe" : "You removed your like from this recipe",
+    })
+  }
+
+  const toggleSaved = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to save recipes",
+        variant: "destructive",
+      })
+      return
+    }
+
+    const newIsSaved = !isSaved
+    setIsSaved(newIsSaved)
+
+    if (recipe) {
+      if (newIsSaved) {
+        addToSavedRecipes(recipe)
+        toast({
+          title: "Recipe saved",
+          description: "This recipe has been added to your saved recipes",
+        })
+      } else {
+        removeSavedRecipe(recipe.id)
+        toast({
+          title: "Recipe removed",
+          description: "This recipe has been removed from your saved recipes",
+        })
+      }
+    }
+  }
+
+  const addIngredientsToList = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Authentication required",
+        description: "Please log in to add ingredients to your shopping list",
+        variant: "destructive",
+      })
+      return
+    }
+    toast({
+      title: "Ingredients added",
+      description: "All ingredients have been added to your shopping list",
+    })
+  }
+
+  const printRecipe = () => {
+    window.print()
+  }
+
+  if (loading) {
+    return <div className="container mx-auto px-4 py-8">{t ? t("common.loading") : "Loading..."}</div>
+  }
+
+  if (!recipe) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <h1 className="text-2xl font-bold">{t ? t("common.not_found") : "Recipe not found"}</h1>
+        <Link href="/blog" className="text-green-600 hover:underline">
+          {t ? t("common.back") : "Back to blog"}
+        </Link>
+      </div>
+    )
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Link href="/blog" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        {t ? t("common.back") : "Back to blog"}
+      </Link>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <div className="lg:col-span-2">
+          <div className="relative aspect-video w-full mb-6 rounded-lg overflow-hidden">
+            <Image src={recipe.image || "/placeholder.svg"} alt={recipe.title} fill className="object-cover" />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between mb-6">
+            <h1 className="text-3xl font-bold mb-2 w-full">{recipe.title}</h1>
+
+            <div className="flex items-center">
+              <div className="flex items-center mr-4">
+                {[...Array(5)].map((_, i) => (
+                  <Star
+                    key={i}
+                    className="h-5 w-5"
+                    fill={i < Math.floor(recipe.rating) ? "gold" : "none"}
+                    color={i < Math.floor(recipe.rating) ? "gold" : "gray"}
+                  />
+                ))}
+                <span className="ml-2 text-sm font-medium">{recipe.rating}</span>
+              </div>
+              <span className="text-sm text-muted-foreground">({recipe.reviews.length} reviews)</span>
+            </div>
+
+            <div className="flex items-center gap-2 mt-4">
+              <Button variant="outline" size="sm" onClick={toggleFavorite} className="flex items-center gap-1">
+                <Heart className={`h-4 w-4 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
+                <span className="font-medium">{likeCount}</span>
+              </Button>
+              <Button variant="outline" size="sm" onClick={toggleSaved}>
+                <Bookmark className={`mr-2 h-4 w-4 ${isSaved ? "fill-green-500 text-green-500" : ""}`} />
+                {isSaved ? "Saved" : "Save"}
+              </Button>
+              <Button variant="outline" size="sm" onClick={printRecipe}>
+                <Printer className="mr-2 h-4 w-4" />
+                Print
+              </Button>
+              <Button variant="outline" size="sm">
+                <Share2 className="mr-2 h-4 w-4" />
+                Share
+              </Button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 mb-6">
+            <div className="flex items-center">
+              <Clock className="h-5 w-5 mr-2 text-green-600" />
+              <div>
+                <p className="text-sm font-medium">Total Time</p>
+                <p className="text-sm">{recipe.totalTime} mins</p>
+              </div>
+            </div>
+            <div className="flex items-center">
+              <ChefHat className="h-5 w-5 mr-2 text-green-600" />
+              <div>
+                <p className="text-sm font-medium">Difficulty</p>
+                <p className="text-sm">{recipe.difficulty}</p>
+              </div>
+            </div>
+            <div className="flex items-center">
+              <Users className="h-5 w-5 mr-2 text-green-600" />
+              <div>
+                <p className="text-sm font-medium">Servings</p>
+                <p className="text-sm">{recipe.servings}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-8">
+            <p className="text-lg mb-4">{recipe.description}</p>
+            <div className="flex items-center mb-6">
+              <div className="relative h-10 w-10 rounded-full overflow-hidden mr-3">
+                <Image
+                  src={recipe.author.image || "/placeholder.svg"}
+                  alt={recipe.author.name}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <p className="font-medium flex items-center">
+                  {recipe.author.name}
+                  {recipe.author.verified && (
+                    <Badge variant="outline" className="ml-1 h-4 px-1 text-xs bg-blue-50 text-blue-600 border-blue-200">
+                      ✓
+                    </Badge>
+                  )}
+                </p>
+                <p className="text-sm text-muted-foreground">{recipe.author.bio}</p>
+              </div>
+            </div>
+          </div>
+
+          <Tabs defaultValue="instructions" className="mb-8">
+            <TabsList>
+              <TabsTrigger value="instructions">Instructions</TabsTrigger>
+              <TabsTrigger value="ingredients">Ingredients</TabsTrigger>
+              <TabsTrigger value="nutrition">Nutrition</TabsTrigger>
+              <TabsTrigger value="tips">Chef's Tips</TabsTrigger>
+            </TabsList>
+            <TabsContent value="instructions" className="p-4 border rounded-lg mt-2">
+              <ol className="list-decimal pl-5 space-y-4">
+                {recipe.instructions.map((instruction, index) => (
+                  <li key={index} className="pl-2">
+                    {instruction}
+                  </li>
+                ))}
+              </ol>
+            </TabsContent>
+            <TabsContent value="ingredients" className="p-4 border rounded-lg mt-2">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-medium">Ingredients for {recipe.servings} servings</h3>
+                <Button onClick={addIngredientsToList} className="bg-green-600 hover:bg-green-700">
+                  <ShoppingCart className="mr-2 h-4 w-4" />
+                  Add to Shopping List
+                </Button>
+              </div>
+              <ul className="space-y-2">
+                {recipe.ingredients.map((ingredient, index) => (
+                  <li key={index} className="flex items-center">
+                    <div className="h-2 w-2 rounded-full bg-green-500 mr-3"></div>
+                    {ingredient}
+                  </li>
+                ))}
+              </ul>
+            </TabsContent>
+            <TabsContent value="nutrition" className="p-4 border rounded-lg mt-2">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Calories</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.calories} kcal</p>
+                </div>
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Fat</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.fat}g</p>
+                </div>
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Carbs</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.carbs}g</p>
+                </div>
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Protein</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.protein}g</p>
+                </div>
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Fiber</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.fiber}g</p>
+                </div>
+                <div className="p-3 border rounded-lg">
+                  <p className="text-sm text-muted-foreground">Sugar</p>
+                  <p className="text-lg font-bold">{recipe.nutritionInfo.sugar}g</p>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground mt-4">
+                * Percent Daily Values are based on a 2,000 calorie diet. Your daily values may be higher or lower
+                depending on your calorie needs.
+              </p>
+            </TabsContent>
+            <TabsContent value="tips" className="p-4 border rounded-lg mt-2">
+              <ul className="space-y-3">
+                {recipe.tips.map((tip, index) => (
+                  <li key={index} className="flex items-start">
+                    <ChefHat className="h-5 w-5 mr-2 text-green-600 mt-0.5" />
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </TabsContent>
+          </Tabs>
+
+          <div className="mb-8">
+            <h2 className="text-2xl font-semibold mb-4">Reviews</h2>
+            <div className="mb-6">
+              <div className="flex items-center mb-4">
+                <h3 className="font-medium mr-4">Rate this recipe:</h3>
+                <div className="flex">
+                  {[1, 2, 3, 4, 5].map((rating) => (
+                    <button key={rating} type="button" onClick={() => handleRating(rating)} className="p-1">
+                      <Star
+                        className="h-6 w-6"
+                        fill={rating <= userRating ? "gold" : "none"}
+                        color={rating <= userRating ? "gold" : "gray"}
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <form onSubmit={handleSubmitComment}>
+                <Textarea
+                  placeholder="Share your thoughts or modifications..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  className="mb-2"
+                />
+                <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Post Comment
+                </Button>
+              </form>
+            </div>
+            <Separator className="my-6" />
+            <div className="space-y-6">
+              {recipe.reviews.map((review: any) => (
+                <div key={review.id} className="border-b pb-6 last:border-0">
+                  <div className="flex items-center mb-2">
+                    <div className="relative h-8 w-8 rounded-full overflow-hidden mr-3">
+                      <Image
+                        src={review.user.image || "/placeholder.svg"}
+                        alt={review.user.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="font-medium">{review.user.name}</p>
+                      <p className="text-xs text-muted-foreground">{review.date}</p>
+                    </div>
+                  </div>
+                  <div className="flex mb-2">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="h-4 w-4"
+                        fill={i < review.rating ? "gold" : "none"}
+                        color={i < review.rating ? "gold" : "gray"}
+                      />
+                    ))}
+                  </div>
+                  <p>{review.comment}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-1">
+          <div className="sticky top-24">
+            <div className="border rounded-lg p-6 mb-6">
+              <h3 className="font-medium mb-4">Ingredients You May Need</h3>
+              <div className="space-y-4">
+                {recipe.relatedProducts.map((product: any) => (
+                  <Link
+                    key={product.id}
+                    href={product.url}
+                    className="flex items-center hover:bg-gray-50 p-2 rounded-lg"
+                  >
+                    <div className="relative h-16 w-16 rounded-md overflow-hidden mr-3">
+                      <Image
+                        src={product.image || "/placeholder.svg"}
+                        alt={product.name}
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium">{product.name}</p>
+                      <p className="text-green-600 font-bold">${product.price.toFixed(2)}</p>
+                    </div>
+                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                  </Link>
+                ))}
+              </div>
+              <Button className="w-full mt-4 bg-green-600 hover:bg-green-700" onClick={addIngredientsToList}>
+                <ShoppingCart className="mr-2 h-4 w-4" />
+                Add All to List
+              </Button>
+            </div>
+
+            <div className="border rounded-lg p-6">
+              <h3 className="font-medium mb-4">Tags</h3>
+              <div className="flex flex-wrap gap-2">
+                {recipe.tags.map((tag: string) => (
+                  <Badge key={tag} variant="secondary" className="capitalize">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

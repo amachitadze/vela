@@ -1,0 +1,268 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import Link from "next/link"
+import { ArrowLeft, Save, Trash2 } from "lucide-react"
+import { useRouter } from "next/navigation"
+
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from "@/components/ui/use-toast"
+import { useAuthStore } from "@/lib/auth-store"
+// Import the SubscriptionSettings component
+import { SubscriptionSettings } from "@/components/subscription-settings"
+
+const languages = [
+  { code: "ka", name: "🇬🇪 ქართული", value: "georgian" },
+  { code: "en", name: "🇺🇸 English", value: "english" },
+  { code: "es", name: "🇪🇸 Spanish", value: "spanish" },
+]
+
+export default function SettingsPage() {
+  const [notifications, setNotifications] = useState({
+    priceAlerts: true,
+    orderUpdates: true,
+    promotions: false,
+  })
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const { toast } = useToast()
+
+  const { user, isAuthenticated } = useAuthStore()
+  const router = useRouter()
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!isAuthenticated) {
+      router.push("/login")
+    }
+  }, [isAuthenticated, router])
+
+  // Don't render anything if not authenticated
+  if (!isAuthenticated || !user) {
+    return null
+  }
+
+  const handleSaveSettings = () => {
+    toast({
+      title: "Settings saved",
+      description: "Your settings have been updated successfully.",
+    })
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Link href="/" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back to home
+      </Link>
+
+      <div className="max-w-3xl mx-auto">
+        <h1 className="text-3xl font-bold mb-6">Settings</h1>
+
+        <Tabs defaultValue="account" className="mb-8">
+          {/* Add "Subscription" to TabsList (between "Account" and "Notifications") */}
+          <TabsList className="grid grid-cols-4 mb-4">
+            <TabsTrigger value="account">Account</TabsTrigger>
+            <TabsTrigger value="subscription">Subscription</TabsTrigger>
+            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+            <TabsTrigger value="privacy">Privacy</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="account">
+            <Card>
+              <CardHeader>
+                <CardTitle>Account Information</CardTitle>
+                <CardDescription>Update your account details</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" defaultValue={user.name} />
+                  </div>
+                  <div>
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" defaultValue={user.email} />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input id="phone" defaultValue={user.phone || ""} />
+                  </div>
+                  <div>
+                    <Label htmlFor="language">Language</Label>
+                    <select id="language" className="w-full p-2 border rounded-md">
+                      {languages.map((language) => (
+                        <option key={language.code} value={language.value}>
+                          {language.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-span-1 md:col-span-2">
+                    <Label htmlFor="address">Address</Label>
+                    <Input id="address" defaultValue={user.address || ""} />
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter className="flex justify-between border-t pt-4">
+                <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" className="text-red-500 hover:text-red-700 hover:bg-red-50">
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      Delete Account
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This action cannot be undone. This will permanently delete your account and remove your data
+                        from our servers.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction className="bg-red-500 hover:bg-red-600">Delete Account</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Changes
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+
+          {/* Add a new TabsContent for the subscription tab (after "account" TabsContent) */}
+          <TabsContent value="subscription">
+            <SubscriptionSettings />
+          </TabsContent>
+
+          <TabsContent value="notifications">
+            <Card>
+              <CardHeader>
+                <CardTitle>Notification Preferences</CardTitle>
+                <CardDescription>Manage how you receive notifications</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Price Drop Alerts</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Get notified when prices drop for your favorite items
+                      </p>
+                    </div>
+                    <Switch
+                      checked={notifications.priceAlerts}
+                      onCheckedChange={(checked) => setNotifications({ ...notifications, priceAlerts: checked })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Order Updates</h3>
+                      <p className="text-sm text-muted-foreground">Receive updates about your orders</p>
+                    </div>
+                    <Switch
+                      checked={notifications.orderUpdates}
+                      onCheckedChange={(checked) => setNotifications({ ...notifications, orderUpdates: checked })}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Promotions and Deals</h3>
+                      <p className="text-sm text-muted-foreground">Get notified about special offers and promotions</p>
+                    </div>
+                    <Switch
+                      checked={notifications.promotions}
+                      onCheckedChange={(checked) => setNotifications({ ...notifications, promotions: checked })}
+                    />
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter className="border-t pt-4">
+                <Button className="w-full bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Preferences
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="privacy">
+            <Card>
+              <CardHeader>
+                <CardTitle>Privacy Settings</CardTitle>
+                <CardDescription>Manage your privacy preferences</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Search History</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Save your search history for better recommendations
+                      </p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Location Services</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Allow access to your location for nearby store information
+                      </p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium">Data Analytics</h3>
+                      <p className="text-sm text-muted-foreground">
+                        Allow anonymous usage data to improve our services
+                      </p>
+                    </div>
+                    <Switch defaultChecked />
+                  </div>
+                </div>
+
+                <div className="border-t pt-4">
+                  <Button variant="outline" className="w-full">
+                    Download My Data
+                  </Button>
+                </div>
+              </CardContent>
+              <CardFooter className="border-t pt-4">
+                <Button className="w-full bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                  <Save className="mr-2 h-4 w-4" />
+                  Save Privacy Settings
+                </Button>
+              </CardFooter>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  )
+}
