@@ -31,10 +31,27 @@ const config = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#1c9f4d", // VELA main green
-          light: "#4ad077", // Lighter shade for hover states
-          dark: "#107a3a", // Darker shade for active states
+          // VELA green, tuned so white text and green text on white meet WCAG AA (5.2:1)
+          DEFAULT: "#147d3c",
+          light: "#1c9f4d", // original VELA brand green (icons, large accents)
+          dark: "#11672f", // hover / active
           foreground: "hsl(var(--primary-foreground))",
+        },
+        // One brand-aligned green scale for the whole app. Components use Tailwind's
+        // green-* utilities directly; overriding the scale keeps them consistent with
+        // `primary` and makes green-600 text/buttons accessible on white.
+        green: {
+          50: "#effaf3",
+          100: "#dbf3e3",
+          200: "#b7e6c8",
+          300: "#84d3a3",
+          400: "#4cb87a",
+          500: "#1c9f4d",
+          600: "#147d3c",
+          700: "#11672f",
+          800: "#0f5227",
+          900: "#0c4221",
+          950: "#052512",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -85,8 +102,13 @@ const config = {
         "accordion-up": "accordion-up 0.2s ease-out",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        heading: ["var(--font-playfair)", "Georgia", "serif"],
+        // Inter for Latin/Spanish, Noto Sans Georgian for Georgian script
+        sans: ["var(--font-inter)", "var(--font-georgian)", "system-ui", "sans-serif"],
+        heading: ["var(--font-inter)", "var(--font-georgian)", "system-ui", "sans-serif"],
+      },
+      boxShadow: {
+        card: "0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06)",
+        "card-hover": "0 4px 8px -2px rgb(16 24 40 / 0.08), 0 2px 4px -2px rgb(16 24 40 / 0.04)",
       },
     },
   },

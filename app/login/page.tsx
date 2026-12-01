@@ -52,13 +52,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-50">
-      <div className="w-full max-w-md space-y-8 bg-white p-8 rounded-lg shadow-md">
+    <div className="flex flex-col items-center justify-center bg-gradient-to-b from-green-50/70 to-background px-4 py-12 sm:py-16">
+      <div className="w-full max-w-md space-y-8 rounded-2xl border bg-white p-6 shadow-card sm:p-8">
         <div className="flex flex-col items-center justify-center text-center">
           <Link href="/" className="mb-6">
             <Logo size="lg" variant="default" withText asLink={false} />
           </Link>
-          <h2 className="text-2xl font-bold">Welcome Back</h2>
+          <h1 className="text-2xl font-bold">Welcome Back</h1>
           <p className="text-muted-foreground mt-2">Sign in to your VELA account</p>
         </div>
 
@@ -121,7 +121,11 @@ export default function LoginPage() {
             {isLoading ? "Signing in..." : "Sign in"}
           </Button>
 
-          {error && <div className="text-center text-sm text-red-500">{error}</div>}
+          {error && (
+            <div role="alert" className="text-center text-sm text-red-600">
+              {error}
+            </div>
+          )}
 
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">

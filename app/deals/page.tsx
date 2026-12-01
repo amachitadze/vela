@@ -73,7 +73,7 @@ export default function DealsPage() {
 
       <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="space-y-4">
         <div className="flex flex-col sm:flex-row justify-between gap-4">
-          <TabsList>
+          <TabsList className="max-w-full justify-start overflow-x-auto scrollbar-hide">
             <TabsTrigger value="all">All Offers</TabsTrigger>
             <TabsTrigger value="cashback">
               <Tag className="h-4 w-4 mr-2" />

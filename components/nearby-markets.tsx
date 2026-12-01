@@ -159,7 +159,7 @@ export default function NearbyMarkets() {
 
   return (
     <div className="relative">
-      <div className="flex justify-between items-center mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h2 className="text-2xl font-semibold flex items-center gap-2">
           <MapPin className="h-5 w-5 text-green-600" />
           Nearby Markets
@@ -177,7 +177,7 @@ export default function NearbyMarkets() {
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-9 w-9 rounded-full"
             onClick={() => scroll("left")}
             aria-label="Scroll left"
           >
@@ -186,7 +186,7 @@ export default function NearbyMarkets() {
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-9 w-9 rounded-full"
             onClick={() => scroll("right")}
             aria-label="Scroll right"
           >
@@ -204,11 +204,11 @@ export default function NearbyMarkets() {
 
       <div
         ref={scrollContainerRef}
-        className="flex overflow-x-auto pb-4 space-x-4 scrollbar-hide"
+        className="flex snap-x snap-mandatory scroll-px-1 gap-4 overflow-x-auto px-1 pb-4 pt-1 scrollbar-hide"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {markets.map((market) => (
-          <Card key={market.id} className="flex-shrink-0 w-64">
+          <Card key={market.id} className="w-64 flex-shrink-0 snap-start transition-shadow hover:shadow-card-hover">
             <CardContent className="p-4">
               <div className="flex items-center gap-3 mb-3">
                 <div className="relative w-12 h-12 rounded-full overflow-hidden bg-gray-100">

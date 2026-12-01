@@ -51,26 +51,30 @@ const deals = [
 
 export default function DailyDeals() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
       {deals.map((deal) => (
-        <Link key={deal.id} href={`/product/${deal.id}`}>
-          <Card className="overflow-hidden h-full hover:shadow-md transition-shadow">
+        <Link key={deal.id} href={`/product/${deal.id}`} className="group rounded-xl">
+          <Card className="h-full overflow-hidden transition-all group-hover:-translate-y-0.5 group-hover:shadow-card-hover">
             <div className="relative">
-              <Badge className="absolute top-2 right-2 bg-green-600 hover:bg-green-700">{deal.discount}% OFF</Badge>
+              <Badge className="absolute right-2 top-2 z-10 border-transparent bg-green-600 shadow-sm hover:bg-green-700">
+                {deal.discount}% OFF
+              </Badge>
               <Image
                 src={deal.image || "/placeholder.svg"}
                 alt={deal.title}
                 width={200}
                 height={200}
-                className="w-full h-48 object-cover"
+                className="h-32 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:h-48"
               />
             </div>
-            <CardContent className="p-4">
-              <h3 className="font-medium line-clamp-2 mb-2">{deal.title}</h3>
-              <div className="flex items-center justify-between">
+            <CardContent className="p-3 sm:p-4">
+              <h3 className="mb-2 line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 sm:min-h-[3rem] sm:text-base sm:leading-6">
+                {deal.title}
+              </h3>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-muted-foreground line-through text-sm">€{deal.originalPrice.toFixed(2)}</p>
-                  <p className="text-green-600 font-bold">€{deal.discountPrice.toFixed(2)}</p>
+                  <p className="text-base font-bold text-green-600 sm:text-lg">€{deal.discountPrice.toFixed(2)}</p>
                 </div>
                 <div className="text-xs text-muted-foreground flex items-center">
                   <Tag className="h-3 w-3 mr-1" />

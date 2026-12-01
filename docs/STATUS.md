@@ -58,6 +58,17 @@
 - გამოყენებულია: `components/protected-route.tsx`, `app/settings/page.tsx`, `app/loyalty-cards/page.tsx`; `app/register/page.tsx` — `router.push` render-იდან `useEffect`-ში.
 - შემოწმება (ბრაუზერი, სრული ჩატვირთვით): შესული პარტნიორი — `/partner/analytics`, `/partner/dashboard`, `/settings`, `/loyalty-cards`, `/admin/brand`, `/blog/new`, `/admin/marketplace/new` რჩება გვერდზე ✅ · გამოსული — `/partner/analytics`, `/settings`, `/loyalty-cards` → `/login` ✅ · უფლების გარეშე `/blog/new` → `/login` → `/` ✅ · `typecheck` 0, `build` ✅.
 
+## დიზაინის დახვეწა (branch `design/visual-polish`, 2026-12-01)
+- წესი: არაფერი წაშლილა — მხოლოდ ვიზუალი, ხელმისაწვდომობა და ვიზუალური ხარვეზები.
+- **ფერი:** ერთი ბრენდის მწვანე სკალა (`tailwind.config.ts` → `green`, `primary`). ძველად ორი განსხვავებული მწვანე იყო და არცერთი არ აკმაყოფილებდა WCAG AA-ს; ახლა green-600/primary = `#147d3c` (5.2:1). `--muted-foreground` ოდნავ მუქი (AA მუქ ფონზეც).
+- **შრიფტი:** სათაურები ეყრდნობოდა ჩაუტვირთავ `--font-playfair`-ს → ახლა Inter; ქართული ტექსტისთვის დაემატა Noto Sans Georgian; წაიშალა 404 preload (`/fonts/inter.woff2`) და გამოუყენებელი Google Fonts preconnect; `<html suppressHydrationWarning>`.
+- **საერთო სტილი:** რადიუსი 0.75rem, ბარათების რბილი ჩრდილი, ღილაკზე დაჭერის ეფექტი, ხილული ფოკუსი (`:focus-visible`), სათაურების `text-wrap: balance`, header — გამჭვირვალე + blur სქროლისას.
+- **placeholder სურათი** (`public/placeholder.svg`, 262 გამოყენება) — ნაცრისფერი v0-ის ნიმუშის ნაცვლად ბრენდის რბილი ფონი და კალათის ხატულა.
+- **მთავარი გვერდი:** hero პანელი და დიდი საძიებო ველი; კატეგორიები ბარათებად; „Drinks“-ს ფონი არ ჰქონდა (`bg-brown-100` არ არსებობს); დუბლირებული სათაურები („How It Works“, „Nearby Markets“, „Recipe Suggestions“) — თითო ერთხელ; `<main>`-ში ჩადგმული `<main>` → `<div>`; შეთავაზებები მობილურზე 2 სვეტად; რეცეპტების ღილაკები ერთ ხაზზე; carousel-ებს snap.
+- **სხვა:** `/deals` ჩანართები მობილურზე აღარ სცდება ეკრანს; `/pricing` — „Most Popular“ ბარათის კიდეზე, ბარათები გასწორებული; `/login` — h1, ბარათი, შეცდომის ფერი AA; შეხების ზონები (header ლოგო/Login, scan barcode, Back).
+- **შემოწმება (DOM აუდიტი, 8 გვერდი × desktop 1280 + mobile 375):** კონტრასტის შეცდომები 16/13/18/6/… → **0**; ჰორიზონტალური გადავსება → 0; დუბლირებული სათაურები → 0; გატეხილი სურათები 0. ვიზუალურად: მთავარი, pricing, login, მობილური. `typecheck` 0, `build` ✅.
+- **შენიშვნა:** `middleware.ts` `.svg/.png`-ს 1 წლით `immutable` ქეშავს — ძველ მომხმარებლებს ახალი placeholder შეიძლება მაშინვე არ გამოუჩნდეთ. `/favicon-16x16.png` 404 — ფაილი არ არსებობს (ცალკე ამოცანა).
+
 ## აუდიტები
 - Is Agentic (აგენტებისთვის მზადყოფნა), vela.avma.ge: **66/100** — `docs/audits/is-agentic-2026-12-01.md`.
 
