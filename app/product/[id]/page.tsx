@@ -34,6 +34,7 @@ import RecipeSuggestions from "@/components/recipe-suggestions"
 import { useAppStore } from "@/lib/store"
 import { useTranslation } from "@/lib/translations"
 import { getProductById } from "@/lib/catalog"
+import { useCatalog } from "@/components/catalog-provider"
 
 export default function ProductPage() {
   const params = useParams()
@@ -47,6 +48,7 @@ export default function ProductPage() {
   const [touchEnd, setTouchEnd] = useState(0)
   const tabsRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation()
+  const { products: catalogProducts, source: catalogSource } = useCatalog()
 
   // Check if device is mobile
   useEffect(() => {
@@ -112,10 +114,11 @@ export default function ProductPage() {
   useEffect(() => {
     // In a real app, we would fetch this from an API
     const id = Array.isArray(params.id) ? params.id[0] : params.id
-    const foundProduct = getProductById(id)
+    if (catalogSource === "loading") return
+    const foundProduct = getProductById(id, catalogProducts)
     setProduct(foundProduct)
     setLoading(false)
-  }, [params.id])
+  }, [params.id, catalogProducts, catalogSource])
 
   // Initialize activeTab with a default value
   useEffect(() => {

@@ -26,6 +26,7 @@ import {
   LineChart,
   PieChart,
   BarChart3,
+  History,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -45,6 +46,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/components/ui/use-toast"
 import ProtectedRoute from "@/components/protected-route"
+import PriceManager, { AdminSignInNotice, useAdminUser } from "@/components/admin/price-manager"
+import ActivityPanel from "@/components/admin/activity-panel"
 import { Separator } from "@/components/ui/separator"
 import {
   Select,
@@ -261,6 +264,8 @@ const mockAds = [
 ]
 
 export default function MarketplaceAdminPage() {
+  // Server-verified admin/partner account (null = not signed in as admin)
+  const adminUser = useAdminUser()
   const [store, setStore] = useState(mockStore)
   const [products, setProducts] = useState(mockProducts)
   const [promotions, setPromotions] = useState(mockPromotions)
@@ -346,7 +351,13 @@ export default function MarketplaceAdminPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold">Marketplace Management</h1>
-            <p className="text-muted-foreground">Manage your store, products, and promotions</p>
+            <p className="text-muted-foreground">
+              {adminUser?.role === "super_admin"
+                ? "Super admin · all stores, products, prices and activity"
+                : adminUser?.role === "partner"
+                  ? `Signed in as ${adminUser.name}`
+                  : "Manage your store, products, and promotions"}
+            </p>
           </div>
           <div className="flex gap-2">
             <Link href={`/supermarket/${store.id}`}>
@@ -358,8 +369,8 @@ export default function MarketplaceAdminPage() {
           </div>
         </div>
 
-        <Tabs defaultValue="store" className="mb-8">
-          <TabsList className="grid grid-cols-1 md:grid-cols-5 mb-4">
+        <Tabs defaultValue="products" className="mb-8">
+          <TabsList className="mb-4 flex h-auto flex-wrap justify-start">
             <TabsTrigger value="store">
               <Store className="mr-2 h-4 w-4" />
               Store
@@ -376,6 +387,12 @@ export default function MarketplaceAdminPage() {
               <DollarSign className="mr-2 h-4 w-4" />
               Ads
             </TabsTrigger>
+            {adminUser?.role === "super_admin" && (
+              <TabsTrigger value="activity">
+                <History className="mr-2 h-4 w-4" />
+                Activity
+              </TabsTrigger>
+            )}
             <TabsTrigger value="analytics">
               <BarChart className="mr-2 h-4 w-4" />
               Analytics
@@ -559,248 +576,14 @@ export default function MarketplaceAdminPage() {
           </TabsContent>
 
           <TabsContent value="products">
-            <div className="flex justify-between items-center mb-4">
-              <div className="relative w-full max-w-sm">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search products..."
-                  className="pl-10"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Product
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Product</DialogTitle>
-                    <DialogDescription>Fill in the details to add a new product to your store</DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="product-name">Product Name</Label>
-                        <Input id="product-name" placeholder="Enter product name" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-category">Category</Label>
-                        <Input id="product-category" placeholder="Enter category" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-price">Price (€)</Label>
-                        <Input id="product-price" type="number" placeholder="0.00" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-original-price">Original Price (€)</Label>
-                        <Input id="product-original-price" type="number" placeholder="0.00" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-sku">SKU</Label>
-                        <Input id="product-sku" placeholder="Enter SKU" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-barcode">Barcode</Label>
-                        <Input id="product-barcode" placeholder="Enter barcode" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-stock">Stock</Label>
-                        <Input id="product-stock" type="number" placeholder="0" />
-                      </div>
-                      <div>
-                        <Label htmlFor="product-image">Image</Label>
-                        <Button variant="outline" className="w-full">
-                          <Upload className="mr-2 h-4 w-4" />
-                          Upload Image
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button className="bg-green-600 hover:bg-green-700">Add Product</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredProducts.map((product) => (
-                <Card key={product.id}>
-                  <CardContent className="p-0">
-                    <div className="relative h-40 w-full">
-                      <Image
-                        src={product.image || "/placeholder.svg"}
-                        alt={product.name}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-medium text-lg mb-1">{product.name}</h3>
-                      <div className="flex justify-between items-center mb-2">
-                        <div>
-                          <span className="font-bold text-green-600">€{product.price.toFixed(2)}</span>
-                          {product.originalPrice && (
-                            <span className="text-sm text-muted-foreground line-through ml-2">
-                              €{product.originalPrice.toFixed(2)}
-                            </span>
-                          )}
-                        </div>
-                        <Badge>{product.category}</Badge>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 text-sm text-muted-foreground mb-4">
-                        <div>
-                          <span className="font-medium">SKU:</span> {product.sku}
-                        </div>
-                        <div>
-                          <span className="font-medium">Stock:</span> {product.stock}
-                        </div>
-                        <div className="col-span-2">
-                          <span className="font-medium">Barcode:</span> {product.barcode}
-                        </div>
-                      </div>
-                      <div className="flex justify-between">
-                        <Button variant="outline" size="sm" onClick={() => setSelectedProduct(product)}>
-                          <Edit className="mr-2 h-4 w-4" />
-                          Edit
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50"
-                          onClick={() => handleProductDelete(product.id)}
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          Delete
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            {selectedProduct && (
-              <Dialog open={!!selectedProduct} onOpenChange={() => setSelectedProduct(null)}>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Edit Product</DialogTitle>
-                    <DialogDescription>Update the details of your product</DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4 py-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="edit-product-name">Product Name</Label>
-                        <Input
-                          id="edit-product-name"
-                          value={selectedProduct.name}
-                          onChange={(e) => setSelectedProduct({ ...selectedProduct, name: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-category">Category</Label>
-                        <Input
-                          id="edit-product-category"
-                          value={selectedProduct.category}
-                          onChange={(e) => setSelectedProduct({ ...selectedProduct, category: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-price">Price (€)</Label>
-                        <Input
-                          id="edit-product-price"
-                          type="number"
-                          value={selectedProduct.price}
-                          onChange={(e) =>
-                            setSelectedProduct({
-                              ...selectedProduct,
-                              price: Number.parseFloat(e.target.value),
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-original-price">Original Price (€)</Label>
-                        <Input
-                          id="edit-product-original-price"
-                          type="number"
-                          value={selectedProduct.originalPrice}
-                          onChange={(e) =>
-                            setSelectedProduct({
-                              ...selectedProduct,
-                              originalPrice: Number.parseFloat(e.target.value),
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-sku">SKU</Label>
-                        <Input
-                          id="edit-product-sku"
-                          value={selectedProduct.sku}
-                          onChange={(e) => setSelectedProduct({ ...selectedProduct, sku: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-barcode">Barcode</Label>
-                        <Input
-                          id="edit-product-barcode"
-                          value={selectedProduct.barcode}
-                          onChange={(e) => setSelectedProduct({ ...selectedProduct, barcode: e.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-stock">Stock</Label>
-                        <Input
-                          id="edit-product-stock"
-                          type="number"
-                          value={selectedProduct.stock}
-                          onChange={(e) =>
-                            setSelectedProduct({
-                              ...selectedProduct,
-                              stock: Number.parseInt(e.target.value),
-                            })
-                          }
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="edit-product-image">Image</Label>
-                        <div className="mt-2 flex items-center gap-4">
-                          <div className="relative h-12 w-12 rounded-lg overflow-hidden border">
-                            <Image
-                              src={selectedProduct.image || "/placeholder.svg"}
-                              alt={selectedProduct.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                          <Button variant="outline" size="sm">
-                            <Upload className="mr-2 h-4 w-4" />
-                            Change
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setSelectedProduct(null)}>
-                      Cancel
-                    </Button>
-                    <Button
-                      className="bg-green-600 hover:bg-green-700"
-                      onClick={() => handleProductUpdate(selectedProduct)}
-                    >
-                      Save Changes
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
+            {adminUser === undefined ? null : adminUser ? <PriceManager user={adminUser} /> : <AdminSignInNotice />}
           </TabsContent>
+
+          {adminUser?.role === "super_admin" && (
+            <TabsContent value="activity">
+              <ActivityPanel />
+            </TabsContent>
+          )}
 
           <TabsContent value="promotions">
             <div className="flex justify-end mb-4">

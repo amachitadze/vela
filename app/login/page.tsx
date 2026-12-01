@@ -24,12 +24,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const { toast } = useToast()
-  const { login, isAuthenticated } = useAuthStore()
+  const { login, isAuthenticated, setAdminUser } = useAuthStore()
 
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) {
-      router.push("/")
+      const role = useAuthStore.getState().user?.role
+      router.push(role === "admin" || role === "partner" ? "/admin/marketplace" : "/")
     }
   }, [isAuthenticated, router])
 
@@ -38,6 +39,20 @@ export default function LoginPage() {
     setIsLoading(true)
 
     try {
+      // 1) Server-verified Super Admin / Partner accounts
+      const adminRes = await fetch("/api/auth/admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      }).catch(() => null)
+      if (adminRes?.ok) {
+        const data = await adminRes.json()
+        setAdminUser(data.user)
+        router.push("/admin/marketplace")
+        return
+      }
+
+      // 2) Demo shopper accounts
       const result = await login(email, password)
       if (result.success) {
         router.push("/")
