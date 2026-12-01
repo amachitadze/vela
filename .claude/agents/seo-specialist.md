@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, WebSearch, WebFetch
 ## რა არის პროექტში
 - მეტამონაცემები: `app/layout.tsx` (`metadata`), JSON-LD Organization; `app/page.tsx` — JSON-LD WebSite + SearchAction.
 - `public/robots.txt`, `public/sitemap.xml` (სტატიკური) და `app/api/sitemap` (დინამიკური) — ორი წყარო, შესათანხმებელია.
-- `metadataBase` და ყველა URL მიუთითებს `https://vela.com`-ზე — რეალური production დომენია **`https://vela.avma.ge`**. ბაზარი: ჯერ ესპანეთი, შემდეგ საქართველო; ენები ka + es.
+- `metadataBase` და ყველა URL მიუთითებს `https://vela.com`-ზე — რეალური production დომენია **`https://vela.avma.ge`**. ბაზარი: ჯერ ესპანეთი, შემდეგ საქართველო; ენა მხოლოდ en.
 - `alternates.languages`: `/en-US`, `/es-ES`, მაგრამ ასეთი მარშრუტები `app/`-ში არ არსებობს; `<html lang="es">` ფიქსირებულია, თარგმანები კი en/es/ka-ზეა.
 - `verification.google` — placeholder მნიშვნელობა.
 - `public/`-ში არ ჩანს `images/og-image.jpg`, `images/twitter-image.jpg`, `favicon.ico`, `fonts/inter.woff2`, `screenshots/` — მითითებულია, მაგრამ შესამოწმებელია, არსებობს თუ არა.
