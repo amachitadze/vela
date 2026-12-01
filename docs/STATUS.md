@@ -24,29 +24,34 @@
 | # | კითხვა | რატომ |
 |---|---|---|
 | 1 | მონაცემების სტრატეგიის დამტკიცება (Open Prices + მომხმარებლების ქვითრები + დემო; Mercadona-ს საიტიდან ავტომატური შეგროვება — მხოლოდ წესების შემოწმების შემდეგ) | backend-ის დაწყება |
-| 2 | GitHub-ის აპს `amachitadze/vela`-ზე ჩაწერის უფლება აქვს? | ფაილების ატვირთვა |
-| 3 | Vercel-ის კავშირი ამ სესიასთან (`/mcp` → vercel) | deploy-ის შემოწმება |
+| 2 | Vercel-ის კავშირი ამ სესიასთან (`/mcp` → vercel) | deploy-ის შემოწმება |
 
-## ლოკალური შემოწმება (2026-12-01, Node 26.14, npm 11.21)
-- `npm install` ჩავარდა: ERESOLVE — `vaul@0.9.x` არ უჭერს მხარს React 19-ს. გავიდა მხოლოდ `--legacy-peer-deps`-ით.
-- `npx tsc --noEmit` — **85 ტიპის შეცდომა** (ყველაზე მეტი: `components/delivery-options.tsx` 13, `components/ui/chart.tsx` 8, `app/list/payment/page.tsx` 6, `app/blog/recipes/[id]/page.tsx` 6).
-- `npm run build` — **წარმატებული** (ტიპის შეცდომები იგნორირებულია `next.config.mjs`-ით).
-- `npm run dev` და გვერდების ხელით გავლა — ჯერ არ შემოწმებულა.
+## Build და დამოკიდებულებები (branch `fix/build-deps`, 2026-12-01)
+- პაკეტების მენეჯერი: **npm** (`package-lock.json`); ცარიელი `pnpm-lock.yaml` წაიშალა.
+- `vaul` 0.9 → 1.1.2 (React 19-ის მხარდაჭერა) — `npm install` ახლა გადის დამატებითი ფლაგების გარეშე.
+- 23 დამოკიდებულება `latest` → ამჟამად დაყენებული ვერსია (`^x.y.z`); production-ს იგივე ვერსიები ჰქონდა.
+- `engines.node: ">=22"`, სკრიპტი `npm run typecheck`, პროექტის სახელი `vela`.
+- CI: `.github/workflows/ci.yml` — `npm ci` → `build` (ბლოკავს) → `typecheck` (ჯერ არ ბლოკავს).
+- შემოწმება (Node 26.14): სუფთა `npm install` ✅ · `npm run build` ✅ · `typecheck` — 85 შეცდომა წყაროს კოდში (იგივე, რაც ადრე; ახალი არ დამატებულა) · `npm run dev`: `/`, `/search`, `/create-list`, `/pricing`, `/login`, `/deals`, `/product/1`, `/api/products` → 200, უცნობი გვერდი → 404, ბრაუზერის კონსოლში შეცდომა არ არის.
+- ნაპოვნი: `app/search/page.tsx` — Next 15-ის გაფრთხილება `searchParams` უნდა იყოს `await`-ით; `/fonts/inter.woff2` და `/favicon-16x16.png` → 404.
+- არ შემოწმებულა: Vercel preview build; CI GitHub-ზე.
+
+**დარჩენილი:** 85 ტიპის შეცდომის გასწორება და შემდეგ `typescript.ignoreBuildErrors`-ის მოხსნა; ESLint-ის კონფიგურაცია (`next lint` კონფიგს არ პოულობს).
 
 ## აუდიტები
 - Is Agentic (აგენტებისთვის მზადყოფნა), vela.avma.ge: **66/100** — `docs/audits/is-agentic-2026-12-01.md`.
 
 ## ცნობილი პრობლემები (გადასამოწმებელი qa-security-ს მიერ)
 - დემოსთვის მისაღები, production-მდე აუცილებლად გასასწორებელი: პაროლები კლიენტის კოდში (`lib/auth-store.ts`), ავტორიზაცია მხოლოდ კლიენტზე.
-- მაღალი: build აიგნორებს TS/ESLint შეცდომებს; დამოკიდებულებები `latest`, lockfile ცარიელი.
+- მაღალი: build აიგნორებს TS/ESLint შეცდომებს (85 ტიპის შეცდომა). დამოკიდებულებები და lockfile — გასწორდა `fix/build-deps`-ში.
 - საშუალო: მითითებული, მაგრამ `public/`-ში არ ჩანს: `images/og-image.jpg`, `fonts/inter.woff2`, `favicon.ico`, `screenshots/*`; manifest-ში `/compare`, რომელიც `app/`-ში არ არის.
 - საშუალო: SEO — `metadataBase` = `vela.com` (უნდა იყოს `vela.avma.ge`), `hreflang` მარშრუტები არ არსებობს, `lang="es"` ფიქსირებული.
 - Inter შრიფტი იტვირთება მხოლოდ `latin` subset-ით — ქართული ტექსტი შესამოწმებელია.
 
 ## შემდეგი ნაბიჯები (რიგით)
-1. **ფაილების ატვირთვა** `amachitadze/vela`-ში ცალკე branch-ზე (Vercel preview, production არ იცვლება).
-2. **qa-security** — საბაზისო აუდიტი: typecheck, build, ძირითადი ნაკადები (კოდის შეცვლის გარეშე).
-3. **devops-launch** — build-ის სტაბილიზაცია: Node ვერსია, lockfile, `latest` → ვერსიები, CI; v0-ის README-ის ჩანაცვლება.
+1. ✅ ფაილების ატვირთვა — branch `team-setup/agents-and-claude-md`.
+2. ✅ build-ის სტაბილიზაცია — branch `fix/build-deps` (დარჩა: ტიპის შეცდომები, ESLint, v0-ის README).
+3. **qa-security** — საბაზისო აუდიტი: ძირითადი ნაკადები და უსაფრთხოება (კოდის შეცვლის გარეშე).
 4. **ბრენდი და ენები**: frontend-developer + copywriter — ძველი სახელების წაშლა, ქართული/ესპანური თარგმანები, `metadataBase` → `vela.avma.ge`.
 5. **product-analyst** — ფასების შედარების MVP-ის სპეციფიკაცია (ძიება → პროდუქტი → ფასები მაღაზიებით → სია და ჯამი მაღაზიის მიხედვით).
 6. **backend-developer** — Open Prices-ის ინტეგრაციის პროტოტიპი `app/api/products`-ში (მოკის ჩანაცვლება, დემო მონაცემები სარეზერვოდ).
