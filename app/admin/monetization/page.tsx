@@ -850,10 +850,10 @@ export default function AdminMonetizationPage() {
                       <div className="flex-1">
                         <div className="font-medium">{business.name}</div>
                         <div className="text-sm text-muted-foreground">
-                          {businessUsers
-                            .find((b) => b.id === business.id)
-                            ?.plan.charAt(0)
-                            .toUpperCase() + businessUsers.find((b) => b.id === business.id)?.plan.slice(1)}{" "}
+                          {(() => {
+                            const plan = businessUsers.find((b) => b.id === business.id)?.plan ?? ""
+                            return plan.charAt(0).toUpperCase() + plan.slice(1)
+                          })()}{" "}
                           plan
                         </div>
                       </div>

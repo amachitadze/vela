@@ -1,5 +1,6 @@
 "use client"
 
+import type React from "react"
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -12,6 +13,15 @@ import { Separator } from "@/components/ui/separator"
 import { useAppStore } from "@/lib/store"
 import { useAnalyticsStore } from "@/lib/analytics-store"
 
+interface CheckoutDetails {
+  deliveryMethod: string
+  store: string
+  subtotal: number
+  deliveryFee: number
+  total: number
+  applyLoyaltyCard?: boolean
+}
+
 // Initialize Stripe with the test publishable key
 const stripePromise = loadStripe("pk_test_TYooMQauvdEDq54NiTphI7jx")
 
@@ -19,7 +29,7 @@ export default function PaymentPage() {
   const router = useRouter()
   const { shoppingList } = useAppStore()
   const analyticsStore = useAnalyticsStore()
-  const [checkoutDetails, setCheckoutDetails] = useState(null)
+  const [checkoutDetails, setCheckoutDetails] = useState<CheckoutDetails | null>(null)
   const [clientSecret, setClientSecret] = useState("")
   const [loading, setLoading] = useState(true)
   const hasTrackedPayment = useRef(false)
@@ -189,17 +199,17 @@ export default function PaymentPage() {
 }
 
 // Checkout form component with Stripe Elements
-function CheckoutForm({ total }) {
+function CheckoutForm({ total }: { total: number }) {
   const stripe = useStripe()
   const elements = useElements()
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
   const [succeeded, setSucceeded] = useState(false)
   const router = useRouter()
   const { clearShoppingList } = useAppStore()
   const analyticsStore = useAnalyticsStore()
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
     if (!stripe || !elements) {
@@ -233,7 +243,7 @@ function CheckoutForm({ total }) {
     }, 2000)
   }
 
-  const handlePaymentFailure = (reason) => {
+  const handlePaymentFailure = (reason: string) => {
     if (analyticsStore.currentSession) {
       analyticsStore.trackEvent("payment_failed", "payment", {
         abandonmentReason: reason,

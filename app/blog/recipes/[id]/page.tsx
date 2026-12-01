@@ -417,7 +417,7 @@ export default function RecipePage() {
             </TabsList>
             <TabsContent value="instructions" className="p-4 border rounded-lg mt-2">
               <ol className="list-decimal pl-5 space-y-4">
-                {recipe.instructions.map((instruction, index) => (
+                {recipe.instructions.map((instruction: string, index: number) => (
                   <li key={index} className="pl-2">
                     {instruction}
                   </li>
@@ -433,7 +433,7 @@ export default function RecipePage() {
                 </Button>
               </div>
               <ul className="space-y-2">
-                {recipe.ingredients.map((ingredient, index) => (
+                {recipe.ingredients.map((ingredient: string, index: number) => (
                   <li key={index} className="flex items-center">
                     <div className="h-2 w-2 rounded-full bg-green-500 mr-3"></div>
                     {ingredient}
@@ -475,7 +475,7 @@ export default function RecipePage() {
             </TabsContent>
             <TabsContent value="tips" className="p-4 border rounded-lg mt-2">
               <ul className="space-y-3">
-                {recipe.tips.map((tip, index) => (
+                {recipe.tips.map((tip: string, index: number) => (
                   <li key={index} className="flex items-start">
                     <ChefHat className="h-5 w-5 mr-2 text-green-600 mt-0.5" />
                     <span>{tip}</span>

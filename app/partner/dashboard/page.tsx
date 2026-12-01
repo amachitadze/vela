@@ -172,6 +172,7 @@ export default function PartnerDashboardPage() {
         compareB = compareB.toLowerCase()
       }
 
+      if (compareA === undefined || compareB === undefined) return 0
       if (compareA < compareB) return sortDirection === "asc" ? -1 : 1
       if (compareA > compareB) return sortDirection === "asc" ? 1 : -1
       return 0

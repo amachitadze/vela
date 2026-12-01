@@ -10,13 +10,27 @@ export interface User {
   role: string
   permissions: string[]
   partnerStatus?: "pending" | "approved" | "rejected" | null
+  language?: string
+}
+
+type RegisterData = Pick<User, "name" | "email" | "phone" | "address">
+
+// Demo-only user record (password kept in plain text on purpose for the demo)
+interface MockUser {
+  id: string
+  name: string
+  email: string
+  password: string
+  address?: string
+  phone?: string
+  roles: string[]
 }
 
 interface AuthState {
   user: User | null
   isAuthenticated: boolean
   login: (email: string, password: string) => Promise<{ success: boolean; message: string }>
-  register: (user: Omit<User, "id">, password: string) => Promise<{ success: boolean; message: string }>
+  register: (user: RegisterData, password: string) => Promise<{ success: boolean; message: string }>
   logout: () => void
   hasPermission: (permission: string) => boolean
 }
@@ -35,7 +49,7 @@ export const PERMISSIONS = {
 }
 
 // Mock user for testing
-const TEST_USER = {
+const TEST_USER: MockUser = {
   id: "1",
   name: "Avtandil Machitadze",
   email: "avtandil.ma@avma.ge",
@@ -68,7 +82,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
 
 // Update the mock users database to include the new users
 // Mock users database
-let users = [
+let users: MockUser[] = [
   TEST_USER,
   {
     id: "free-user",
@@ -131,7 +145,7 @@ export const useAuthStore = create<AuthState>()(
         const permissions = user.roles?.flatMap((role) => ROLE_PERMISSIONS[role] || []) || []
 
         // Create user object with role and permissions
-        const userWithPermissions = {
+        const userWithPermissions: User = {
           id: user.id,
           name: user.name,
           email: user.email,
@@ -169,7 +183,7 @@ export const useAuthStore = create<AuthState>()(
           }
         }
 
-        const newUser = {
+        const newUser: MockUser = {
           id: `user-${Date.now()}`,
           ...userData,
           password,
@@ -179,10 +193,10 @@ export const useAuthStore = create<AuthState>()(
         // Add to mock database
         users = [...users, newUser]
 
-        const { password: _, ...userWithoutPassword } = newUser
+        const { password: _, roles: __, ...userWithoutPassword } = newUser
 
         set({
-          user: userWithoutPassword,
+          user: { ...userWithoutPassword, role: "user", permissions: [] },
           isAuthenticated: true,
         })
 

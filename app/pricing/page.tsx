@@ -21,10 +21,19 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { useToast } from "@/components/ui/use-toast"
 import { useAuthStore } from "@/lib/auth-store"
-import { useSubscriptionStore } from "@/lib/subscription-store"
+import { useSubscriptionStore, type SubscriptionPlan } from "@/lib/subscription-store"
 
 // Pricing plan data - could be moved to a config file or fetched from Supabase
-const pricingPlans = [
+interface PricingPlan {
+  id: SubscriptionPlan
+  name: string
+  price: number
+  description: string
+  features: string[]
+  isPopular: boolean
+}
+
+const pricingPlans: PricingPlan[] = [
   {
     id: "free",
     name: "Free",
@@ -65,7 +74,7 @@ const pricingPlans = [
 ]
 
 export default function PricingPage() {
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null)
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const { toast } = useToast()
@@ -73,7 +82,7 @@ export default function PricingPage() {
   const { user } = useAuthStore()
   const { currentPlan, updateSubscription } = useSubscriptionStore()
 
-  const handlePlanSelect = (planId: string) => {
+  const handlePlanSelect = (planId: SubscriptionPlan) => {
     // If it's the free plan, just update directly
     if (planId === "free") {
       updateSubscription(planId)
@@ -107,7 +116,7 @@ export default function PricingPage() {
 
     toast({
       title: "Payment successful",
-      description: `Your subscription has been updated to the ${selectedPlan?.charAt(0).toUpperCase() + selectedPlan?.slice(1)} plan.`,
+      description: `Your subscription has been updated to the ${selectedPlan ? selectedPlan.charAt(0).toUpperCase() + selectedPlan.slice(1) : ""} plan.`,
     })
 
     router.push("/settings")

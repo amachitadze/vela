@@ -98,7 +98,13 @@ export default function PartnerAnalyticsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <DateRangePicker dateRange={dateRange} onDateRangeChange={setDateRange} />
+            <DateRangePicker
+              dateRange={dateRange}
+              onDateRangeChange={(range) => {
+                const from = range.from ?? new Date()
+                setDateRange({ from, to: range.to ?? from })
+              }}
+            />
 
             <Select value={comparisonPeriod} onValueChange={setComparisonPeriod}>
               <SelectTrigger className="w-[180px]">

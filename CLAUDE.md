@@ -18,11 +18,12 @@ Node ≥ 22, პაკეტების მენეჯერი **npm** (`pack
 npm install
 npm run dev        # http://localhost:3000
 npm run build
-npm run typecheck  # აუცილებელია: build ტიპების შეცდომებს აიგნორებს (ამჟამად 85 ცნობილი შეცდომა)
+npm run typecheck  # უნდა იყოს 0 შეცდომა (build და CI ტიპებს ამოწმებს)
 ```
 - `npm run lint` ჯერ არ მუშაობს (ESLint-ის კონფიგი არ არის).
 - CI: `.github/workflows/ci.yml` (install → build → typecheck).
-- ავტომატური ტესტები არ არის. შემოწმება = typecheck (ახალი შეცდომა არ უნდა დაემატოს) + build + ხელით გავლა მობილურ (375px) და დესკტოპ ზომაზე.
+- ავტომატური ტესტები არ არის. შემოწმება = typecheck (0 შეცდომა) + build + ხელით გავლა მობილურ (375px) და დესკტოპ ზომაზე.
+- დაცული გვერდების (`/partner/*`, `/admin/*`) ხელით შესამოწმებლად შედით და გადადით აპის შიგნიდან — პირდაპირი URL/განახლება ამჟამად მთავარზე აბრუნებს (ცნობილი პრობლემა).
 - სატესტო ანგარიშები: `lib/auth-store.ts` (მხოლოდ ლოკალური ტესტისთვის; პაროლები ჩატში ან დოკუმენტებში არ გაიმეორო).
 - Deploy: GitHub `amachitadze/vela` → Vercel ავტომატურად; production დომენი **https://vela.avma.ge/**. ყოველი branch იძლევა Vercel preview-ს; `main`-ში შერწყმა = production. v0.dev აღარ გამოიყენება (README მოძველებულია).
 

@@ -10,13 +10,14 @@ export const metadata: Metadata = {
   description: "Search and compare prices across major Spanish supermarkets",
 }
 
-export default function SearchPage({
+export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined }
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
-  const query = typeof searchParams.q === "string" ? searchParams.q : ""
-  const category = typeof searchParams.category === "string" ? searchParams.category : ""
+  const params = await searchParams
+  const query = typeof params.q === "string" ? params.q : ""
+  const category = typeof params.category === "string" ? params.category : ""
 
   return (
     <div className="container mx-auto px-4 py-8">
