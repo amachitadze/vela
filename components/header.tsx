@@ -67,7 +67,7 @@ export default function Header() {
   })
 
   // Toggle section open/closed
-  const toggleSection = (section) => {
+  const toggleSection = (section: keyof typeof openSections) => {
     setOpenSections((prev) => ({
       ...prev,
       [section]: !prev[section],
@@ -75,7 +75,7 @@ export default function Header() {
   }
 
   // Handle navigation
-  const handleNavigation = (href) => {
+  const handleNavigation = (href: string) => {
     setIsMenuOpen(false)
     router.push(href)
   }
@@ -96,7 +96,7 @@ export default function Header() {
   }, [])
 
   // Handle logo click
-  const handleLogoClick = (e) => {
+  const handleLogoClick = (e: React.MouseEvent) => {
     if (isMobile) {
       e.preventDefault()
       router.push("/")

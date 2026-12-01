@@ -20,13 +20,14 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/components/ui/use-toast"
-import { useAppStore } from "@/lib/store"
+import { useAppStore, type ShoppingListItem } from "@/lib/store"
 import { useAnalyticsStore } from "@/lib/analytics-store"
 
 // Update the ShoppingListItem interface to include selectedStore
-const initialItems = [
+const initialItems: ShoppingListItem[] = [
   {
     id: "1",
+    productId: "1",
     name: "Olive Oil Extra Virgin",
     image: "/placeholder.svg?height=200&width=200",
     quantity: 1,
@@ -39,6 +40,7 @@ const initialItems = [
   },
   {
     id: "2",
+    productId: "2",
     name: "Fresh Avocados (Pack of 4)",
     image: "/placeholder.svg?height=200&width=200",
     quantity: 2,
@@ -51,6 +53,7 @@ const initialItems = [
   },
   {
     id: "3",
+    productId: "3",
     name: "Serrano Ham (100g)",
     image: "/placeholder.svg?height=200&width=200",
     quantity: 1,
@@ -64,7 +67,7 @@ const initialItems = [
 ]
 
 export default function ShoppingList() {
-  const [items, setItems] = useState(initialItems)
+  const [items, setItems] = useState<ShoppingListItem[]>(initialItems)
   const [listName, setListName] = useState("")
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false)
@@ -77,7 +80,7 @@ export default function ShoppingList() {
     return () => {
       // Add defensive checks to prevent accessing undefined properties
       try {
-        if (currentSession?.id && !currentSession.completed && abandonCheckout) {
+        if (currentSession?.sessionId && !currentSession.completed && abandonCheckout) {
           abandonCheckout("page_navigation")
         }
       } catch (error) {

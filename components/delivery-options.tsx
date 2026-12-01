@@ -14,13 +14,18 @@ import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 import { Card, CardContent } from "@/components/ui/card"
 import { useToast } from "@/components/ui/use-toast"
-import { useAppStore } from "@/lib/store"
+import { useAppStore, type ShoppingListItem } from "@/lib/store"
 
-export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange }) {
+interface DeliveryOptionsProps {
+  onDeliveryMethodChange?: (method: string) => void
+  onStoreChange?: (store: string) => void
+}
+
+export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange }: DeliveryOptionsProps) {
   const [deliveryMethod, setDeliveryMethod] = useState("self-purchase")
   const [selectedStore, setSelectedStore] = useState("mixed")
   const [useDeliveryService, setUseDeliveryService] = useState(false)
-  const [selfPurchaseItems, setSelfPurchaseItems] = useState({})
+  const [selfPurchaseItems, setSelfPurchaseItems] = useState<Record<string, boolean>>({})
   const [deliveryService, setDeliveryService] = useState("standard")
   const { shoppingList, saveShoppingList } = useAppStore()
   const router = useRouter()
@@ -36,7 +41,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
   }, [shoppingList])
 
   // Handle delivery method change
-  const handleDeliveryMethodChange = (method) => {
+  const handleDeliveryMethodChange = (method: string) => {
     setDeliveryMethod(method)
     if (onDeliveryMethodChange) {
       onDeliveryMethodChange(method)
@@ -49,7 +54,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
   }
 
   // Handle store change
-  const handleStoreChange = (store) => {
+  const handleStoreChange = (store: string) => {
     setSelectedStore(store)
     if (onStoreChange) {
       onStoreChange(store)
@@ -92,7 +97,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
 
   const { mixed, stores } = calculateStoreTotals()
 
-  const getItemStore = (item) => {
+  const getItemStore = (item: ShoppingListItem) => {
     if (selectedStore === "mixed") {
       // Find the store with the lowest price
       const lowestPrice = Math.min(...item.prices.map((p) => p.price))
@@ -102,7 +107,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
   }
 
   // Get the price for an item based on selection
-  const getItemPrice = (item) => {
+  const getItemPrice = (item: ShoppingListItem) => {
     if (selectedStore === "mixed") {
       // Find the lowest price
       return Math.min(...item.prices.map((p) => p.price))
@@ -110,7 +115,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
     return item.prices.find((p) => p.store === selectedStore)?.price || 0
   }
 
-  const handleTogglePurchased = (itemId) => {
+  const handleTogglePurchased = (itemId: string) => {
     setSelfPurchaseItems((prev) => ({
       ...prev,
       [itemId]: !prev[itemId],

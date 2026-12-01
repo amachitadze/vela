@@ -13,7 +13,6 @@ const config = {
     hoverOnlyWhenSupported: true,
     respectDefaultRingColorOpacity: true,
     disableColorOpacityUtilitiesByDefault: true,
-    removeDeprecatedGapUtilities: true,
   },
   prefix: "",
   theme: {

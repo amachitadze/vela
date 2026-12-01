@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { useToast } from "@/components/ui/use-toast"
-import { useAppStore } from "@/lib/store"
+import { useAppStore, type SavedShoppingList } from "@/lib/store"
 import ProtectedRoute from "@/components/protected-route"
 
 export default function SavedListsPage() {
@@ -120,7 +120,7 @@ export default function SavedListsPage() {
     }
   }
 
-  const getListProgress = (list) => {
+  const getListProgress = (list: SavedShoppingList) => {
     if (!list.items.length) return 0
     const purchasedCount = list.items.filter((item) => item.purchased).length
     return (purchasedCount / list.items.length) * 100

@@ -59,8 +59,8 @@ const mockRecipes = [
 ]
 
 interface RecipeSuggestionsProps {
-  productName: string
-  productId: string
+  productName?: string
+  productId?: string
 }
 
 export default function RecipeSuggestions({ productName, productId }: RecipeSuggestionsProps) {
@@ -87,7 +87,7 @@ export default function RecipeSuggestions({ productName, productId }: RecipeSugg
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-semibold flex items-center gap-2">
           <Utensils className="h-5 w-5 text-green-600" />
-          Recipes with {productName}
+          {productName ? `Recipes with ${productName}` : "Recipes"}
         </h2>
         <div className="flex gap-2">
           <Button

@@ -201,19 +201,18 @@ const stores = Array.from(new Set(allDeals.map((deal) => deal.store)))
 // Get unique categories for filter
 const categories = Array.from(new Set(allDeals.map((deal) => deal.category)))
 
-export default function AllDealsPage({ searchParams }: { searchParams: { store?: string } }) {
+export default function AllDealsPage() {
   const { t } = useTranslation()
+  // Make sure to filter deals by store if the store parameter is present
+  const searchParamsNew = useSearchParams()
+  const storeParam = searchParamsNew.get("store")
   const [filteredDeals, setFilteredDeals] = useState(allDeals)
-  const [selectedStore, setSelectedStore] = useState<string>(searchParams.store || "all")
+  const [selectedStore, setSelectedStore] = useState<string>(storeParam?.toLowerCase() || "all")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [sortBy, setSortBy] = useState<string>("discount")
   const [isLoading, setIsLoading] = useState(false)
   const deals = allDeals // Use the mock data
   const sortOption = sortBy
-
-  // Make sure to filter deals by store if the store parameter is present
-  const searchParamsNew = useSearchParams()
-  const storeParam = searchParamsNew.get("store")
 
   useEffect(() => {
     // Fetch deals

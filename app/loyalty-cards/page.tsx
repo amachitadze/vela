@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/components/ui/use-toast"
 import { useAuthStore } from "@/lib/auth-store"
+import { useAuthHydrated } from "@/hooks/use-auth-hydrated"
 import {
   Dialog,
   DialogContent,
@@ -59,10 +60,12 @@ export default function LoyaltyCardsPage() {
 
   const { toast } = useToast()
   const { user, isAuthenticated } = useAuthStore()
+  const hydrated = useAuthHydrated()
   const router = useRouter()
 
-  // Redirect to login if not authenticated
+  // Redirect to login if not authenticated (once auth state is restored)
   useEffect(() => {
+    if (!hydrated) return
     if (!isAuthenticated) {
       router.push("/login")
     } else {
@@ -82,7 +85,7 @@ export default function LoyaltyCardsPage() {
         },
       ])
     }
-  }, [isAuthenticated, router])
+  }, [hydrated, isAuthenticated, router])
 
   // Don't render anything if not authenticated
   if (!isAuthenticated || !user) {

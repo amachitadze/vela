@@ -70,7 +70,7 @@ export default function PriceHistoryChart({ productId }: { productId: string }) 
           <Tooltip
             formatter={(value) => [`€${value}`, ""]}
             labelFormatter={(label) => {
-              const date = new Date(label)
+              const date = new Date(String(label))
               return date.toLocaleDateString("es-ES")
             }}
           />

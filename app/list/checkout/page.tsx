@@ -74,7 +74,7 @@ export default function CheckoutPage() {
   const total = subtotal + deliveryFee
 
   const handleDeliveryMethodChange = useCallback(
-    (method) => {
+    (method: string) => {
       setSelectedDeliveryMethod(method)
 
       // Track delivery method selection
@@ -95,7 +95,7 @@ export default function CheckoutPage() {
     [trackEvent],
   )
 
-  const handleStoreChange = useCallback((store) => {
+  const handleStoreChange = useCallback((store: string) => {
     setSelectedStore(store)
   }, [])
 

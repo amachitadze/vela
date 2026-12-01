@@ -237,7 +237,7 @@ export default function CreateAdPage() {
                             mode="single"
                             selected={adData.startDate}
                             onSelect={(date) => handleDateChange("startDate", date)}
-                            initialFocus
+                            autoFocus
                           />
                         </PopoverContent>
                       </Popover>
@@ -257,8 +257,9 @@ export default function CreateAdPage() {
                             mode="single"
                             selected={adData.endDate}
                             onSelect={(date) => handleDateChange("endDate", date)}
-                            fromDate={adData.startDate}
-                            initialFocus
+                            startMonth={adData.startDate}
+                            disabled={adData.startDate ? { before: adData.startDate } : undefined}
+                            autoFocus
                           />
                         </PopoverContent>
                       </Popover>

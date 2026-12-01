@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, type TooltipProps } from "recharts"
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip, type TooltipContentProps } from "recharts"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 interface CustomerInsightsProps {
@@ -49,7 +49,7 @@ export function PartnerCustomerInsights({ height = 350 }: CustomerInsightsProps)
     }
   }
 
-  const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
+  const CustomTooltip = ({ active, payload }: Partial<TooltipContentProps<number, string>>) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-background border rounded-md shadow-md p-3">
@@ -82,7 +82,7 @@ export function PartnerCustomerInsights({ height = 350 }: CustomerInsightsProps)
             outerRadius={80}
             fill="#8884d8"
             dataKey="value"
-            label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+            label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
           >
             {getActiveData().map((entry, index) => (
               <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

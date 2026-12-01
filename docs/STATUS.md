@@ -1,0 +1,80 @@
+# Vela — სამუშაოს სტატუსი
+
+ბოლო განახლება: 2026-12-01
+
+## მიმდინარე მდგომარეობა
+- მთავარი რეპო: **`amachitadze/vela`** (`main`, commit `8a36d23`), დაკავშირებულია Vercel-თან, დომენი **https://vela.avma.ge/**.
+- `iliamartaliskola/vela_cloud` ამავე commit-ის ასლია; სამუშაოდ აღარ გამოიყენება.
+- შექმნილია გუნდის ინსტრუქციები (`.claude/agents/*`), `CLAUDE.md`, ეს ფაილი და `docs/research/price-data-sources.md`.
+- ფუნქციური კოდი **ჯერ არ შეცვლილა**.
+
+## გადაწყვეტილებები
+| თარიღი | გადაწყვეტილება | ვინ |
+|---|---|---|
+| 2026-12-01 | გუნდი: 8 აგენტი + მთავარი მენეჯერი | მომხმარებელი |
+| 2026-12-01 | სახელი — **Vela**. „Wisely“, „ComparePrecios“ და სხვა ძველი სახელები იშლება | მომხმარებელი |
+| 2026-12-01 | პირველი ბაზარი — **ესპანეთი** (მონაცემები ხელმისაწვდომია, მომხმარებელი ესპანეთშია). საქართველო — შემდეგი ბაზარი; არქიტექტურა ქვეყნებზე გაფართოებადი (ქვეყანა/ვალუტა/მაღაზიები კონფიგურაციით) | მენეჯერი (მომხმარებლის მინდობით) |
+| 2026-12-01 | ინტერფეისის ენები: **ქართული და ესპანური** (ინგლისური — არასავალდებულო, შეიძლება დარჩეს) | მომხმარებელი |
+| 2026-12-01 | MVP-ის მთავარი ფუნქცია — **ფასების შედარება მაღაზიებს შორის** | მომხმარებელი |
+| 2026-12-01 | v0.dev აღარ გამოიყენება. სამუშაო: აქ → GitHub (`amachitadze/vela`) → Vercel | მომხმარებელი |
+| 2026-12-01 | ბაზა/ავტორიზაცია/გადახდა არ არის არჩეული; დემო მომხმარებლები და პაროლები **დემოში რჩება** ხილვადი | მომხმარებელი |
+| 2026-12-01 | მონაცემების სტრატეგია: მხოლოდ უფასო წყაროები — იხ. `docs/research/price-data-sources.md` | მენეჯერი (დასამტკიცებელი) |
+
+## ღია კითხვები
+| # | კითხვა | რატომ |
+|---|---|---|
+| 1 | მონაცემების სტრატეგიის დამტკიცება (Open Prices + მომხმარებლების ქვითრები + დემო; Mercadona-ს საიტიდან ავტომატური შეგროვება — მხოლოდ წესების შემოწმების შემდეგ) | backend-ის დაწყება |
+| 2 | Vercel-ის კავშირი ამ სესიასთან (`/mcp` → vercel) | deploy-ის შემოწმება |
+
+## Build და დამოკიდებულებები (branch `fix/build-deps`, 2026-12-01)
+- პაკეტების მენეჯერი: **npm** (`package-lock.json`); ცარიელი `pnpm-lock.yaml` წაიშალა.
+- `vaul` 0.9 → 1.1.2 (React 19-ის მხარდაჭერა) — `npm install` ახლა გადის დამატებითი ფლაგების გარეშე.
+- 23 დამოკიდებულება `latest` → ამჟამად დაყენებული ვერსია (`^x.y.z`); production-ს იგივე ვერსიები ჰქონდა.
+- `engines.node: ">=22"`, სკრიპტი `npm run typecheck`, პროექტის სახელი `vela`.
+- CI: `.github/workflows/ci.yml` — `npm ci` → `build` (ბლოკავს) → `typecheck` (ჯერ არ ბლოკავს).
+- შემოწმება (Node 26.14): სუფთა `npm install` ✅ · `npm run build` ✅ · `typecheck` — 85 შეცდომა წყაროს კოდში (იგივე, რაც ადრე; ახალი არ დამატებულა) · `npm run dev`: `/`, `/search`, `/create-list`, `/pricing`, `/login`, `/deals`, `/product/1`, `/api/products` → 200, უცნობი გვერდი → 404, ბრაუზერის კონსოლში შეცდომა არ არის.
+- ნაპოვნი: `app/search/page.tsx` — Next 15-ის გაფრთხილება `searchParams` უნდა იყოს `await`-ით; `/fonts/inter.woff2` და `/favicon-16x16.png` → 404.
+- არ შემოწმებულა: Vercel preview build; CI GitHub-ზე.
+
+**დარჩენილი:** ESLint-ის კონფიგურაცია (`next lint` კონფიგს არ პოულობს).
+
+## ტიპის შეცდომები (branch `fix/type-errors`, 2026-12-01)
+- 85 → **0** ტიპის შეცდომა. `typescript.ignoreBuildErrors` მოხსნილია — build ახლა ტიპებს ამოწმებს; CI-ში `typecheck` ბლოკავს.
+- ბიბლიოთეკების ახალ ვერსიებთან შესაბამისობა: `components/ui/calendar.tsx` (react-day-picker 10: `month_grid`, `autoFocus`, `startMonth`/`disabled`), `components/ui/chart.tsx` და პარტნიორის გრაფიკები (recharts 3: `TooltipContentProps`), `components/ui/sheet.tsx` (Radix Portal).
+- Next 15: `app/search/page.tsx` — `searchParams` ახლა `await`-ით; `app/deals/all/page.tsx` — მაღაზია URL-იდან `useSearchParams()`-ით.
+- ტიპების დამატება: delivery-options, header, payment, checkout, pricing, saved-lists, receipt-approval, recipes, auth-store (`MockUser`, `RegisterData`, `User.language`), `@types/qrcode`.
+- ამ პროცესში ნაპოვნი და გასწორებული რეალური შეცდომები:
+  - `/admin/brand` → Logo ჩანართი: `Logo variant="full"/"icon"` არ არსებობდა → გვერდი იშლებოდა. ახლა 4-ვე ვარიანტი ჩანს.
+  - `shopping-list`: `currentSession.id` (არ არსებობს) → `sessionId`; checkout-ის მიტოვების აღრიცხვა არასოდეს მუშაობდა.
+  - `/deals/all?store=X`: მაღაზიის ფილტრი URL-იდან არ მუშაობდა (Next 15-ში `searchParams` Promise-ია).
+  - რეგისტრაციისას მომხმარებელს `role`/`permissions` არ ჰქონდა; ახლა `role: "user"`, `permissions: []`.
+  - მთავარ გვერდზე „Recipes with “ (ცარიელი სახელით) → „Recipes“.
+  - `tailwind.config.ts`: Tailwind v1-ის ფლაგი `removeDeprecatedGapUtilities` წაიშალა (v3-ში ეფექტი არ ჰქონდა).
+- შემოწმება: `typecheck` 0 · `npm run build` ✅ (ტიპების შემოწმებით) · dev: 15 გვერდი → 200 · ბრაუზერში: რეგისტრაცია, პარტნიორის ანალიტიკა (გრაფიკის tooltip, თარიღის არჩევა), `/admin/brand` ლოგოები, `/deals/all?store=Lidl`, მობილური მენიუ (Sheet) — მუშაობს.
+- ნაპოვნი: `ProtectedRoute`-ის გადამისამართება და `RegisterPage`-ის `router.push` — გასწორდა `fix/protected-route-hydration`-ში. დარჩა: `<html>` hydration mismatch (next-themes).
+
+## დაცული გვერდები (branch `fix/protected-route-hydration`, 2026-12-01)
+- ახალი hook `hooks/use-auth-hydrated.ts` — ელოდება auth სთორის აღდგენას localStorage-იდან; გადამისამართება ხდება მხოლოდ ამის შემდეგ და `useEffect`-იდან (არა render-ის დროს).
+- გამოყენებულია: `components/protected-route.tsx`, `app/settings/page.tsx`, `app/loyalty-cards/page.tsx`; `app/register/page.tsx` — `router.push` render-იდან `useEffect`-ში.
+- შემოწმება (ბრაუზერი, სრული ჩატვირთვით): შესული პარტნიორი — `/partner/analytics`, `/partner/dashboard`, `/settings`, `/loyalty-cards`, `/admin/brand`, `/blog/new`, `/admin/marketplace/new` რჩება გვერდზე ✅ · გამოსული — `/partner/analytics`, `/settings`, `/loyalty-cards` → `/login` ✅ · უფლების გარეშე `/blog/new` → `/login` → `/` ✅ · `typecheck` 0, `build` ✅.
+
+## აუდიტები
+- Is Agentic (აგენტებისთვის მზადყოფნა), vela.avma.ge: **66/100** — `docs/audits/is-agentic-2026-12-01.md`.
+
+## ცნობილი პრობლემები (გადასამოწმებელი qa-security-ს მიერ)
+- დემოსთვის მისაღები, production-მდე აუცილებლად გასასწორებელი: პაროლები კლიენტის კოდში (`lib/auth-store.ts`), ავტორიზაცია მხოლოდ კლიენტზე.
+- ✅ `ProtectedRoute`-ის hydration race — გასწორდა (`fix/protected-route-hydration`).
+- საშუალო: ESLint კონფიგურირებული არ არის (build აიგნორებს ESLint-ს). ტიპის შეცდომები და დამოკიდებულებები — გასწორდა.
+- საშუალო: მითითებული, მაგრამ `public/`-ში არ ჩანს: `images/og-image.jpg`, `fonts/inter.woff2`, `favicon.ico`, `screenshots/*`; manifest-ში `/compare`, რომელიც `app/`-ში არ არის.
+- საშუალო: SEO — `metadataBase` = `vela.com` (უნდა იყოს `vela.avma.ge`), `hreflang` მარშრუტები არ არსებობს, `lang="es"` ფიქსირებული.
+- Inter შრიფტი იტვირთება მხოლოდ `latin` subset-ით — ქართული ტექსტი შესამოწმებელია.
+
+## შემდეგი ნაბიჯები (რიგით)
+1. ✅ ფაილების ატვირთვა — branch `team-setup/agents-and-claude-md`.
+2. ✅ build-ის სტაბილიზაცია — branch `fix/build-deps`.
+2a. ✅ ტიპის შეცდომები 85 → 0 — branch `fix/type-errors`.
+2b. ✅ დაცული გვერდების გადამისამართება — branch `fix/protected-route-hydration` (დარჩა: ESLint, v0-ის README).
+3. **qa-security** — საბაზისო აუდიტი: ძირითადი ნაკადები და უსაფრთხოება (კოდის შეცვლის გარეშე).
+4. **ბრენდი და ენები**: frontend-developer + copywriter — ძველი სახელების წაშლა, ქართული/ესპანური თარგმანები, `metadataBase` → `vela.avma.ge`.
+5. **product-analyst** — ფასების შედარების MVP-ის სპეციფიკაცია (ძიება → პროდუქტი → ფასები მაღაზიებით → სია და ჯამი მაღაზიის მიხედვით).
+6. **backend-developer** — Open Prices-ის ინტეგრაციის პროტოტიპი `app/api/products`-ში (მოკის ჩანაცვლება, დემო მონაცემები სარეზერვოდ).

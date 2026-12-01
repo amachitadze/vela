@@ -10,8 +10,26 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Search, CheckCircle, XCircle, Eye } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
+interface Receipt {
+  id: string
+  userId: string
+  userName: string
+  store: string
+  amount: number
+  cashbackAmount: number
+  submittedDate: string
+  status: string
+  imageUrl: string
+  offerTitle: string
+  approvedDate?: string
+  approvedBy?: string
+  rejectedDate?: string
+  rejectedBy?: string
+  rejectionReason?: string
+}
+
 // Mock data for receipts
-const mockReceipts = [
+const mockReceipts: Receipt[] = [
   {
     id: "1",
     userId: "user123",
@@ -68,7 +86,7 @@ const mockReceipts = [
 ]
 
 export default function ReceiptApproval() {
-  const [receipts, setReceipts] = useState(mockReceipts)
+  const [receipts, setReceipts] = useState<Receipt[]>(mockReceipts)
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
   const [isDialogOpen, setIsDialogOpen] = useState(false)

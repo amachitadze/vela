@@ -233,7 +233,7 @@ export function BrandInfoPanel() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Full Logo</h3>
                 <div className="flex h-32 items-center justify-center rounded-lg border p-4">
-                  <Logo variant="full" className="h-12" />
+                  <Logo asLink={false} className="h-12" />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   The full logo should be used in headers, footers, and other primary brand touchpoints.
@@ -243,7 +243,7 @@ export function BrandInfoPanel() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Icon Only</h3>
                 <div className="flex h-32 items-center justify-center rounded-lg border p-4">
-                  <Logo variant="icon" className="h-12 w-12" />
+                  <Logo withText={false} asLink={false} className="h-12 w-12" />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   The icon-only version is ideal for mobile navigation, favicons, and space-constrained areas.
@@ -253,7 +253,7 @@ export function BrandInfoPanel() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Light Version (for dark backgrounds)</h3>
                 <div className="flex h-32 items-center justify-center rounded-lg border bg-gray-900 p-4">
-                  <Logo variant="full" colorScheme="light" className="h-12" />
+                  <Logo variant="light" asLink={false} className="h-12" />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   The light version should be used on dark backgrounds for optimal visibility.
@@ -263,7 +263,7 @@ export function BrandInfoPanel() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">Dark Version (for light backgrounds)</h3>
                 <div className="flex h-32 items-center justify-center rounded-lg border bg-gray-100 p-4">
-                  <Logo variant="full" colorScheme="dark" className="h-12" />
+                  <Logo variant="dark" asLink={false} className="h-12" />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   The dark version should be used on light backgrounds for optimal visibility.

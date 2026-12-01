@@ -5,6 +5,7 @@ import type React from "react"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useAuthStore } from "@/lib/auth-store"
+import { useAuthHydrated } from "@/hooks/use-auth-hydrated"
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -13,32 +14,32 @@ interface ProtectedRouteProps {
 
 export default function ProtectedRoute({ children, requiredPermission }: ProtectedRouteProps) {
   const { isAuthenticated, user, hasPermission } = useAuthStore()
+  const hydrated = useAuthHydrated()
   const router = useRouter()
 
-  useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/login")
-    }
-  }, [isAuthenticated, router])
-
-  if (!isAuthenticated) {
-    return null
-  }
-
-  if (requiredPermission) {
-    // Special check for Partner-only features
+  let allowed = isAuthenticated
+  if (allowed && requiredPermission) {
+    // Special check for Partner-only features (demo behaviour, kept as is)
     if (
       (requiredPermission === "ADD_RECIPE" || requiredPermission === "EDIT_MARKETPLACE") &&
       user?.email !== "Partner@veli.ge"
     ) {
-      router.push("/login")
-      return null
+      allowed = false
+    } else if (!hasPermission(requiredPermission)) {
+      allowed = false
     }
+  }
 
-    if (!hasPermission(requiredPermission)) {
-      router.push("/login")
-      return null
+  // Redirect only after the auth state has been restored from storage,
+  // and from an effect rather than during render.
+  useEffect(() => {
+    if (hydrated && !allowed) {
+      router.replace("/login")
     }
+  }, [hydrated, allowed, router])
+
+  if (!hydrated || !allowed) {
+    return null
   }
 
   return <>{children}</>
