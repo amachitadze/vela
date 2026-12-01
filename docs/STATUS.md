@@ -51,14 +51,19 @@
   - მთავარ გვერდზე „Recipes with “ (ცარიელი სახელით) → „Recipes“.
   - `tailwind.config.ts`: Tailwind v1-ის ფლაგი `removeDeprecatedGapUtilities` წაიშალა (v3-ში ეფექტი არ ჰქონდა).
 - შემოწმება: `typecheck` 0 · `npm run build` ✅ (ტიპების შემოწმებით) · dev: 15 გვერდი → 200 · ბრაუზერში: რეგისტრაცია, პარტნიორის ანალიტიკა (გრაფიკის tooltip, თარიღის არჩევა), `/admin/brand` ლოგოები, `/deals/all?store=Lidl`, მობილური მენიუ (Sheet) — მუშაობს.
-- ნაპოვნი, **არ გასწორებულა** (ცალკე ამოცანა): `ProtectedRoute` გვერდის პირდაპირ გახსნისას (reload) გადაამისამართებს `/login` → `/`, რადგან auth სთორი localStorage-იდან ჯერ არ არის ჩატვირთული; `RegisterPage` render-ის დროს `router.push` (React-ის გაფრთხილება); `<html>` hydration mismatch (next-themes).
+- ნაპოვნი: `ProtectedRoute`-ის გადამისამართება და `RegisterPage`-ის `router.push` — გასწორდა `fix/protected-route-hydration`-ში. დარჩა: `<html>` hydration mismatch (next-themes).
+
+## დაცული გვერდები (branch `fix/protected-route-hydration`, 2026-12-01)
+- ახალი hook `hooks/use-auth-hydrated.ts` — ელოდება auth სთორის აღდგენას localStorage-იდან; გადამისამართება ხდება მხოლოდ ამის შემდეგ და `useEffect`-იდან (არა render-ის დროს).
+- გამოყენებულია: `components/protected-route.tsx`, `app/settings/page.tsx`, `app/loyalty-cards/page.tsx`; `app/register/page.tsx` — `router.push` render-იდან `useEffect`-ში.
+- შემოწმება (ბრაუზერი, სრული ჩატვირთვით): შესული პარტნიორი — `/partner/analytics`, `/partner/dashboard`, `/settings`, `/loyalty-cards`, `/admin/brand`, `/blog/new`, `/admin/marketplace/new` რჩება გვერდზე ✅ · გამოსული — `/partner/analytics`, `/settings`, `/loyalty-cards` → `/login` ✅ · უფლების გარეშე `/blog/new` → `/login` → `/` ✅ · `typecheck` 0, `build` ✅.
 
 ## აუდიტები
 - Is Agentic (აგენტებისთვის მზადყოფნა), vela.avma.ge: **66/100** — `docs/audits/is-agentic-2026-12-01.md`.
 
 ## ცნობილი პრობლემები (გადასამოწმებელი qa-security-ს მიერ)
 - დემოსთვის მისაღები, production-მდე აუცილებლად გასასწორებელი: პაროლები კლიენტის კოდში (`lib/auth-store.ts`), ავტორიზაცია მხოლოდ კლიენტზე.
-- მაღალი: `ProtectedRoute` — დაცულ გვერდებზე პირდაპირი შესვლა/განახლება აბრუნებს მთავარ გვერდზე (hydration race).
+- ✅ `ProtectedRoute`-ის hydration race — გასწორდა (`fix/protected-route-hydration`).
 - საშუალო: ESLint კონფიგურირებული არ არის (build აიგნორებს ESLint-ს). ტიპის შეცდომები და დამოკიდებულებები — გასწორდა.
 - საშუალო: მითითებული, მაგრამ `public/`-ში არ ჩანს: `images/og-image.jpg`, `fonts/inter.woff2`, `favicon.ico`, `screenshots/*`; manifest-ში `/compare`, რომელიც `app/`-ში არ არის.
 - საშუალო: SEO — `metadataBase` = `vela.com` (უნდა იყოს `vela.avma.ge`), `hreflang` მარშრუტები არ არსებობს, `lang="es"` ფიქსირებული.
@@ -67,7 +72,8 @@
 ## შემდეგი ნაბიჯები (რიგით)
 1. ✅ ფაილების ატვირთვა — branch `team-setup/agents-and-claude-md`.
 2. ✅ build-ის სტაბილიზაცია — branch `fix/build-deps`.
-2a. ✅ ტიპის შეცდომები 85 → 0 — branch `fix/type-errors` (დარჩა: ESLint, v0-ის README, `ProtectedRoute`).
+2a. ✅ ტიპის შეცდომები 85 → 0 — branch `fix/type-errors`.
+2b. ✅ დაცული გვერდების გადამისამართება — branch `fix/protected-route-hydration` (დარჩა: ESLint, v0-ის README).
 3. **qa-security** — საბაზისო აუდიტი: ძირითადი ნაკადები და უსაფრთხოება (კოდის შეცვლის გარეშე).
 4. **ბრენდი და ენები**: frontend-developer + copywriter — ძველი სახელების წაშლა, ქართული/ესპანური თარგმანები, `metadataBase` → `vela.avma.ge`.
 5. **product-analyst** — ფასების შედარების MVP-ის სპეციფიკაცია (ძიება → პროდუქტი → ფასები მაღაზიებით → სია და ჯამი მაღაზიის მიხედვით).

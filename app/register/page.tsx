@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, UserPlus, User, Lock, Mail, Phone, MapPin, AlertCircle } from "lucide-react"
@@ -33,8 +33,13 @@ export default function RegisterPage() {
   const { register, isAuthenticated } = useAuthStore()
 
   // If already authenticated, redirect to home
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/")
+    }
+  }, [isAuthenticated, router])
+
   if (isAuthenticated) {
-    router.push("/")
     return null
   }
 

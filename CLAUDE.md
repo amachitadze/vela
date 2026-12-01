@@ -23,7 +23,7 @@ npm run typecheck  # უნდა იყოს 0 შეცდომა (build �
 - `npm run lint` ჯერ არ მუშაობს (ESLint-ის კონფიგი არ არის).
 - CI: `.github/workflows/ci.yml` (install → build → typecheck).
 - ავტომატური ტესტები არ არის. შემოწმება = typecheck (0 შეცდომა) + build + ხელით გავლა მობილურ (375px) და დესკტოპ ზომაზე.
-- დაცული გვერდების (`/partner/*`, `/admin/*`) ხელით შესამოწმებლად შედით და გადადით აპის შიგნიდან — პირდაპირი URL/განახლება ამჟამად მთავარზე აბრუნებს (ცნობილი პრობლემა).
+- ავტორიზაციაზე დამოკიდებული გადამისამართება — მხოლოდ `useAuthHydrated()`-ის შემდეგ და `useEffect`-იდან (იხ. `components/protected-route.tsx`).
 - სატესტო ანგარიშები: `lib/auth-store.ts` (მხოლოდ ლოკალური ტესტისთვის; პაროლები ჩატში ან დოკუმენტებში არ გაიმეორო).
 - Deploy: GitHub `amachitadze/vela` → Vercel ავტომატურად; production დომენი **https://vela.avma.ge/**. ყოველი branch იძლევა Vercel preview-ს; `main`-ში შერწყმა = production. v0.dev აღარ გამოიყენება (README მოძველებულია).
 
