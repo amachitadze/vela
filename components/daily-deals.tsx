@@ -4,50 +4,27 @@ import { Tag } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { catalog } from "@/lib/catalog"
 
-// Mock data for daily deals
-const deals = [
-  {
-    id: "1",
-    title: "Olive Oil Extra Virgin",
-    image: "/placeholder.svg?height=200&width=200",
-    originalPrice: 8.99,
-    discountPrice: 6.49,
-    discount: 28,
-    store: "Mercadona",
-    expiresIn: "2 days",
-  },
-  {
-    id: "2",
-    title: "Fresh Avocados (Pack of 4)",
-    image: "/placeholder.svg?height=200&width=200",
-    originalPrice: 4.99,
-    discountPrice: 3.49,
-    discount: 30,
-    store: "Lidl",
-    expiresIn: "1 day",
-  },
-  {
-    id: "3",
-    title: "Serrano Ham (100g)",
-    image: "/placeholder.svg?height=200&width=200",
-    originalPrice: 7.99,
-    discountPrice: 5.99,
-    discount: 25,
-    store: "Carrefour",
-    expiresIn: "3 days",
-  },
-  {
-    id: "4",
-    title: "Spanish Manchego Cheese",
-    image: "/placeholder.svg?height=200&width=200",
-    originalPrice: 12.99,
-    discountPrice: 9.99,
-    discount: 23,
-    store: "Dia",
-    expiresIn: "2 days",
-  },
-]
+// Demo deals derived from the shared catalog: each product's discounted store price
+const EXPIRES_IN = ["2 days", "1 day", "3 days", "2 days"]
+
+const deals = catalog
+  .flatMap((product) =>
+    product.prices
+      .filter((p) => p.originalPrice !== undefined && p.originalPrice > p.price)
+      .map((p) => ({
+        id: product.id,
+        title: product.name,
+        image: product.image,
+        originalPrice: p.originalPrice as number,
+        discountPrice: p.price,
+        discount: Math.round((1 - p.price / (p.originalPrice as number)) * 100),
+        store: p.store,
+      })),
+  )
+  .slice(0, 4)
+  .map((deal, i) => ({ ...deal, expiresIn: EXPIRES_IN[i % EXPIRES_IN.length] }))
 
 export default function DailyDeals() {
   return (

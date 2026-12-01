@@ -168,7 +168,7 @@ export default function ContributionsPage() {
   return (
     <ProtectedRoute>
       <div className="container mx-auto px-4 py-8">
-        <Link href="/profile" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+        <Link href="/settings" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Profile
         </Link>

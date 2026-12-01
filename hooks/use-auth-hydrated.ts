@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { useAuthStore } from "@/lib/auth-store"
+import { usePersistHydrated } from "@/hooks/use-persist-hydrated"
 
 /**
  * True once the persisted auth store has been restored from localStorage.
@@ -9,13 +9,5 @@ import { useAuthStore } from "@/lib/auth-store"
  * for this, or a signed-in user is sent to /login on every page load.
  */
 export function useAuthHydrated() {
-  const [hydrated, setHydrated] = useState(false)
-
-  useEffect(() => {
-    const unsubscribe = useAuthStore.persist.onFinishHydration(() => setHydrated(true))
-    setHydrated(useAuthStore.persist.hasHydrated())
-    return unsubscribe
-  }, [])
-
-  return hydrated
+  return usePersistHydrated(useAuthStore)
 }

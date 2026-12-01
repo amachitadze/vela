@@ -204,10 +204,11 @@ export const useAppStore = create<AppState>()(
         const existingItem = shoppingList.find((item) => item.productId === product.id)
 
         // Find the store with the lowest price
-        const lowestPriceStore = product.prices.reduce(
-          (lowest, current) => (current.price < lowest.price ? current : lowest),
-          product.prices[0],
-        ).store
+        // Products without price data (e.g. generic list items) have no store yet
+        const lowestPriceStore =
+          product.prices.length > 0
+            ? product.prices.reduce((lowest, current) => (current.price < lowest.price ? current : lowest)).store
+            : ""
 
         if (existingItem) {
           set({

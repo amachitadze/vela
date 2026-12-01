@@ -1,10 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
 import Script from "next/script"
-import { useMediaQuery } from "@/hooks/use-media-query"
-import { useAuthStore } from "@/lib/auth-store"
 import HowItWorks from "@/components/how-it-works"
 import CategoryGrid from "@/components/category-grid"
 import DailyDeals from "@/components/daily-deals"
@@ -13,22 +9,6 @@ import NearbyMarkets from "@/components/nearby-markets"
 import SearchBar from "@/components/search-bar"
 
 export default function Home() {
-  const router = useRouter()
-  const isMobile = useMediaQuery("(max-width: 768px)")
-  const { isAuthenticated } = useAuthStore()
-
-  // Redirect mobile users to create-list page only if authenticated
-  useEffect(() => {
-    if (isMobile && isAuthenticated) {
-      router.push("/create-list")
-    }
-  }, [isMobile, router, isAuthenticated])
-
-  // If mobile and authenticated, return null to avoid flash of content before redirect
-  if (isMobile && isAuthenticated) {
-    return null
-  }
-
   // Structured data for SEO
   const structuredData = {
     "@context": "https://schema.org",

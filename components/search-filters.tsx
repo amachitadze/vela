@@ -43,12 +43,16 @@ const brands = [
 export default function SearchFilters() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const [priceRange, setPriceRange] = useState([0, 100])
-  const [selectedSupermarkets, setSelectedSupermarkets] = useState<string[]>([])
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([])
-  const [selectedBrands, setSelectedBrands] = useState<string[]>([])
-  const [inStockOnly, setInStockOnly] = useState(false)
-  const [sortBy, setSortBy] = useState("relevance")
+  // Start from whatever filters are already in the URL
+  const [priceRange, setPriceRange] = useState(() => [
+    Number(searchParams.get("minPrice") ?? 0),
+    Number(searchParams.get("maxPrice") ?? 100),
+  ])
+  const [selectedSupermarkets, setSelectedSupermarkets] = useState<string[]>(() => searchParams.getAll("supermarket"))
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() => searchParams.getAll("category"))
+  const [selectedBrands, setSelectedBrands] = useState<string[]>(() => searchParams.getAll("brand"))
+  const [inStockOnly, setInStockOnly] = useState(() => searchParams.get("inStock") === "true")
+  const [sortBy, setSortBy] = useState(() => searchParams.get("sort") ?? "relevance")
   const [isOpen, setIsOpen] = useState(false)
 
   const sortOptions = [
@@ -120,7 +124,7 @@ export default function SearchFilters() {
               Filters
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-[300px] sm:w-[400px]">
+          <SheetContent side="left" className="flex w-[300px] flex-col overflow-y-auto sm:w-[400px]">
             <SheetHeader>
               <SheetTitle>Filters</SheetTitle>
             </SheetHeader>
@@ -235,12 +239,12 @@ export default function SearchFilters() {
                 </div>
               </div>
             </div>
+            <SheetFooter className="sticky bottom-0 mt-auto border-t bg-background pt-4">
+              <Button onClick={applyFilters} className="w-full bg-green-600 hover:bg-green-700">
+                Apply Filters
+              </Button>
+            </SheetFooter>
           </SheetContent>
-          <SheetFooter className="pt-4 border-t">
-            <Button onClick={applyFilters} className="w-full bg-green-600 hover:bg-green-700">
-              Apply Filters
-            </Button>
-          </SheetFooter>
         </Sheet>
       </div>
 

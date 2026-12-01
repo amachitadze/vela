@@ -9,77 +9,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
+import { useSearchParams } from "next/navigation"
 import { useAppStore } from "@/lib/store"
-
-// Mock data for search results
-const mockProducts = [
-  {
-    id: "1",
-    name: "Olive Oil Extra Virgin",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 6.49, originalPrice: 8.99 },
-      { store: "Lidl", price: 6.99 },
-      { store: "Carrefour", price: 7.25 },
-    ],
-    category: "oils",
-  },
-  {
-    id: "2",
-    name: "Fresh Avocados (Pack of 4)",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 3.99 },
-      { store: "Lidl", price: 3.49, originalPrice: 4.99 },
-      { store: "Carrefour", price: 4.25 },
-    ],
-    category: "fruits",
-  },
-  {
-    id: "3",
-    name: "Serrano Ham (100g)",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 6.49 },
-      { store: "Lidl", price: 6.99 },
-      { store: "Carrefour", price: 5.99, originalPrice: 7.99 },
-    ],
-    category: "meat",
-  },
-  {
-    id: "4",
-    name: "Spanish Manchego Cheese",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 10.99 },
-      { store: "Lidl", price: 11.49 },
-      { store: "Carrefour", price: 9.99, originalPrice: 12.99 },
-    ],
-    category: "dairy",
-  },
-  {
-    id: "5",
-    name: "Organic Milk (1L)",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 1.29 },
-      { store: "Lidl", price: 1.19, originalPrice: 1.49 },
-      { store: "Carrefour", price: 1.35 },
-    ],
-    category: "dairy",
-  },
-  {
-    id: "6",
-    name: "Fresh Baguette",
-    image: "/placeholder.svg?height=200&width=200",
-    prices: [
-      { store: "Mercadona", price: 0.89, originalPrice: 1.19 },
-      { store: "Lidl", price: 0.79 },
-      { store: "Carrefour", price: 0.95 },
-    ],
-    category: "bakery",
-  },
-]
+import { searchCatalog } from "@/lib/catalog"
 
 export default function SearchResults({
   query,
@@ -91,17 +23,22 @@ export default function SearchResults({
   const { toast } = useToast()
   const { addToFavorites, removeFromFavorites, isFavorite, addToShoppingList } = useAppStore()
 
-  // In a real app, we would fetch data based on query and filters
-  // For now, we'll just filter the mock data
-  let filteredProducts = [...mockProducts]
-
-  if (query) {
-    filteredProducts = filteredProducts.filter((product) => product.name.toLowerCase().includes(query.toLowerCase()))
+  const searchParams = useSearchParams()
+  const num = (key: string) => {
+    const v = searchParams.get(key)
+    return v === null || v === "" ? undefined : Number(v)
   }
 
-  if (category) {
-    filteredProducts = filteredProducts.filter((product) => product.category === category)
-  }
+  // Demo catalog filtered by the query and every filter in the URL
+  const filteredProducts = searchCatalog({
+    q: query,
+    categories: category ? [category] : searchParams.getAll("category"),
+    stores: searchParams.getAll("supermarket"),
+    brands: searchParams.getAll("brand"),
+    minPrice: num("minPrice"),
+    maxPrice: num("maxPrice"),
+    sort: searchParams.get("sort") ?? undefined,
+  })
 
   const handleToggleFavorite = (e: React.MouseEvent, product: any) => {
     e.preventDefault()
@@ -138,6 +75,14 @@ export default function SearchResults({
       <div className="text-center py-12">
         <h2 className="text-xl font-medium mb-2">No products found</h2>
         <p className="text-muted-foreground">Try adjusting your search or filters to find what you're looking for.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button asChild variant="outline">
+            <Link href="/search">Clear search and filters</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/categories">Browse categories</Link>
+          </Button>
+        </div>
       </div>
     )
   }
@@ -169,6 +114,8 @@ export default function SearchResults({
                       variant="ghost"
                       size="icon"
                       onClick={(e) => handleToggleFavorite(e, product)}
+                      aria-label={isFavorite(product.id) ? "Remove " + product.name + " from favorites" : "Add " + product.name + " to favorites"}
+                      aria-pressed={isFavorite(product.id)}
                       className={isFavorite(product.id) ? "text-red-500" : "text-muted-foreground hover:text-red-500"}
                     >
                       <Heart className="h-5 w-5" fill={isFavorite(product.id) ? "currentColor" : "none"} />
@@ -200,9 +147,13 @@ export default function SearchResults({
                             <span className={`font-bold ${isLowestPrice ? "text-green-600" : ""}`}>
                               €{price.price.toFixed(2)}
                             </span>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
+                            {price.url && (
+                              <Button asChild variant="ghost" size="icon" className="h-9 w-9">
+                                <a href={price.url} target="_blank" rel="noopener noreferrer" aria-label={"View at " + price.store}>
+                                  <ExternalLink className="h-4 w-4" />
+                                </a>
+                              </Button>
+                            )}
                           </div>
                         </div>
                       )
@@ -210,9 +161,9 @@ export default function SearchResults({
                   </div>
 
                   <div className="flex justify-between items-center mt-4 pt-4 border-t">
-                    <Link href={`/product/${product.id}`}>
-                      <Button variant="outline">View Details</Button>
-                    </Link>
+                    <Button asChild variant="outline">
+                      <Link href={`/product/${product.id}`}>View Details</Link>
+                    </Button>
                     <Button className="bg-green-600 hover:bg-green-700" onClick={(e) => handleAddToList(e, product)}>
                       <ShoppingCart className="mr-2 h-4 w-4" />
                       Add to List
