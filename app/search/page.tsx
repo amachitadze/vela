@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import SearchBar from "@/components/search-bar"
 
 export const metadata: Metadata = {
-  title: "Search Products - Compare Precios",
+  title: "Search Products - Vela",
   description: "Search and compare prices across major Spanish supermarkets",
 }
 

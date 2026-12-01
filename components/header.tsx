@@ -679,7 +679,7 @@ export default function Header() {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/help" className="cursor-pointer">
+                    <Link href="/contact" className="cursor-pointer">
                       <HelpCircle className="mr-2 h-4 w-4" />
                       <span>Help</span>
                     </Link>

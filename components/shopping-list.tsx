@@ -20,59 +20,26 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { useToast } from "@/components/ui/use-toast"
-import { useAppStore, type ShoppingListItem } from "@/lib/store"
+import { useAppStore } from "@/lib/store"
 import { useAnalyticsStore } from "@/lib/analytics-store"
-
-// Update the ShoppingListItem interface to include selectedStore
-const initialItems: ShoppingListItem[] = [
-  {
-    id: "1",
-    productId: "1",
-    name: "Olive Oil Extra Virgin",
-    image: "/placeholder.svg?height=200&width=200",
-    quantity: 1,
-    selectedStore: "Mercadona", // Add this field
-    prices: [
-      { store: "Mercadona", price: 6.49 },
-      { store: "Lidl", price: 6.99 },
-      { store: "Carrefour", price: 7.25 },
-    ],
-  },
-  {
-    id: "2",
-    productId: "2",
-    name: "Fresh Avocados (Pack of 4)",
-    image: "/placeholder.svg?height=200&width=200",
-    quantity: 2,
-    selectedStore: "Lidl", // Add this field
-    prices: [
-      { store: "Mercadona", price: 3.99 },
-      { store: "Lidl", price: 3.49 },
-      { store: "Carrefour", price: 4.25 },
-    ],
-  },
-  {
-    id: "3",
-    productId: "3",
-    name: "Serrano Ham (100g)",
-    image: "/placeholder.svg?height=200&width=200",
-    quantity: 1,
-    selectedStore: "Carrefour", // Add this field
-    prices: [
-      { store: "Mercadona", price: 6.49 },
-      { store: "Lidl", price: 6.99 },
-      { store: "Carrefour", price: 5.99 },
-    ],
-  },
-]
+import { computeListTotals } from "@/lib/list-totals"
+import { usePersistHydrated } from "@/hooks/use-persist-hydrated"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function ShoppingList() {
-  const [items, setItems] = useState<ShoppingListItem[]>(initialItems)
+
   const [listName, setListName] = useState("")
   const [saveDialogOpen, setSaveDialogOpen] = useState(false)
   const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false)
   const { toast } = useToast()
-  const { saveShoppingList } = useAppStore()
+  const {
+    shoppingList: items,
+    saveShoppingList,
+    updateQuantity,
+    removeFromShoppingList,
+    updateSelectedStore,
+  } = useAppStore()
+  const hydrated = usePersistHydrated(useAppStore)
   const { startCheckoutSession, abandonCheckout, currentSession } = useAnalyticsStore()
 
   // Track page abandonment when component unmounts
@@ -93,51 +60,16 @@ export default function ShoppingList() {
   const handleQuantityChange = (id: string, newQuantity: number) => {
     if (newQuantity < 1) return
 
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, quantity: newQuantity } : item)))
+    updateQuantity(id, newQuantity)
   }
 
   const handleRemoveItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id))
+    removeFromShoppingList(id)
   }
 
   // Add a function to handle store selection
   const handleStoreSelection = (id: string, store: string) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, selectedStore: store } : item)))
-  }
-
-  // Update the calculateStoreTotals function to use selectedStore
-  const calculateStoreTotals = (items: any[]) => {
-    const stores: Record<string, { total: number; items: number }> = {}
-
-    items.forEach((item) => {
-      // Find the price for the selected store
-      const selectedPrice = item.prices.find((p: any) => p.store === item.selectedStore)
-      if (selectedPrice) {
-        if (!stores[item.selectedStore]) {
-          stores[item.selectedStore] = { total: 0, items: 0 }
-        }
-        stores[item.selectedStore].total += selectedPrice.price * item.quantity
-        stores[item.selectedStore].items += 1
-      }
-    })
-
-    // Also calculate the "best price" scenario
-    const bestPriceStore = "Best Price Combination"
-    stores[bestPriceStore] = { total: 0, items: 0 }
-
-    items.forEach((item) => {
-      const lowestPrice = Math.min(...item.prices.map((p: any) => p.price))
-      stores[bestPriceStore].total += lowestPrice * item.quantity
-      stores[bestPriceStore].items += 1
-    })
-
-    return Object.entries(stores)
-      .map(([store, data]) => ({
-        store,
-        total: data.total,
-        items: data.items,
-      }))
-      .sort((a, b) => a.total - b.total)
+    updateSelectedStore(id, store)
   }
 
   const handleSaveList = () => {
@@ -197,20 +129,34 @@ export default function ShoppingList() {
     }
   }
 
-  const storeTotals = calculateStoreTotals(items)
-  const cheapestStore = storeTotals.length > 0 ? storeTotals[0] : null
+  const totals = computeListTotals(items)
+  const cheapestOption = Math.min(
+    totals.cheapestComplete?.total ?? Number.POSITIVE_INFINITY,
+    totals.split.total,
+  )
+  const potentialSavings = Math.max(0, totals.selectedTotal - cheapestOption)
+
+  // Wait until the saved list is restored, so it doesn't flash as empty
+  if (!hydrated) {
+    return (
+      <div className="space-y-4" aria-busy="true" aria-label="Loading your list">
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+      </div>
+    )
+  }
 
   if (items.length === 0) {
     return (
       <div className="text-center py-12">
         <h2 className="text-xl font-medium mb-2">Your shopping list is empty</h2>
         <p className="text-muted-foreground mb-6">Add products to your list to compare prices across supermarkets</p>
-        <Link href="/search">
-          <Button className="bg-green-600 hover:bg-green-700">
+        <Button asChild className="bg-green-600 hover:bg-green-700">
+          <Link href="/search">
             <Plus className="mr-2 h-4 w-4" />
             Browse Products
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
     )
   }
@@ -220,6 +166,8 @@ export default function ShoppingList() {
       <div className="md:col-span-2">
         <div className="space-y-4">
           {items.map((item) => {
+            // Generic items from "Create list" may not have store prices yet
+            const hasPrices = item.prices.length > 0
             // Find the lowest price
             const lowestPrice = Math.min(...item.prices.map((p) => p.price))
             const selectedPrice = item.prices.find((p) => p.store === item.selectedStore)?.price || 0
@@ -237,15 +185,23 @@ export default function ShoppingList() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h3 className="font-medium">
-                            <Link href={`/product/${item.id}`} className="hover:text-green-600">
-                              {item.name}
-                            </Link>
+                            {hasPrices ? (
+                              <Link href={`/product/${item.productId}`} className="hover:text-green-600">
+                                {item.name}
+                              </Link>
+                            ) : (
+                              item.name
+                            )}
                           </h3>
                           <div className="mt-1">
+                            {!hasPrices ? (
+                              <p className="text-sm text-muted-foreground">No price data yet</p>
+                            ) : (
                             <select
                               value={item.selectedStore}
                               onChange={(e) => handleStoreSelection(item.id, e.target.value)}
-                              className="text-sm p-1 border rounded"
+                              aria-label={"Store for " + item.name}
+                              className="h-9 rounded-md border bg-background px-2 text-sm"
                             >
                               {item.prices.map((price, idx) => (
                                 <option key={idx} value={price.store}>
@@ -254,12 +210,14 @@ export default function ShoppingList() {
                                 </option>
                               ))}
                             </select>
+                            )}
                           </div>
                         </div>
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleRemoveItem(item.id)}
+                          aria-label={"Remove " + item.name + " from list"}
                           className="text-muted-foreground hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -271,7 +229,8 @@ export default function ShoppingList() {
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-8 w-8 rounded-r-none bg-transparent"
+                            className="h-9 w-9 rounded-r-none bg-transparent"
+                            aria-label={"Decrease quantity of " + item.name}
                             onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                           >
                             <Minus className="h-3 w-3" />
@@ -280,21 +239,25 @@ export default function ShoppingList() {
                             type="number"
                             value={item.quantity}
                             onChange={(e) => handleQuantityChange(item.id, Number.parseInt(e.target.value) || 1)}
-                            className="h-8 w-12 rounded-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            aria-label={"Quantity of " + item.name}
+                            className="h-9 w-12 rounded-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
                           <Button
                             variant="outline"
                             size="icon"
-                            className="h-8 w-8 rounded-l-none bg-transparent"
+                            className="h-9 w-9 rounded-l-none bg-transparent"
+                            aria-label={"Increase quantity of " + item.name}
                             onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                           >
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
-                        <div className="text-right">
-                          <div className="font-bold">€{itemTotal.toFixed(2)}</div>
-                          <div className="text-xs text-muted-foreground">€{selectedPrice.toFixed(2)} each</div>
-                        </div>
+                        {hasPrices && (
+                          <div className="text-right">
+                            <div className="font-bold">€{itemTotal.toFixed(2)}</div>
+                            <div className="text-xs text-muted-foreground">€{selectedPrice.toFixed(2)} each</div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -312,40 +275,63 @@ export default function ShoppingList() {
 
             {/* Merged tabs into a single view */}
             <div className="space-y-6">
-              {/* Price comparison section */}
+              {/* Where is the whole list cheapest? */}
               <div>
-                <h4 className="font-medium mb-2">Price Comparison</h4>
+                <h4 className="font-medium mb-1">Where is your list cheapest?</h4>
+                <p className="mb-3 text-xs text-muted-foreground">Total for the whole list at each store.</p>
                 <div className="space-y-3">
-                  {storeTotals.map((store, index) => (
-                    <div key={store.store} className="flex justify-between items-center p-3 border rounded-lg">
-                      <div>
-                        <div className="font-medium flex items-center">
-                          {store.store}
-                          {index === 0 && (
-                            <Badge
-                              variant="outline"
-                              className="ml-2 text-xs bg-green-50 text-green-600 border-green-200"
-                            >
-                              Best Value
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {store.items} of {items.length} items available
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className={`font-bold ${index === 0 ? "text-green-600" : ""}`}>
-                          €{store.total.toFixed(2)}
-                        </div>
-                        {index > 0 && (
-                          <div className="text-xs text-muted-foreground">
-                            +€{(store.total - storeTotals[0].total).toFixed(2)}
+                  {totals.stores.map((basket) => {
+                    const isBest = basket === totals.cheapestComplete
+                    return (
+                      <div
+                        key={basket.store}
+                        className={`rounded-lg border p-3 ${isBest ? "border-green-200 bg-green-50" : ""}`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="flex items-center font-medium">
+                              {basket.store}
+                              {isBest && (
+                                <Badge variant="outline" className="ml-2 border-green-200 bg-white text-xs text-green-700">
+                                  Cheapest
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {basket.complete
+                                ? "All " + items.length + " items"
+                                : basket.available + " of " + items.length + " items"}
+                            </div>
                           </div>
+                          <div className="text-right">
+                            <div className={`font-bold ${isBest ? "text-green-700" : ""}`}>€{basket.total.toFixed(2)}</div>
+                            {basket.complete && totals.cheapestComplete && !isBest && (
+                              <div className="text-xs text-muted-foreground">
+                                +€{(basket.total - totals.cheapestComplete.total).toFixed(2)}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        {!basket.complete && (
+                          <p className="mt-2 text-xs text-muted-foreground">Not available: {basket.missing.join(", ")}</p>
                         )}
                       </div>
+                    )
+                  })}
+
+                  {totals.split.storeCount > 1 && (
+                    <div className="rounded-lg border border-dashed p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="font-medium">Split across stores</div>
+                          <div className="text-xs text-muted-foreground">
+                            Each item at its cheapest store ({totals.split.storeCount} stores)
+                          </div>
+                        </div>
+                        <div className="font-bold">€{totals.split.total.toFixed(2)}</div>
+                      </div>
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
 
@@ -356,29 +342,19 @@ export default function ShoppingList() {
                   <span>{items.reduce((acc, item) => acc + item.quantity, 0)} units</span>
                 </div>
                 <div className="flex justify-between font-medium">
-                  <span>Selected Total:</span>
-                  <span>
-                    €
-                    {items
-                      .reduce((total, item) => {
-                        const price = item.prices.find((p) => p.store === item.selectedStore)?.price || 0
-                        return total + price * item.quantity
-                      }, 0)
-                      .toFixed(2)}
-                  </span>
+                  <span>Your selection:</span>
+                  <span>€{totals.selectedTotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span>Best Total:</span>
-                  <span className="text-green-600">€{cheapestStore ? cheapestStore.total.toFixed(2) : "0.00"}</span>
+                  <span>Cheapest option:</span>
+                  <span className="text-green-700">€{cheapestOption.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span>Potential Savings:</span>
-                  <span>
-                    {storeTotals.length > 1
-                      ? `Up to €${(storeTotals[storeTotals.length - 1].total - storeTotals[0].total).toFixed(2)}`
-                      : "N/A"}
-                  </span>
-                </div>
+                {potentialSavings > 0.004 && (
+                  <div className="flex justify-between text-sm">
+                    <span>You could save:</span>
+                    <span className="font-medium text-green-700">€{potentialSavings.toFixed(2)}</span>
+                  </div>
+                )}
               </div>
 
               {/* Action buttons */}
@@ -419,12 +395,12 @@ export default function ShoppingList() {
                 </Dialog>
 
                 {/* View Saved Lists Button */}
-                <Link href="/saved-lists">
-                  <Button variant="outline" className="w-full bg-transparent">
+                <Button asChild variant="outline" className="w-full bg-transparent">
+                  <Link href="/saved-lists">
                     <List className="mr-2 h-4 w-4" />
                     View Saved Lists
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
 
                 {/* Checkout Button */}
                 <Dialog open={checkoutDialogOpen} onOpenChange={setCheckoutDialogOpen}>

@@ -113,7 +113,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="text-muted-foreground hover:text-primary transition-colors">
+                <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
                   FAQ
                 </Link>
               </li>
@@ -167,7 +167,7 @@ export default function Footer() {
             <Link href="/terms" className="hover:text-primary transition-colors">
               Terms
             </Link>
-            <Link href="/cookies" className="hover:text-primary transition-colors">
+            <Link href="/privacy" className="hover:text-primary transition-colors">
               Cookies
             </Link>
             <Link href="/sitemap" className="hover:text-primary transition-colors">

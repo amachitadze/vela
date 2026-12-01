@@ -33,53 +33,7 @@ import ProductReviews from "@/components/product-reviews"
 import RecipeSuggestions from "@/components/recipe-suggestions"
 import { useAppStore } from "@/lib/store"
 import { useTranslation } from "@/lib/translations"
-
-// Mock data for product details
-const products = [
-  {
-    id: "1",
-    name: "Olive Oil Extra Virgin",
-    description:
-      "Premium Spanish extra virgin olive oil, cold-pressed from the finest olives grown in Andalusia. Perfect for cooking, dressing salads, or as a dip for fresh bread.",
-    image: "/placeholder.svg?height=400&width=400",
-    barcode: "8410179001234",
-    prices: [
-      { store: "Mercadona", price: 6.49, originalPrice: 8.99, url: "#" },
-      { store: "Lidl", price: 6.99, url: "#" },
-      { store: "Carrefour", price: 7.25, url: "#" },
-      { store: "Dia", price: 7.49, url: "#" },
-      { store: "Alcampo", price: 6.89, url: "#" },
-    ],
-    category: "oils",
-    nutritionInfo: {
-      calories: 884,
-      fat: 100,
-      carbs: 0,
-      protein: 0,
-      salt: 0,
-    },
-    ingredients: "100% Extra Virgin Olive Oil",
-    allergens: "None",
-    yukaScore: 85,
-    reviews: [
-      {
-        id: "r1",
-        user: "Maria G.",
-        rating: 5,
-        comment: "Excellent quality olive oil, great flavor!",
-        date: "2023-03-15",
-      },
-      {
-        id: "r2",
-        user: "Carlos P.",
-        rating: 4,
-        comment: "Good value for the price, I use it daily.",
-        date: "2023-02-28",
-      },
-    ],
-    averageRating: 4.5,
-  },
-]
+import { getProductById } from "@/lib/catalog"
 
 export default function ProductPage() {
   const params = useParams()
@@ -157,7 +111,8 @@ export default function ProductPage() {
 
   useEffect(() => {
     // In a real app, we would fetch this from an API
-    const foundProduct = products.find((p) => p.id === params.id)
+    const id = Array.isArray(params.id) ? params.id[0] : params.id
+    const foundProduct = getProductById(id)
     setProduct(foundProduct)
     setLoading(false)
   }, [params.id])
@@ -377,12 +332,14 @@ export default function ProductPage() {
                         <span className={`font-bold ${isLowestPrice ? "text-primary" : ""}`}>
                           €{price.price.toFixed(2)}
                         </span>
-                        <Link href={price.url} target="_blank" rel="noopener noreferrer">
-                          <Button variant="outline" size="sm" className="h-8">
-                            <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                            {t ? t("common.view") : "View"}
+                        {price.url && (
+                          <Button asChild variant="outline" size="sm" className="h-9">
+                            <a href={price.url} target="_blank" rel="noopener noreferrer">
+                              <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+                              {t ? t("common.view") : "View"}
+                            </a>
                           </Button>
-                        </Link>
+                        )}
                       </div>
                     </div>
                   )

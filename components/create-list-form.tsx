@@ -10,10 +10,23 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useAppStore, type ShoppingListItem } from "@/lib/store"
+import { getProductById } from "@/lib/catalog"
 import { useToast } from "@/components/ui/use-toast"
 import { motion, AnimatePresence } from "framer-motion"
 
 // General grocery items with categories
+// Generic list items that have a matching product in the demo catalog (lib/catalog.ts)
+const GENERIC_TO_CATALOG: Record<string, string> = {
+  "1": "6", // Bread -> Fresh Baguette
+  "2": "5", // Milk -> Organic Milk (1L)
+  "3": "10", // Eggs -> Free-Range Eggs (12)
+  "6": "4", // Cheese -> Spanish Manchego Cheese
+  "7": "12", // Chicken -> Chicken Breast Fillets
+  "9": "8", // Fish -> Fresh Salmon Fillets
+  "13": "7", // Tomatoes -> Vine Tomatoes
+  "24": "1", // Oil -> Olive Oil Extra Virgin
+}
+
 const generalItems = [
   { id: "1", name: "Bread", category: "Bakery", icon: "🍞" },
   { id: "2", name: "Milk", category: "Dairy", icon: "🥛" },
@@ -134,7 +147,7 @@ export default function CreateListForm() {
   const inputRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const { toast } = useToast()
-  const { addToShoppingList, clearShoppingList } = useAppStore()
+  const { addToShoppingList } = useAppStore()
 
   // Handle search input change
   useEffect(() => {
@@ -243,22 +256,30 @@ export default function CreateListForm() {
       return
     }
 
-    // Clear existing shopping list and add new items
-    clearShoppingList()
+    // Add to the current list (existing items are kept; duplicates add up)
     listItems.forEach((item) => {
       const generalItem = generalItems.find((gi) => gi.id === item.productId)
-      if (generalItem) {
-        // Create a placeholder product with the general item
-        const placeholderProduct = {
-          id: generalItem.id,
+      if (!generalItem) return
+
+      // Use a real catalog product with store prices when we have one
+      const catalogProduct = getProductById(GENERIC_TO_CATALOG[generalItem.id])
+      if (catalogProduct) {
+        addToShoppingList(catalogProduct, item.quantity)
+        return
+      }
+
+      // Otherwise keep it on the list without a price (never counted as €0).
+      // Prefixed id so it can't collide with catalog product ids.
+      addToShoppingList(
+        {
+          id: "generic-" + generalItem.id,
           name: generalItem.name,
           image: "/placeholder.svg?height=80&width=80",
           category: generalItem.category,
-          prices: [{ store: "To be determined", price: 0 }],
-        }
-
-        addToShoppingList(placeholderProduct, item.quantity)
-      }
+          prices: [],
+        },
+        item.quantity,
+      )
     })
 
     toast({
