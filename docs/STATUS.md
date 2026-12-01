@@ -27,6 +27,12 @@
 | 2 | GitHub-ის აპს `amachitadze/vela`-ზე ჩაწერის უფლება აქვს? | ფაილების ატვირთვა |
 | 3 | Vercel-ის კავშირი ამ სესიასთან (`/mcp` → vercel) | deploy-ის შემოწმება |
 
+## ლოკალური შემოწმება (2026-12-01, Node 26.14, npm 11.21)
+- `npm install` ჩავარდა: ERESOLVE — `vaul@0.9.x` არ უჭერს მხარს React 19-ს. გავიდა მხოლოდ `--legacy-peer-deps`-ით.
+- `npx tsc --noEmit` — **85 ტიპის შეცდომა** (ყველაზე მეტი: `components/delivery-options.tsx` 13, `components/ui/chart.tsx` 8, `app/list/payment/page.tsx` 6, `app/blog/recipes/[id]/page.tsx` 6).
+- `npm run build` — **წარმატებული** (ტიპის შეცდომები იგნორირებულია `next.config.mjs`-ით).
+- `npm run dev` და გვერდების ხელით გავლა — ჯერ არ შემოწმებულა.
+
 ## ცნობილი პრობლემები (გადასამოწმებელი qa-security-ს მიერ)
 - დემოსთვის მისაღები, production-მდე აუცილებლად გასასწორებელი: პაროლები კლიენტის კოდში (`lib/auth-store.ts`), ავტორიზაცია მხოლოდ კლიენტზე.
 - მაღალი: build აიგნორებს TS/ESLint შეცდომებს; დამოკიდებულებები `latest`, lockfile ცარიელი.
