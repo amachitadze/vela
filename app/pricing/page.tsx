@@ -130,17 +130,18 @@ export default function PricingPage() {
           <p className="text-muted-foreground">Select the plan that best fits your shopping needs</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 pt-3 md:grid-cols-3">
           {pricingPlans.map((plan) => (
-            <Card key={plan.id} className={`flex flex-col ${plan.isPopular ? "border-primary shadow-lg" : ""}`}>
+            <Card
+              key={plan.id}
+              className={`relative flex flex-col ${plan.isPopular ? "border-primary shadow-card-hover ring-1 ring-primary md:-translate-y-2" : ""}`}
+            >
+              {plan.isPopular && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-sm">
+                  Most Popular
+                </span>
+              )}
               <CardHeader>
-                {plan.isPopular && (
-                  <div className="mb-2">
-                    <span className="bg-primary/10 text-primary px-3 py-1 rounded-full text-xs font-medium">
-                      Most Popular
-                    </span>
-                  </div>
-                )}
                 <CardTitle>{plan.name}</CardTitle>
                 <CardDescription>{plan.description}</CardDescription>
               </CardHeader>

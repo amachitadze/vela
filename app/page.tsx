@@ -50,38 +50,39 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <main className="container mx-auto px-4 py-8">
-        <div className="mb-8 text-center mx-auto max-w-2xl">
-          <h1 className="text-3xl font-bold mb-2">Find the Best Prices</h1>
-          <p className="text-muted-foreground mb-6">Compare prices across supermarkets and save on your groceries</p>
-          <SearchBar />
+      <div className="container mx-auto px-4 py-6 sm:py-8">
+        <div className="relative mb-12 overflow-hidden rounded-3xl border border-green-100 bg-gradient-to-b from-green-50 via-green-50/60 to-white px-4 py-10 text-center sm:px-8 sm:py-14">
+          <div className="mx-auto max-w-2xl">
+            <h1 className="mb-3 text-3xl font-bold sm:text-4xl md:text-5xl">Find the Best Prices</h1>
+            <p className="mb-8 text-base text-muted-foreground sm:text-lg">
+              Compare prices across supermarkets and save on your groceries
+            </p>
+            <SearchBar />
+          </div>
         </div>
 
         <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">Popular Categories</h2>
+          <h2 className="mb-6 text-2xl font-semibold">Popular Categories</h2>
           <CategoryGrid />
         </section>
 
         <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">Today's Best Deals</h2>
+          <h2 className="mb-6 text-2xl font-semibold">Today's Best Deals</h2>
           <DailyDeals />
         </section>
 
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">How It Works</h2>
+        <section className="mb-12" aria-label="How It Works">
           <HowItWorks />
         </section>
 
-        <section className="mb-12">
-          <h2 className="text-2xl font-bold mb-6">Recipe Suggestions</h2>
+        <section className="mb-12" aria-label="Recipe Suggestions">
           <RecipeSuggestions />
         </section>
 
-        <section>
-          <h2 className="text-2xl font-bold mb-6">Nearby Markets</h2>
+        <section aria-label="Nearby Markets">
           <NearbyMarkets />
         </section>
-      </main>
+      </div>
     </>
   )
 }

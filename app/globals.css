@@ -10,20 +10,20 @@
     --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
-    --primary: 142 70% 37%; /* VELA primary: #1c9f4d */
+    --primary: 143 72% 28%; /* VELA primary (AA): #147d3c */
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 4% 40%; /* AA on white and on muted backgrounds */
     --accent: 47 100% 64%; /* VELA accent: #FFD447 */
     --accent-foreground: 0 0% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 142 70% 37%; /* Match primary */
-    --radius: 0.5rem;
+    --ring: 143 72% 28%; /* Match primary */
+    --radius: 0.75rem;
   }
 
   .dark {
@@ -53,8 +53,12 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    text-rendering: optimizeLegibility;
   }
   h1,
   h2,
@@ -62,7 +66,18 @@
   h4,
   h5,
   h6 {
-    @apply font-heading;
+    @apply font-heading tracking-tight;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Consistent, visible keyboard focus everywhere */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  ::selection {
+    @apply bg-green-100 text-green-900;
   }
 }
 

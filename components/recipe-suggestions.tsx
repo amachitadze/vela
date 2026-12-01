@@ -84,16 +84,16 @@ export default function RecipeSuggestions({ productName, productId }: RecipeSugg
 
   return (
     <div className="relative">
-      <div className="flex justify-between items-center mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h2 className="text-2xl font-semibold flex items-center gap-2">
           <Utensils className="h-5 w-5 text-green-600" />
-          {productName ? `Recipes with ${productName}` : "Recipes"}
+          {productName ? `Recipes with ${productName}` : "Recipe Suggestions"}
         </h2>
         <div className="flex gap-2">
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-9 w-9 rounded-full"
             onClick={() => scroll("left")}
             aria-label="Scroll left"
           >
@@ -102,7 +102,7 @@ export default function RecipeSuggestions({ productName, productId }: RecipeSugg
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-9 w-9 rounded-full"
             onClick={() => scroll("right")}
             aria-label="Scroll right"
           >
@@ -113,31 +113,31 @@ export default function RecipeSuggestions({ productName, productId }: RecipeSugg
 
       <div
         ref={scrollContainerRef}
-        className="flex overflow-x-auto pb-4 space-x-4 scrollbar-hide"
+        className="flex snap-x snap-mandatory scroll-px-1 gap-4 overflow-x-auto px-1 pb-4 pt-1 scrollbar-hide"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {recipes.map((recipe) => (
-          <Card key={recipe.id} className="flex-shrink-0 w-72">
-            <CardContent className="p-0">
+          <Card key={recipe.id} className="flex w-72 flex-shrink-0 snap-start flex-col overflow-hidden transition-shadow hover:shadow-card-hover">
+            <CardContent className="flex flex-1 flex-col p-0">
               <div className="relative h-40 w-full">
                 <Image
                   src={recipe.image || "/placeholder.svg"}
                   alt={recipe.title}
                   fill
-                  className="object-cover rounded-t-lg"
+                  className="object-cover"
                 />
                 {recipe.featured && <Badge className="absolute top-2 right-2 bg-green-600">Featured</Badge>}
               </div>
-              <div className="p-4">
-                <h3 className="font-medium text-lg mb-1">{recipe.title}</h3>
+              <div className="flex flex-1 flex-col p-4">
+                <h3 className="mb-1 line-clamp-2 min-h-[3.5rem] text-lg font-medium leading-7">{recipe.title}</h3>
                 <div className="flex items-center text-sm text-muted-foreground mb-2">
                   <Clock className="h-4 w-4 mr-1" />
                   <span>{recipe.prepTime} mins</span>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{recipe.description}</p>
-                <Link href={`/blog/recipes/${recipe.id}`}>
-                  <Button className="w-full bg-green-600 hover:bg-green-700">View Recipe</Button>
-                </Link>
+                <p className="mb-4 line-clamp-2 text-sm text-muted-foreground">{recipe.description}</p>
+                <Button asChild className="mt-auto w-full bg-green-600 hover:bg-green-700">
+                  <Link href={`/blog/recipes/${recipe.id}`}>View Recipe</Link>
+                </Button>
               </div>
             </CardContent>
           </Card>

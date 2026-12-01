@@ -118,8 +118,10 @@ export default function Header() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-        isScrolled ? "bg-white shadow-md" : "bg-white"
+      className={`sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-200 ${
+        isScrolled
+          ? "border-border/70 bg-white/85 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-white/75"
+          : "border-transparent bg-white"
       }`}
     >
       <div className="container mx-auto px-4">
@@ -436,7 +438,12 @@ export default function Header() {
 
             {/* Logo with special handling for mobile */}
             <div className="ml-4 md:ml-0">
-              <Link href="/" onClick={handleLogoClick}>
+              <Link
+                href="/"
+                onClick={handleLogoClick}
+                aria-label="VELA home"
+                className="flex h-10 items-center rounded-md"
+              >
                 <Logo size="md" variant="default" withText asLink={false} />
               </Link>
             </div>
@@ -685,11 +692,9 @@ export default function Header() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Login
-                </Button>
-              </Link>
+              <Button asChild variant="ghost" className="font-medium">
+                <Link href="/login">Login</Link>
+              </Button>
             )}
           </div>
         </div>

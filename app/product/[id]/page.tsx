@@ -264,7 +264,7 @@ export default function ProductPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <div className="container mx-auto px-4 py-8">
-        <Link href="/search" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+        <Link href="/search" className="mb-4 inline-flex min-h-10 items-center rounded-md text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t ? t("common.back") : "Back"}
         </Link>

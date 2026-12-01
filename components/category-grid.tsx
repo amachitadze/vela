@@ -42,7 +42,7 @@ const categories = [
     name: "Drinks",
     icon: <Coffee className="h-6 w-6" />,
     href: "/search?category=drinks",
-    color: "bg-brown-100 text-brown-600",
+    color: "bg-stone-100 text-stone-600",
   },
   {
     name: "Eggs",
@@ -66,14 +66,16 @@ const categories = [
 
 export default function CategoryGrid() {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-5">
       {categories.map((category) => (
         <Link
           key={category.name}
           href={category.href}
-          className="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50 transition-colors"
+          className="group flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-white p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-green-200 hover:shadow-card-hover"
         >
-          <div className={`${category.color} p-3 rounded-full mb-3`}>{category.icon}</div>
+          <div className={`${category.color} rounded-2xl p-3.5 transition-transform group-hover:scale-105`}>
+            {category.icon}
+          </div>
           <span className="text-sm font-medium">{category.name}</span>
         </Link>
       ))}

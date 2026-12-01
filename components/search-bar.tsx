@@ -368,11 +368,12 @@ export default function SearchBar({ initialQuery = "", showBarcodeScanner = true
     <div className="w-full relative">
       <form onSubmit={handleSearch} className="w-full">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             placeholder="Search products, brands, or categories..."
-            className="pl-10 pr-20"
+            aria-label="Search products"
+            className="h-12 rounded-xl bg-white pl-11 pr-24 shadow-card md:text-base"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onFocus={handleInputFocus}
@@ -387,14 +388,19 @@ export default function SearchBar({ initialQuery = "", showBarcodeScanner = true
           {showBarcodeScanner && (
             <button
               type="button"
-              className="absolute right-12 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full p-1"
+              className="absolute right-14 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-full p-2"
               onClick={() => setIsBarcodeScannerOpen(true)}
               aria-label="Scan barcode"
             >
               <Scan className="h-4 w-4" />
             </button>
           )}
-          <Button type="submit" size="sm" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 px-3">
+          <Button
+            type="submit"
+            size="sm"
+            aria-label="Search"
+            className="absolute right-1.5 top-1/2 h-9 -translate-y-1/2 rounded-lg px-3.5"
+          >
             <Search className="h-4 w-4" />
           </Button>
         </div>
