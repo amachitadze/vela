@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 140 14% 98%; /* soft off-white page; cards stay white */
     --foreground: 0 0% 10%; /* VELA text-main: #1A1A1A */
     --card: 0 0% 100%;
     --card-foreground: 0 0% 10%;
@@ -12,18 +12,18 @@
     --popover-foreground: 0 0% 10%;
     --primary: 143 72% 28%; /* VELA primary (AA): #147d3c */
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
+    --secondary: 145 14% 94%;
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 4% 40%; /* AA on white and on muted backgrounds */
+    --muted: 145 12% 95%;
+    --muted-foreground: 160 5% 38%; /* AA on white and on muted backgrounds */
     --accent: 47 100% 64%; /* VELA accent: #FFD447 */
     --accent-foreground: 0 0% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 150 8% 89%;
+    --input: 150 8% 86%;
     --ring: 143 72% 28%; /* Match primary */
-    --radius: 0.75rem;
+    --radius: 1rem;
   }
 
   .dark {
@@ -75,6 +75,10 @@
   /* Consistent, visible keyboard focus everywhere */
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  /* Headings: tighter, bolder modern type */
+  h1 {
+    letter-spacing: -0.03em;
   }
   ::selection {
     @apply bg-green-100 text-green-900;

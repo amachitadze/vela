@@ -68,7 +68,7 @@ export default function RecipeSuggestions({ productName }: RecipeSuggestionsProp
     <div className="relative">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <div>
-          <h2 className="flex items-center gap-2 text-2xl font-semibold">
+          <h2 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
             <Utensils className="h-5 w-5 text-green-600" aria-hidden="true" />
             {title}
           </h2>

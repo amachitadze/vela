@@ -6,7 +6,7 @@ import CategoryGrid from "@/components/category-grid"
 import DailyDeals from "@/components/daily-deals"
 import RecipeSuggestions from "@/components/recipe-suggestions"
 import NearbyMarkets from "@/components/nearby-markets"
-import SearchBar from "@/components/search-bar"
+import HomeHero, { SectionHeader } from "@/components/home-hero"
 
 export default function Home() {
   // Structured data for SEO
@@ -30,36 +30,28 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <div className="container mx-auto px-4 py-6 sm:py-8">
-        <div className="relative z-10 mb-12 rounded-3xl border border-green-100 bg-gradient-to-b from-green-50 via-green-50/60 to-white px-4 py-10 text-center sm:px-8 sm:py-14">
-          <div className="mx-auto max-w-2xl">
-            <h1 className="mb-3 text-3xl font-bold sm:text-4xl md:text-5xl">Find the Best Prices</h1>
-            <p className="mb-8 text-base text-muted-foreground sm:text-lg">
-              Compare prices across supermarkets and save on your groceries
-            </p>
-            <SearchBar />
-          </div>
-        </div>
+      <div className="container mx-auto px-4 py-4 sm:py-8">
+        <HomeHero />
 
-        <section className="mb-12">
-          <h2 className="mb-6 text-2xl font-semibold">Popular Categories</h2>
+        <section className="mb-14 sm:mb-16">
+          <SectionHeader title="Popular Categories" subtitle="Jump straight to what you buy most" href="/categories" />
           <CategoryGrid />
         </section>
 
-        <section className="mb-12">
-          <h2 className="mb-6 text-2xl font-semibold">Today's Best Deals</h2>
+        <section className="mb-14 sm:mb-16">
+          <SectionHeader title="Today's Best Deals" subtitle="Biggest discounts across supermarkets right now" href="/deals" />
           <DailyDeals />
         </section>
 
-        <section className="mb-12" aria-label="How It Works">
+        <section className="mb-14 sm:mb-16" aria-label="How It Works">
           <HowItWorks />
         </section>
 
-        <section className="mb-12" aria-label="Recipe Suggestions">
+        <section className="mb-14 sm:mb-16" aria-label="Recipe Suggestions">
           <RecipeSuggestions />
         </section>
 
-        <section aria-label="Nearby Markets">
+        <section className="mb-6" aria-label="Nearby Markets">
           <NearbyMarkets />
         </section>
       </div>

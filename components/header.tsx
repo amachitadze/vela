@@ -121,8 +121,8 @@ export default function Header() {
     <header
       className={`sticky top-0 z-40 w-full border-b transition-[background-color,box-shadow,border-color] duration-200 ${
         isScrolled
-          ? "border-border/70 bg-white/85 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-white/75"
-          : "border-transparent bg-white"
+          ? "border-border/70 bg-white/80 shadow-[0_8px_24px_-16px_rgb(16_24_40/0.25)] backdrop-blur-xl supports-[backdrop-filter]:bg-white/70"
+          : "border-transparent bg-background/80 backdrop-blur-xl"
       }`}
     >
       <div className="container mx-auto px-4">
@@ -452,12 +452,12 @@ export default function Header() {
             <nav className="hidden md:flex ml-8 gap-1">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-1 h-10">
+                  <Button variant="ghost" className="flex h-10 items-center gap-1 px-4 font-medium text-foreground/80 hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground">
                     Shop
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[220px]">
+                <DropdownMenuContent align="start" sideOffset={8} className="w-[240px] rounded-2xl p-2 shadow-card-hover [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2">
                   <DropdownMenuItem asChild>
                     <Link href="/search">Search Products</Link>
                   </DropdownMenuItem>
@@ -479,12 +479,12 @@ export default function Header() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-1 h-10">
+                  <Button variant="ghost" className="flex h-10 items-center gap-1 px-4 font-medium text-foreground/80 hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground">
                     Lists
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[220px]">
+                <DropdownMenuContent align="start" sideOffset={8} className="w-[240px] rounded-2xl p-2 shadow-card-hover [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2">
                   <DropdownMenuItem asChild>
                     <Link href="/list">Current List</Link>
                   </DropdownMenuItem>
@@ -499,12 +499,12 @@ export default function Header() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-1 h-10">
+                  <Button variant="ghost" className="flex h-10 items-center gap-1 px-4 font-medium text-foreground/80 hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground">
                     Recipes
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[220px]">
+                <DropdownMenuContent align="start" sideOffset={8} className="w-[240px] rounded-2xl p-2 shadow-card-hover [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2">
                   <DropdownMenuItem asChild>
                     <Link href="/blog">Recipe Blog</Link>
                   </DropdownMenuItem>
@@ -523,12 +523,12 @@ export default function Header() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center gap-1 h-10">
+                  <Button variant="ghost" className="flex h-10 items-center gap-1 px-4 font-medium text-foreground/80 hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground">
                     More
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-[220px]">
+                <DropdownMenuContent align="start" sideOffset={8} className="w-[240px] rounded-2xl p-2 shadow-card-hover [&_[role=menuitem]]:rounded-lg [&_[role=menuitem]]:px-3 [&_[role=menuitem]]:py-2">
                   <DropdownMenuItem asChild>
                     <Link href="/pricing">Pricing Plans</Link>
                   </DropdownMenuItem>
@@ -558,11 +558,11 @@ export default function Header() {
             )}
 
             <Link href="/list">
-              <Button variant="ghost" size="icon" className="relative">
+              <Button variant="ghost" size="icon" className="relative rounded-full">
                 <ShoppingCart className="h-5 w-5" />
                 {totalItems > 0 && (
                   <Badge
-                    className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-primary text-white"
+                    className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-primary p-0 px-1 text-[10px] font-semibold text-white"
                     aria-label={`${totalItems} items in cart`}
                   >
                     {totalItems > 9 ? "9+" : totalItems}
@@ -575,7 +575,7 @@ export default function Header() {
             {isAuthenticated && user ? (
               <UserMenu />
             ) : (
-              <Button asChild variant="ghost" className="font-medium">
+              <Button asChild size="sm" className="ml-1 px-5">
                 <Link href="/login">Login</Link>
               </Button>
             )}
