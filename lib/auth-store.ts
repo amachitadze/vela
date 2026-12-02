@@ -11,6 +11,8 @@ export interface User {
   permissions: string[]
   partnerStatus?: "pending" | "approved" | "rejected" | null
   language?: string
+  /** Store a partner account manages (server-verified accounts only) */
+  storeId?: string | null
 }
 
 type RegisterData = Pick<User, "name" | "email" | "phone" | "address">
@@ -33,6 +35,8 @@ interface AuthState {
   register: (user: RegisterData, password: string) => Promise<{ success: boolean; message: string }>
   logout: () => void
   hasPermission: (permission: string) => boolean
+  /** Signs in the UI as a server-verified admin/partner (see /api/auth/admin-login) */
+  setAdminUser: (admin: { userId: string; email: string; name: string; role: "super_admin" | "partner"; storeId: string | null }) => void
 }
 
 // Update the PERMISSIONS object to include more granular permissions
@@ -207,9 +211,29 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
+        // Also end a server admin session, if any
+        if (typeof window !== "undefined") {
+          fetch("/api/auth/admin-logout", { method: "POST" }).catch(() => {})
+        }
         set({
           user: null,
           isAuthenticated: false,
+        })
+      },
+
+      setAdminUser: (admin) => {
+        const isSuper = admin.role === "super_admin"
+        set({
+          user: {
+            id: admin.userId,
+            name: admin.name,
+            email: admin.email,
+            role: isSuper ? "admin" : "partner",
+            permissions: isSuper ? Object.values(PERMISSIONS) : ROLE_PERMISSIONS.partner,
+            partnerStatus: isSuper ? null : "approved",
+            storeId: admin.storeId,
+          },
+          isAuthenticated: true,
         })
       },
 

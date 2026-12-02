@@ -34,6 +34,7 @@ import RecipeSuggestions from "@/components/recipe-suggestions"
 import { useAppStore } from "@/lib/store"
 import { useTranslation } from "@/lib/translations"
 import { getProductById } from "@/lib/catalog"
+import { useCatalog } from "@/components/catalog-provider"
 
 export default function ProductPage() {
   const params = useParams()
@@ -47,6 +48,7 @@ export default function ProductPage() {
   const [touchEnd, setTouchEnd] = useState(0)
   const tabsRef = useRef<HTMLDivElement>(null)
   const { t } = useTranslation()
+  const { products: catalogProducts, source: catalogSource } = useCatalog()
 
   // Check if device is mobile
   useEffect(() => {
@@ -112,10 +114,11 @@ export default function ProductPage() {
   useEffect(() => {
     // In a real app, we would fetch this from an API
     const id = Array.isArray(params.id) ? params.id[0] : params.id
-    const foundProduct = getProductById(id)
+    if (catalogSource === "loading") return
+    const foundProduct = getProductById(id, catalogProducts)
     setProduct(foundProduct)
     setLoading(false)
-  }, [params.id])
+  }, [params.id, catalogProducts, catalogSource])
 
   // Initialize activeTab with a default value
   useEffect(() => {
@@ -256,7 +259,7 @@ export default function ProductPage() {
               </Button>
             </div>
 
-            {product.averageRating && (
+            {product.averageRating > 0 && (
               <div className="flex items-center gap-1 mb-2">
                 {[...Array(Math.floor(product.averageRating))].map((_, i) => (
                   <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" aria-hidden="true" />
@@ -273,13 +276,20 @@ export default function ProductPage() {
             <div className="flex items-center gap-2 mb-4">
               <Badge className="bg-green-100 text-green-700 hover:bg-green-200">{product.category}</Badge>
               <span className="text-sm text-muted-foreground">
-                {t ? t("product.available_at") : "Available at"} {product.prices.length}{" "}
-                {t ? t("product.stores") : "stores"}
+                {product.prices.length > 0
+                  ? `Available at ${product.prices.length} ${product.prices.length === 1 ? "store" : "stores"}`
+                  : "No store prices yet"}
               </span>
             </div>
 
             <p className="text-muted-foreground mb-6">{product.description}</p>
 
+            {product.prices.length === 0 && (
+              <div className="mb-6 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                No prices yet — stores haven&apos;t added a price for this product.
+              </div>
+            )}
+            {product.prices.length >= 2 && (
             <div className="bg-green-50 p-4 rounded-lg mb-6">
               <div className="flex items-center gap-2 mb-2">
                 <Tag className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -300,8 +310,11 @@ export default function ProductPage() {
                 </span>
               </div>
             </div>
+            )}
 
-            <h3 className="font-medium mb-4">{t ? t("product.available_at") : "Available at"}:</h3>
+            {product.prices.length > 0 && (
+              <h3 className="font-medium mb-4">{t ? t("product.available_at") : "Available at"}:</h3>
+            )}
             <div className="space-y-3 mb-6">
               {product.prices
                 .sort((a: any, b: any) => a.price - b.price)
@@ -320,6 +333,13 @@ export default function ProductPage() {
                         {isLowestPrice && (
                           <span className="text-xs text-primary mt-0.5">
                             {t ? t("product.best_price") : "Best Price"}
+                          </span>
+                        )}
+                        {price.updatedAt && (
+                          <span className="mt-0.5 text-xs text-muted-foreground">
+                            Updated{" "}
+                            {new Date(price.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                            {price.source === "open_prices" ? " · Open Prices" : price.source === "partner" ? " · by store" : ""}
                           </span>
                         )}
                       </div>

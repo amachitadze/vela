@@ -1,32 +1,55 @@
+"use client"
+
+import { useMemo } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Tag } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { catalog } from "@/lib/catalog"
+import type { CatalogProduct } from "@/lib/catalog"
+import { useCatalog } from "@/components/catalog-provider"
 
-// Demo deals derived from the shared catalog: each product's discounted store price
-const EXPIRES_IN = ["2 days", "1 day", "3 days", "2 days"]
+// Deals = store prices that have a higher "before offer" price, biggest discount first
+const DEMO_EXPIRES_IN = ["2 days", "1 day", "3 days", "2 days"]
 
-const deals = catalog
-  .flatMap((product) =>
-    product.prices
-      .filter((p) => p.originalPrice !== undefined && p.originalPrice > p.price)
-      .map((p) => ({
-        id: product.id,
-        title: product.name,
-        image: product.image,
-        originalPrice: p.originalPrice as number,
-        discountPrice: p.price,
-        discount: Math.round((1 - p.price / (p.originalPrice as number)) * 100),
-        store: p.store,
-      })),
-  )
-  .slice(0, 4)
-  .map((deal, i) => ({ ...deal, expiresIn: EXPIRES_IN[i % EXPIRES_IN.length] }))
+function buildDeals(products: CatalogProduct[], isDemo: boolean) {
+  return products
+    .flatMap((product) =>
+      product.prices
+        .filter((p) => p.originalPrice !== undefined && p.originalPrice > p.price)
+        .map((p) => ({
+          id: product.id,
+          title: product.name,
+          image: product.image,
+          originalPrice: p.originalPrice as number,
+          discountPrice: p.price,
+          discount: Math.round((1 - p.price / (p.originalPrice as number)) * 100),
+          store: p.store,
+          updatedAt: p.updatedAt,
+        })),
+    )
+    .sort((x, y) => y.discount - x.discount)
+    .slice(0, 4)
+    .map((deal, i) => ({
+      ...deal,
+      // Only the demo catalog gets a sample expiry; real offers show when they were updated
+      note: isDemo
+        ? "Expires in " + DEMO_EXPIRES_IN[i % DEMO_EXPIRES_IN.length]
+        : deal.updatedAt
+          ? "Updated " + new Date(deal.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+          : "",
+    }))
+}
 
 export default function DailyDeals() {
+  const { products, source } = useCatalog()
+  const deals = useMemo(() => buildDeals(products, source !== "database"), [products, source])
+
+  if (source !== "loading" && deals.length === 0) {
+    return <p className="text-muted-foreground">No offers right now. Stores add them from their partner area.</p>
+  }
+
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
       {deals.map((deal) => (
@@ -55,7 +78,7 @@ export default function DailyDeals() {
                 </div>
                 <div className="text-xs text-muted-foreground flex items-center">
                   <Tag className="h-3 w-3 mr-1" />
-                  <span>Expires in {deal.expiresIn}</span>
+                  <span>{deal.note}</span>
                 </div>
               </div>
               <p className="text-xs mt-2">

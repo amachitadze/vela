@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { useSearchParams } from "next/navigation"
 import { useAppStore } from "@/lib/store"
 import { searchCatalog } from "@/lib/catalog"
+import { useCatalog } from "@/components/catalog-provider"
 
 export default function SearchResults({
   query,
@@ -24,6 +25,7 @@ export default function SearchResults({
   const { addToFavorites, removeFromFavorites, isFavorite, addToShoppingList } = useAppStore()
 
   const searchParams = useSearchParams()
+  const { products: catalogProducts } = useCatalog()
   const num = (key: string) => {
     const v = searchParams.get(key)
     return v === null || v === "" ? undefined : Number(v)
@@ -38,7 +40,7 @@ export default function SearchResults({
     minPrice: num("minPrice"),
     maxPrice: num("maxPrice"),
     sort: searchParams.get("sort") ?? undefined,
-  })
+  }, catalogProducts)
 
   const handleToggleFavorite = (e: React.MouseEvent, product: any) => {
     e.preventDefault()
@@ -108,7 +110,16 @@ export default function SearchResults({
                           {product.name}
                         </Link>
                       </h3>
-                      <p className="text-sm text-muted-foreground mb-4">Available at {product.prices.length} stores</p>
+                      {(product.brand || product.size) && (
+                        <p className="text-sm text-muted-foreground">
+                          {[product.brand, product.size].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {product.prices.length > 0
+                          ? `Available at ${product.prices.length} ${product.prices.length === 1 ? "store" : "stores"}`
+                          : "No prices yet"}
+                      </p>
                     </div>
                     <Button
                       variant="ghost"

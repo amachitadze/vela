@@ -7,6 +7,7 @@ import Footer from "@/components/footer"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import PWAInstallPrompt from "@/components/pwa-install-prompt"
+import { CatalogProvider } from "@/components/catalog-provider"
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -136,7 +137,9 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
           <div className="flex min-h-screen flex-col">
             <Header />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1">
+              <CatalogProvider>{children}</CatalogProvider>
+            </main>
             <Footer />
           </div>
           <Toaster />

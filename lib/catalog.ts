@@ -14,7 +14,9 @@ export interface CatalogReview {
   date: string
 }
 
-export interface CatalogProduct extends Product {
+export interface CatalogProduct extends Omit<Product, "prices"> {
+  prices: { store: string; price: number; originalPrice?: number; url?: string; updatedAt?: string; source?: string }[]
+  nutriscore?: string
   description: string
   barcode: string
   brand?: string
@@ -297,9 +299,12 @@ export const catalog: CatalogProduct[] = [
 /** Stores that appear in the demo data (for filters and list totals). */
 export const STORES = ["Mercadona", "Lidl", "Carrefour", "Dia", "Alcampo"] as const
 
-export function getProductById(id: string | undefined | null): CatalogProduct | undefined {
+export function getProductById(
+  id: string | undefined | null,
+  source: CatalogProduct[] = catalog,
+): CatalogProduct | undefined {
   if (!id) return undefined
-  return catalog.find((p) => p.id === id)
+  return source.find((p) => p.id === id)
 }
 
 export function lowestPrice(product: Pick<Product, "prices">): number {
@@ -322,20 +327,27 @@ export interface CatalogQuery {
  * kept and products sold in none of them are dropped. Price range and price
  * sorting use the lowest remaining price.
  */
-export function searchCatalog(query: CatalogQuery): CatalogProduct[] {
+export function searchCatalog(query: CatalogQuery, source: CatalogProduct[] = catalog): CatalogProduct[] {
   const q = query.q?.trim().toLowerCase()
   const cats = (query.categories ?? []).filter(Boolean)
   const stores = (query.stores ?? []).map((s) => s.toLowerCase())
   const brands = (query.brands ?? []).map((b) => b.toLowerCase())
 
-  let results = catalog
-    .filter((p) => !q || p.name.toLowerCase().includes(q) || p.category.includes(q))
+  let results = source
+    .filter(
+      (p) =>
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.category.includes(q) ||
+        (p.brand ?? "").toLowerCase().includes(q),
+    )
     .filter((p) => cats.length === 0 || cats.includes(p.category))
     .filter((p) => brands.length === 0 || (p.brand !== undefined && brands.includes(p.brand)))
     .map((p) =>
       stores.length === 0 ? p : { ...p, prices: p.prices.filter((pr) => stores.includes(pr.store.toLowerCase())) },
     )
-    .filter((p) => p.prices.length > 0)
+    // Without a store filter, products with no prices yet still show ("No prices yet")
+    .filter((p) => stores.length === 0 || p.prices.length > 0)
 
   if (query.minPrice !== undefined && !Number.isNaN(query.minPrice)) {
     results = results.filter((p) => lowestPrice(p) >= query.minPrice!)

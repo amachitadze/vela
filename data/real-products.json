@@ -1,0 +1,1429 @@
+{
+  "fetchedAt": "2026-12-02T09:36:44.327Z",
+  "sources": {
+    "products": "Open Food Facts (ODbL; images CC BY-SA) — https://world.openfoodfacts.org",
+    "prices": "Open Prices (ODbL) — https://prices.openfoodfacts.org"
+  },
+  "products": [
+    {
+      "barcode": "8410537200422",
+      "name": "Vino tinto Rioja crianza",
+      "brand": "El Coto",
+      "category": "wine",
+      "size": "750 ml",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/053/720/0422/front_es.18.400.jpg",
+      "description": "Vino tinto",
+      "ingredients": "EMBOTELLADO POR EL COTO DE RIOJA 0YON ESPAÁL PRODUCT OF SPAIN (ntiene sulfitos, Contains sulphites, Indeholder sulfter, Enta t sulieten, Sisältää sulfitteja, Obsahuje siřičitany, Zawien lsahyje siričitany, Innehåller sulfiter, Satur sulhti, Sudetyje ah Contiene solfiti, lapıéyɛı 8etáôn, CbAbDKa (yrộun",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2000000000992",
+      "name": "Crianza 2007",
+      "brand": null,
+      "category": "wine",
+      "size": "75 cl",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/200/000/000/0992/front_es.3.400.jpg",
+      "description": "Vino tinto Crianza de la D.O.Ca. Rioja. Cosecha 2007",
+      "ingredients": "Vino tinto, sulfitos",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410866430019",
+      "name": "Rueda verdejo 2012",
+      "brand": "Herederos del Marqués de Riscal",
+      "category": "wine",
+      "size": "75 cl",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/086/643/0019/front_en.25.400.jpg",
+      "description": "Vino blanco con DO Rueda. Variedad Verdejo. Cosecha 2012",
+      "ingredients": "sulphites",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8431876262940",
+      "name": "Vino do rueda tres reinos blanco verdejo",
+      "brand": "Tres reinos",
+      "category": "wine",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/187/626/2940/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": "Vino blanco, anhidrido sulfuroso, ácido málico y acido ascórbico.",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": 0,
+        "fat": 0,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000289384",
+      "name": "Cava Brut Nature",
+      "brand": "Cabré & Sabaté",
+      "category": "wine",
+      "size": "750 ml",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/028/9384/front_es.7.400.jpg",
+      "description": "Cava brut reserva",
+      "ingredients": null,
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8424487600188",
+      "name": "Cava Brut Nature",
+      "brand": "Juvé & Camps",
+      "category": "wine",
+      "size": "75 cl",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/842/448/760/0188/front_en.3.400.jpg",
+      "description": "Vino espumoso 'cava'",
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411916084084",
+      "name": "Vino tinto Ribera Duero Enrique I",
+      "brand": null,
+      "category": "wine",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/191/608/4084/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411384003990",
+      "name": "Huevos de gallinas camperas",
+      "brand": "Huevos Guillén",
+      "category": "eggs",
+      "size": "12",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/138/400/3990/front_es.24.400.jpg",
+      "description": "Huevos de gallinas camperas",
+      "ingredients": "_Huevo_.",
+      "allergens": "eggs",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 150,
+        "fat": 11.1,
+        "carbs": 0.5,
+        "protein": 12.5,
+        "salt": 0.36
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411887045435",
+      "name": "Huevos de gallinas camperas",
+      "brand": "CAMAR AGROALIMENTARIA S.L.",
+      "category": "eggs",
+      "size": "12 huevos",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/188/704/5435/front_es.15.400.jpg",
+      "description": "Huevos de gallinas camperas",
+      "ingredients": "Huevos de gallinas camperas",
+      "allergens": "eggs",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480010170351",
+      "name": "Huevos Frescos clase L",
+      "brand": "Eroski",
+      "category": "eggs",
+      "size": "18 x 63/73 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/017/0351/front_es.27.400.jpg",
+      "description": "Huevos frescos",
+      "ingredients": "Huevo.",
+      "allergens": "eggs",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 163,
+        "fat": 12,
+        "carbs": 0.7,
+        "protein": 13,
+        "salt": 0.4
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8422056000063",
+      "name": "Huevos frescos clase L",
+      "brand": null,
+      "category": "eggs",
+      "size": "12 pcs",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/842/205/600/0063/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 635.1,
+        "fat": 73,
+        "carbs": 0.7,
+        "protein": 12.5,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480010201543",
+      "name": "Huevos de gallinas ecologicas",
+      "brand": "Eroski",
+      "category": "eggs",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/020/1543/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 163,
+        "fat": 12,
+        "carbs": 0.7,
+        "protein": 13,
+        "salt": 0.4
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411412693179",
+      "name": "Huevos de gallinas ecologicas",
+      "brand": "Eco Beniovo",
+      "category": "eggs",
+      "size": "318 g (6 x M/L 53-73 g)",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/141/269/3179/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 140,
+        "fat": 9.83,
+        "carbs": 0.27,
+        "protein": 12.7,
+        "salt": 0.775
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8437005692916",
+      "name": "Aceite",
+      "brand": "Almazara Marquez de Prado",
+      "category": "oils",
+      "size": "5 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/700/569/2916/front_es.14.400.jpg",
+      "description": "Aceite de Oliva Virgen Extra",
+      "ingredients": "Aceite de Oliva obtenido directamente de aceitunas y solo mediante procedimientos mecánicos",
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 852,
+        "fat": 99,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414606446360",
+      "name": "Aceite de oliva virgen extra \"Esencia Andalusí\"",
+      "brand": "Esencia Andalusí",
+      "category": "oils",
+      "size": "330 ml",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/460/644/6360/front_es.6.400.jpg",
+      "description": "Aceite de oliva virgen extra",
+      "ingredients": "Aceite de oliva virgen extra.",
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "0731701017966",
+      "name": "Aceite de Girasol - Roma",
+      "brand": "Roma",
+      "category": "oils",
+      "size": "1000 ml",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/073/170/101/7966/front_es.3.400.jpg",
+      "description": "Aceite de Girasol",
+      "ingredients": "Aceite refinado de girasol.",
+      "allergens": "None declared",
+      "nutriscore": "c",
+      "nutrition": {
+        "calories": 928.571428571429,
+        "fat": 100,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "7790272001029",
+      "name": "Aceite puro de girasol",
+      "brand": "AGD",
+      "category": "oils",
+      "size": "1,5 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/779/027/200/1029/front_es.32.400.jpg",
+      "description": "Aceite de girasol",
+      "ingredients": "Aceite de Girasol",
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": 830.769230769231,
+        "fat": 92.3076923076923,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8426291000314",
+      "name": "Aceite de oliva intenso",
+      "brand": null,
+      "category": "oils",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/842/629/100/0314/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 900,
+        "fat": 100,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411342005561",
+      "name": "Aceite de oliva intenso",
+      "brand": "Minerva",
+      "category": "oils",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/134/200/5561/front_es.12.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 824,
+        "fat": 92,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8436001252117",
+      "name": "Aceite de oliva suave 0,4º",
+      "brand": "ACEITES ABRIL S.L.",
+      "category": "oils",
+      "size": "1 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/600/125/2117/front_es.33.400.jpg",
+      "description": "Aceite de oliva.",
+      "ingredients": "Aceite de oliva refinado.",
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 900,
+        "fat": 100,
+        "carbs": 0,
+        "protein": 0,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000180025",
+      "name": "Atún claro en aceite de oliva",
+      "brand": "MERCADONA",
+      "category": "fish",
+      "size": "6 latas de 80 gramos",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/018/0025/front_en.82.400.jpg",
+      "description": "latas de atun",
+      "ingredients": "Atún claro (pescado), aceite de oliva y sal.",
+      "allergens": "fish",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 97,
+        "fat": 18,
+        "carbs": 0.9,
+        "protein": 21,
+        "salt": 0.54
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480010073034",
+      "name": "Atun claro en aceite de oliva",
+      "brand": "Eroski",
+      "category": "fish",
+      "size": "480 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/007/3034/front_es.24.400.jpg",
+      "description": "Atún claro en aceite de oliva",
+      "ingredients": "Atún claro (Thunnus albacares/ Thunnus obesus), aceite de oliva y sal,",
+      "allergens": "fish",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 252,
+        "fat": 18,
+        "carbs": 2.9000000953674,
+        "protein": 22,
+        "salt": 1
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "0731082007198",
+      "name": "Sardinas en aceite de oliva",
+      "brand": "Ponto",
+      "category": "fish",
+      "size": "120 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/073/108/200/7198/front_es.8.400.jpg",
+      "description": "Sardinas en aceite de oliva",
+      "ingredients": "Sardinas (sardinops caeruleus), aceite de oliva, sal yodada.",
+      "allergens": "fish",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": 176,
+        "fat": 8,
+        "carbs": 0.5,
+        "protein": 25.5,
+        "salt": 0.395
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414807501615",
+      "name": "Sardinas en aceite de oliva",
+      "brand": "Consum",
+      "category": "fish",
+      "size": "120g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/480/750/1615/front_es.3.400.jpg",
+      "description": "Sardinas en aceite de oliva",
+      "ingredients": "Sardinas (_pescado_), aceite de oliva, sal.",
+      "allergens": "fish",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 225,
+        "fat": 15,
+        "carbs": 0.6,
+        "protein": 22,
+        "salt": 1
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480017035752",
+      "name": "Mejillones en escabeche",
+      "brand": "Dia",
+      "category": "fish",
+      "size": "2 latas",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/703/5752/front_es.28.400.jpg",
+      "description": "Mejillones en escabeche",
+      "ingredients": "mejillones, aceite de girasol, vinagre de vino, sal, pimentón y aroma natural de escabeche.",
+      "allergens": "molluscs",
+      "nutriscore": "c",
+      "nutrition": {
+        "calories": 147,
+        "fat": 8.3,
+        "carbs": 4,
+        "protein": 17.8,
+        "salt": 1.6
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410090710543",
+      "name": "Mejillones en escabeche",
+      "brand": "Calvo",
+      "category": "fish",
+      "size": "115g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/009/071/0543/front_es.15.400.jpg",
+      "description": "Mejillones en escabeche",
+      "ingredients": "Mejillones (_moluscos_), salsa de escabeche (aceite de girasol, vinagre de vino, sal, aroma natural).",
+      "allergens": "molluscs",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 277,
+        "fat": 24,
+        "carbs": 0,
+        "protein": 12,
+        "salt": 0.004
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480010241044",
+      "name": "Salmón noruego ahumado en maderas nobles",
+      "brand": "Eroski",
+      "category": "fish",
+      "size": "150 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/024/1044/front_es.37.400.jpg",
+      "description": "Solomillo de salmón ahumado",
+      "ingredients": "_Salmón_ fresco, sal, azúcar, humo.",
+      "allergens": "fish",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "20296070",
+      "name": "Jamón Serrano Reserva",
+      "brand": "Dulano",
+      "category": "meat",
+      "size": "240 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/000/002/029/6070/front_es.29.400.jpg",
+      "description": "Jamón Serrano Reserva en lonchas",
+      "ingredients": "Jamón de cerdo, sal, dextrosa, conservadores: nitrato potásico, nitrito sódico.",
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 235,
+        "fat": 12.9,
+        "carbs": 0.3,
+        "protein": 29.5,
+        "salt": 3.8
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480012016848",
+      "name": "Jamón serrano en lonchas",
+      "brand": "Eliges",
+      "category": "meat",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/201/6848/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 250,
+        "fat": 14,
+        "carbs": 0.9,
+        "protein": 30,
+        "salt": 4.5
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8415613001009",
+      "name": "Filete de solomillo de pollo. Especial plancha y freir.",
+      "brand": "Lago Aves",
+      "category": "meat",
+      "size": "0,350 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/561/300/1009/front_es.5.400.jpg",
+      "description": "Filete de pechuga de pollo. Producto fresco, categoría A.",
+      "ingredients": "Filete de pechuga de pollo.",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2653404006918",
+      "name": "Pollo. Filete de pechuga",
+      "brand": "Vegalsa",
+      "category": "meat",
+      "size": "≈ 1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/265/340/400/6918/front_es.3.400.jpg",
+      "description": "Filete de pechuga de pollo alimentado con un 65% de cereales. Producto fresco, categoría A.",
+      "ingredients": "Filete de pechuga de pollo.",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8437008925004",
+      "name": "Chorizo de León herradura extra",
+      "brand": "Ezequiel",
+      "category": "meat",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/700/892/5004/front_es.10.400.jpg",
+      "description": "Chorizo Extra",
+      "ingredients": "carne de cerdo, pimentón agridulce, sal, ajo y tripa natural",
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 465,
+        "fat": 38.67,
+        "carbs": 2.51,
+        "protein": 26.71,
+        "salt": 2.75
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8421691761018",
+      "name": "Chorizo sarta Extra raza Duroc",
+      "brand": "alipende",
+      "category": "meat",
+      "size": "280 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/842/169/176/1018/front_en.23.400.jpg",
+      "description": "Chorizo Extra",
+      "ingredients": "Carne de cerdo (se utilizan 160 g de carne para elaborar 100 g de producto terminado) pimentón, sal y ojo.",
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 412,
+        "fat": 31.8,
+        "carbs": 1.7,
+        "protein": 3.53,
+        "salt": 3.53
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000590756",
+      "name": "Lomo embuchado",
+      "brand": "Hacendado",
+      "category": "meat",
+      "size": "125 g (4 x 31,25 g)",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/059/0756/front_es.74.400.jpg",
+      "description": "Lomo Embuchado",
+      "ingredients": "Lomo de cerdo, sal, pimentones, dextrosa, ajo, antioxidantes (E-331, E-301), aromas y conservadores (E-250, E-252).",
+      "allergens": "None declared",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 199,
+        "fat": 5,
+        "carbs": 0.5,
+        "protein": 38,
+        "salt": 3
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2515050002082",
+      "name": "Plátanos de Canarias",
+      "brand": "Riego",
+      "category": "fruits",
+      "size": "1 Kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/251/505/000/2082/front_es.3.400.jpg",
+      "description": "Plátanos de Canarias",
+      "ingredients": "Plátanos canario.",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2515050002051",
+      "name": "Plátanos de Canarias",
+      "brand": "Bonnysa",
+      "category": "fruits",
+      "size": "1 Kg (variable)",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/251/505/000/2051/front_es.5.400.jpg",
+      "description": "Plátanos de Canarias",
+      "ingredients": "Plátanos",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2303269002005",
+      "name": "Manzana Golden",
+      "brand": "Nufri",
+      "category": "fruits",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/230/326/900/2005/front_es.4.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8431876027280",
+      "name": "Naranja de mesa",
+      "brand": "Carrefour",
+      "category": "fruits",
+      "size": "2 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/187/602/7280/front_es.13.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 45.5,
+        "fat": 0.5,
+        "carbs": 8.03,
+        "protein": 0.75,
+        "salt": 0.0325
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8435177012518",
+      "name": "Naranja de mesa",
+      "brand": "Auchan",
+      "category": "fruits",
+      "size": "3 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/517/701/2518/front_es.7.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 214,
+        "fat": 21,
+        "carbs": 1,
+        "protein": 7,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8425402023822",
+      "name": "Fresas",
+      "brand": null,
+      "category": "fruits",
+      "size": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/842/540/202/3822/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 65,
+        "fat": 5,
+        "carbs": 3,
+        "protein": 2,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480010001075",
+      "name": "Tomate triturado",
+      "brand": "Eroski",
+      "category": "vegetables",
+      "size": "400 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/001/000/1075/front_es.22.400.jpg",
+      "description": "Tomate triturado",
+      "ingredients": "Tomate, sal y acidulante: ácido cítrico.",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 22,
+        "fat": 0,
+        "carbs": 2.8,
+        "protein": 0.4,
+        "salt": 0.7
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414807502292",
+      "name": "Garbanzos",
+      "brand": "Consum",
+      "category": "vegetables",
+      "size": "570g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/480/750/2292/front_es.5.400.jpg",
+      "description": "Garbanzo cocido",
+      "ingredients": "Garbanzo, agua, sal, antioxidante (E385), conservador (metabisulfito sódico).",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 96,
+        "fat": 1.9,
+        "carbs": 12,
+        "protein": 5.4,
+        "salt": 0.53
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410505272017",
+      "name": "Garbanzos",
+      "brand": "Luengo",
+      "category": "vegetables",
+      "size": "570 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/050/527/2017/front_en.40.400.jpg",
+      "description": "Garbanzos cocidos",
+      "ingredients": "chickpeas, water, salt and antioxidants (e-385 and e-220), contains sulfites,",
+      "allergens": "sulphur-dioxide-and-sulphites",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 95,
+        "fat": 1.9,
+        "carbs": 12,
+        "protein": 5.4,
+        "salt": 0.53
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2000000152386",
+      "name": "Pimientos Mateo",
+      "brand": "Mateo",
+      "category": "vegetables",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/200/000/015/2386/front_es.5.400.jpg",
+      "description": "Pimientos de piquillo",
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "24082297",
+      "name": "Espinacas congeladas",
+      "brand": "Flete",
+      "category": "vegetables",
+      "size": "1000 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/000/002/408/2297/front_es.25.400.jpg",
+      "description": null,
+      "ingredients": "Espinacas.",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 25,
+        "fat": 0.2,
+        "carbs": 0.6,
+        "protein": 3.2,
+        "salt": 0.11
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8411585465016",
+      "name": "Leche Semidesnatada",
+      "brand": "COVAP SCA GANADERA DEL VALLE DE LOS PEDROCHES",
+      "category": "dairy",
+      "size": "1 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/158/546/5016/front_es.5.400.jpg",
+      "description": "Leche semidesnatada",
+      "ingredients": "_Leche_ semidesnatada de vaca.",
+      "allergens": "milk",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 46,
+        "fat": 1.6,
+        "carbs": 4.8,
+        "protein": 3.2,
+        "salt": 0.13
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "20037321",
+      "name": "LECHE SEMIDESNATADA",
+      "brand": "Milbona",
+      "category": "dairy",
+      "size": "1 l",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/000/002/003/7321/front_es.29.400.jpg",
+      "description": null,
+      "ingredients": "leche semidesnatada de vaca",
+      "allergens": "milk",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 46,
+        "fat": 1.6,
+        "carbs": 4.7,
+        "protein": 3.1,
+        "salt": 0.0975
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8431876010954",
+      "name": "Yogur estilo griego Natural",
+      "brand": "Carrefour",
+      "category": "dairy",
+      "size": "500 g (4 x 125 g)",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/187/601/0954/front_fr.18.400.jpg",
+      "description": "Yaourt nature",
+      "ingredients": "_Lait_ écrémé 82,7%, _crème_ 14,2%, poudre de _lait_ écrémé, ferments _lactiques_.\n\nPays de traite du lait : UE.\nPays de transformation : España (lettre D o M à côté de la DLC) o Francia (lettre H o K à côté de la DLC).”",
+      "allergens": "milk",
+      "nutriscore": "c",
+      "nutrition": {
+        "calories": 100,
+        "fat": 8.1,
+        "carbs": 4,
+        "protein": 2.8,
+        "salt": 0.08
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8437009898048",
+      "name": "Queso manchego artesano curado",
+      "brand": "El Consuelo",
+      "category": "dairy",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/700/989/8048/front_es.8.400.jpg",
+      "description": "Queso manchego curado",
+      "ingredients": "Leche de oveja manchega, sal, cuajo, fermentos lácticos, lisozima (derivada de huevo)",
+      "allergens": "None declared",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 409,
+        "fat": 35,
+        "carbs": 0.5,
+        "protein": 23,
+        "salt": 1.8
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "2350589005421",
+      "name": "Queso manchego curado",
+      "brand": null,
+      "category": "dairy",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/235/058/900/5421/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 435,
+        "fat": 37,
+        "carbs": 0.5,
+        "protein": 25,
+        "salt": 1.8
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000824776",
+      "name": "100% Integral Familiar",
+      "brand": "Hacendado",
+      "category": "bakery",
+      "size": "820 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/082/4776/front_es.46.400.jpg",
+      "description": "Pan de Molde",
+      "ingredients": "Harina integral de _trigo_ (_gluten_) (59% ), agua, levadura, _gluten_ de _trigo_, azúcar, aceite de girasol (1%), sal, fibra de _trigo_ (_gluten_), vinagre de vino, harina integral de _cebada_ malteada (_gluten_) (0,2%), emulgentes (E-472e, E-471), conservadores (E-282, E202, E-200).",
+      "allergens": "gluten",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 239,
+        "fat": 3,
+        "carbs": 40,
+        "protein": 10,
+        "salt": 1.2
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000835451",
+      "name": "Pan de molde semillas y pipas de calabaza",
+      "brand": "Hacendado",
+      "category": "bakery",
+      "size": "580 g.",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/083/5451/front_es.3.400.jpg",
+      "description": "Pan de molde",
+      "ingredients": "Harina de trigo, agua, semillas de girasol(4.7%). semillas de lino (4,6%), semillas de calabaza (4,2%), levadura, aceite refinado de girasol (1,2%), semilla de amapola (0,8%), copo de centeno, copo de avena, sal, gluten de trigo, harina de habas, vinagre de vino, emulgentes (E-471, E-472e), corrector de acidez (E-341iii), antioxidante (E-300), conservadores (E-282, E-200, E-202).",
+      "allergens": "gluten",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 306,
+        "fat": 11,
+        "carbs": 36,
+        "protein": 13,
+        "salt": 1.1
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "4056489746638",
+      "name": "Sin gluten magdalenas",
+      "brand": "La Cestera (Lidl)",
+      "category": "bakery",
+      "size": "200 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/405/648/974/6638/front_es.16.400.jpg",
+      "description": "Magdalenas",
+      "ingredients": "_Huevo_* líquido pasteurizado, aceite de girasol, azúcar, fécula de patata, almidón de maíz, harina de maíz, harina de arroz, gasificantes: carbonato ácido de sodio, disfosfatos, carbonato de calcio; enzimas, humectantes: sorbitol, glicerina; emulgente: monoglicéridos y diglicéridos de ácidos grasos; conservadores: ácido sórbico, propionato sódico; espesantes: goma xantana, goma guar; proteína de arroz, aroma. *Huevos de gallinas criadas en el suelo.",
+      "allergens": "eggs",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 458,
+        "fat": 25.9,
+        "carbs": 51.6,
+        "protein": 4.6,
+        "salt": 0.69
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "3093828210208",
+      "name": "Magdalenas",
+      "brand": "Magdalenas Redondas",
+      "category": "bakery",
+      "size": "540 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/309/382/821/0208/front_en.4.400.jpg",
+      "description": "Magdalenas",
+      "ingredients": "Harina de TRIGO, aceites vegetales refinados (girasol, soja) en proporción variable, azúcar, HUEVO (14%)(*), humectantes: Sorbitol y glicerol, gasificantes: carbonatos de sodio y ácido tartárico, clara de HUEVO (1%) (*), gluten de TRIGO conservador: sorbato de potasio, sal y aroma. (*) Huevos de gallinas sueltas en el gallinero. Puede contener trazas e SOJA, LECHE, FRUTOS DE CÁSCARA, MOSTAZA, GRANOS DE SÉSAMO y/o productos derivados. Consérvese en lugar fresco, seco y no expuesto a la luz. (PT) Produto de pastelaria e confeitaria. Ingredientes: Farinha de TRIGO, óleos vegetais refinados (girassol, soja) em proporções variáveis, açúcar, OVO (14%)(*), humidificantes: sorbitol e glicerol, levedantes: carbonatos de sódio e ácido tartárico, clara de OVO (1%) (*), glúten de TRIGO, conservante: sorbato de potássio, sal e aroma. (*) Ovos de galinhas criadas no solo. Pode conter vestígios de SOJA, LEITE, FRUTOS DE CASCA RIJA, MOSTARDA, SEMENTES DE SÉSAMO e/ou produtos derivados. Conservar em local fresco e seco. Não expor à luz direta. (EN) Pastry and confectionery product. Ingredients: WHEAT flour, refined vegetable oils (sunflower, soya) in varying proportions, sugar, EGG (14%) (*), humectants: Sorbitol and glycerol, raising age its: sodium carbonates and tartaric acid, EGG white (1%) (*), WHEAT gluten, preservative: potassium sorbate, salt and flavouring.&quot;) Barn eggs. May contain traces of SOYA, MILK, NUTS, In a fresh and dry place, not exposed to direct sunlight. MUSTARD, SESAME SEEDS and/or products thereof. Keep PESO NETO: PESO LÍQUIDO: NET WEIGHT: 540ge 4111 8 01:33 11-2026 11 JD",
+      "allergens": "eggs, gluten, milk, mustard, sesame-seeds, soybeans",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 453,
+        "fat": 24,
+        "carbs": 53,
+        "protein": 5.5,
+        "salt": 0.68
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414807501103",
+      "name": "Galletas María",
+      "brand": "Consum",
+      "category": "bakery",
+      "size": "800 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/480/750/1103/front_es.11.400.jpg",
+      "description": "Galletas María",
+      "ingredients": "Harina de _trigo_ (_gluten_), azúcar, aceite de girasol alto oleico 9%, jarabe de glucosa y fructosa, suero de _leche_ en polvo, gasificantes (carbonato ácido de sodio, carbonato ácido de amonio), sal, emulgente (lecitina de _soja_), antioxidante (metabisulfito sódico), aroma.",
+      "allergens": "gluten, milk, soybeans, sulphur-dioxide-and-sulphites",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 434,
+        "fat": 10,
+        "carbs": 77,
+        "protein": 7.6,
+        "salt": 0.63
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "4056489746997",
+      "name": "María",
+      "brand": "Lidl",
+      "category": "bakery",
+      "size": "800 g (4 x 200 g)",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/405/648/974/6997/front_es.40.400.jpg",
+      "description": "Galleta",
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 420,
+        "fat": 8.6,
+        "carbs": 77,
+        "protein": 7.2,
+        "salt": 0.83
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480029929933",
+      "name": "Croissant",
+      "brand": "alcampo",
+      "category": "bakery",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/002/992/9933/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 398,
+        "fat": 20,
+        "carbs": 46,
+        "protein": 7.5,
+        "salt": 1.2
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "25411706",
+      "name": "Agua mineral",
+      "brand": "AquaBona",
+      "category": "drinks",
+      "size": "500 ml",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/000/002/541/1706/front_en.3.400.jpg",
+      "description": "Agua mineral natural",
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "5449000120731",
+      "name": "Agua mineral",
+      "brand": "COCA-COLA SERVICES SA/NV",
+      "category": "drinks",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/544/900/012/0731/front_es.29.400.jpg",
+      "description": "Agua mineral natural",
+      "ingredients": "Agua mineral natural",
+      "allergens": "None declared",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": 0.0004
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "16718300",
+      "name": "Zumo naranja",
+      "brand": "Hacendado",
+      "category": "drinks",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/000/001/671/8300/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "3431707133178",
+      "name": "Zumo naranja",
+      "brand": "Juver",
+      "category": "drinks",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/343/170/713/3178/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "c",
+      "nutrition": {
+        "calories": 48,
+        "fat": 0.1,
+        "carbs": 11,
+        "protein": 0.6,
+        "salt": 0.01
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8412598000072",
+      "name": "Lata Cerveza 33 cl",
+      "brand": "Estrella Galicia",
+      "category": "drinks",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/259/800/0072/front_es.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "1409060169327",
+      "name": "Refresco cola",
+      "brand": "Coca-Cola",
+      "category": "drinks",
+      "size": null,
+      "imageUrl": "https://images.openfoodfacts.org/images/products/140/906/016/9327/front_fr.3.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": null,
+      "nutrition": {
+        "calories": null,
+        "fat": null,
+        "carbs": null,
+        "protein": null,
+        "salt": null
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "4066447758757",
+      "name": "Arroz redondo para arroz con leche",
+      "brand": "dm",
+      "category": "pantry",
+      "size": "500g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/406/644/775/8757/front_de.26.400.jpg",
+      "description": "Reis",
+      "ingredients": "Rundkornreis*. aus biologischer Landwirtschaft Kann Spuren von glutenhaltigen Getreidearten, Soja, Sesam und Schalenfrüchten enthalten. dm Markenqualität Durchschn Nährwerte Energie 14 Cott",
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 349,
+        "fat": 0.8,
+        "carbs": 78,
+        "protein": 7.2,
+        "salt": 0.04
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8480000050441",
+      "name": "Arroz redondo",
+      "brand": "MERCADONA",
+      "category": "pantry",
+      "size": "1 kg",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/848/000/005/0441/front_es.60.400.jpg",
+      "description": "Arroz redondo",
+      "ingredients": "rice",
+      "allergens": "None declared",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 344,
+        "fat": 1,
+        "carbs": 75,
+        "protein": 8.2,
+        "salt": 0.01
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8437017481614",
+      "name": "Maccheroni Integral",
+      "brand": "spiga negra",
+      "category": "pantry",
+      "size": "400g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/843/701/748/1614/front_es.3.400.jpg",
+      "description": "Macarrones",
+      "ingredients": "Sémola de trigo duro integral",
+      "allergens": "gluten",
+      "nutriscore": "a",
+      "nutrition": {
+        "calories": 350,
+        "fat": 3,
+        "carbs": 65.1,
+        "protein": 15,
+        "salt": 0.02
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410069002211",
+      "name": "Macarron rayado",
+      "brand": "Riso Gallo",
+      "category": "pantry",
+      "size": "500 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/006/900/2211/front_es.7.400.jpg",
+      "description": "PASTA DE MACARRON",
+      "ingredients": "Sémola de trigo duro. Puede contener trazas de huevo.",
+      "allergens": "eggs, gluten",
+      "nutriscore": "b",
+      "nutrition": {
+        "calories": 344,
+        "fat": 2,
+        "carbs": 68,
+        "protein": 12,
+        "salt": 0.0762
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414807504005",
+      "name": "Chocolate con leche",
+      "brand": "Consum",
+      "category": "snacks",
+      "size": "150 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/480/750/4005/front_es.12.400.jpg",
+      "description": "Chocolate con leche",
+      "ingredients": "Azúcar, _leche_ entera en polvo 23%, manteca de cacao, pasta de cacao, suero lácteo en polvo (_leche_), emulgente (lecitina de _soja_), aroma.",
+      "allergens": "milk, soybeans",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 542,
+        "fat": 32,
+        "carbs": 55,
+        "protein": 7.5,
+        "salt": 0.28
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410510017634",
+      "name": "Chocolate con leche",
+      "brand": "Auchan",
+      "category": "snacks",
+      "size": "150 g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/051/001/7634/front_es.10.400.jpg",
+      "description": null,
+      "ingredients": null,
+      "allergens": "None declared",
+      "nutriscore": "e",
+      "nutrition": {
+        "calories": 526,
+        "fat": 30,
+        "carbs": 57,
+        "protein": 6.9,
+        "salt": 0.3
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8410152000070",
+      "name": "Turron Antiu Xixona",
+      "brand": "Antiu Xixona",
+      "category": "snacks",
+      "size": "250g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/015/200/0070/front_es.24.400.jpg",
+      "description": "Turrón de Jijona",
+      "ingredients": "_Almendra_ tostada 70%, miel 12%, azúcar, azúcar líquido invertido, clara de _huevo_.",
+      "allergens": "eggs, nuts",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 538,
+        "fat": 39,
+        "carbs": 31,
+        "protein": 13,
+        "salt": 0
+      },
+      "realPrices": {}
+    },
+    {
+      "barcode": "8414807540065",
+      "name": "Turrón de Jijona",
+      "brand": "CONSUM S. COOP. V.",
+      "category": "snacks",
+      "size": "250g",
+      "imageUrl": "https://images.openfoodfacts.org/images/products/841/480/754/0065/front_es.28.400.jpg",
+      "description": "Turrón de Jijona",
+      "ingredients": "Almendras tostadas 64%, azúcar, miel 12%, clara de _huevo_, emulgente (E471).",
+      "allergens": "eggs, nuts",
+      "nutriscore": "d",
+      "nutrition": {
+        "calories": 556,
+        "fat": 37,
+        "carbs": 39,
+        "protein": 16,
+        "salt": 0.05
+      },
+      "realPrices": {}
+    }
+  ]
+}
