@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import PriceHistoryChart from "@/components/price-history-chart"
+import NutriScorePanel from "@/components/nutri-score-panel"
 import ProductNutrition from "@/components/product-nutrition"
 import SimilarProducts from "@/components/similar-products"
 import ProductReviews from "@/components/product-reviews"
@@ -408,7 +409,7 @@ export default function ProductPage() {
                     <TabsTrigger value="price-history">{t ? t("product.price_history") : "Price History"}</TabsTrigger>
                     <TabsTrigger value="yuka">
                       <Leaf className="h-4 w-4 mr-2 text-primary" aria-hidden="true" />
-                      Yuka
+                      Nutri-Score
                     </TabsTrigger>
                     <TabsTrigger value="reviews">
                       <MessageCircle className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -451,54 +452,8 @@ export default function ProductPage() {
                 </TabsContent>
 
                 <TabsContent value="yuka">
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="font-medium mb-1">Yuka Health Score</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Nutritional quality and health impact assessment
-                        </p>
-                      </div>
-                      <div className="flex items-center">
-                        <div
-                          className={`h-16 w-16 rounded-full flex items-center justify-center text-white font-bold text-xl
-                    ${
-                      product.yukaScore >= 80
-                        ? "bg-green-500"
-                        : product.yukaScore >= 60
-                          ? "bg-yellow-500"
-                          : product.yukaScore >= 40
-                            ? "bg-orange-500"
-                            : "bg-red-500"
-                    }`}
-                          aria-label={`Health score: ${product.yukaScore} out of 100`}
-                        >
-                          {product.yukaScore}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border-t pt-4">
-                      <h3 className="font-medium mb-3">What is Yuka?</h3>
-                      <p className="text-sm text-muted-foreground mb-4">
-                        Yuka is an independent app that evaluates the impact of products on health. It analyzes
-                        nutritional quality, presence of additives, and organic dimension.
-                      </p>
-                      <Link
-                        href={`https://yuka.io/en/scan/${product.barcode}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block"
-                      >
-                        <Button variant="outline" className="flex items-center">
-                          <Leaf className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
-                          View Full Details on Yuka
-                          <ExternalLink className="ml-2 h-3 w-3" aria-hidden="true" />
-                        </Button>
-                      </Link>
-                    </div>
-                  </div>
-                </TabsContent>
+                <NutriScorePanel grade={product.nutriscore} barcode={product.barcode} />
+              </TabsContent>
 
                 <TabsContent value="reviews">
                   <ProductReviews productId={product.id} initialReviews={product.reviews} />
@@ -515,7 +470,7 @@ export default function ProductPage() {
               <TabsTrigger value="price-history">{t ? t("product.price_history") : "Price History"}</TabsTrigger>
               <TabsTrigger value="yuka">
                 <Leaf className="h-4 w-4 mr-2 text-primary" aria-hidden="true" />
-                Yuka Rating
+                Nutri-Score
               </TabsTrigger>
               <TabsTrigger value="reviews">
                 <MessageCircle className="h-4 w-4 mr-2" aria-hidden="true" />
@@ -541,52 +496,8 @@ export default function ProductPage() {
               <PriceHistoryChart productId={product.id} />
             </TabsContent>
             <TabsContent value="yuka" className="p-4 border rounded-lg mt-2">
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium mb-1">Yuka Health Score</h3>
-                    <p className="text-sm text-muted-foreground">Nutritional quality and health impact assessment</p>
-                  </div>
-                  <div className="flex items-center">
-                    <div
-                      className={`h-16 w-16 rounded-full flex items-center justify-center text-white font-bold text-xl
-                ${
-                  product.yukaScore >= 80
-                    ? "bg-green-500"
-                    : product.yukaScore >= 60
-                      ? "bg-yellow-500"
-                      : product.yukaScore >= 40
-                        ? "bg-orange-500"
-                        : "bg-red-500"
-                }`}
-                      aria-label={`Health score: ${product.yukaScore} out of 100`}
-                    >
-                      {product.yukaScore}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t pt-4">
-                  <h3 className="font-medium mb-3">What is Yuka?</h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Yuka is an independent app that evaluates the impact of products on health. It analyzes nutritional
-                    quality, presence of additives, and organic dimension.
-                  </p>
-                  <Link
-                    href={`https://yuka.io/en/scan/${product.barcode}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block"
-                  >
-                    <Button variant="outline" className="flex items-center">
-                      <Leaf className="mr-2 h-4 w-4 text-primary" aria-hidden="true" />
-                      View Full Details on Yuka
-                      <ExternalLink className="ml-2 h-3 w-3" aria-hidden="true" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </TabsContent>
+                <NutriScorePanel grade={product.nutriscore} barcode={product.barcode} />
+              </TabsContent>
             <TabsContent value="reviews" className="p-4 border rounded-lg mt-2">
               <ProductReviews productId={product.id} initialReviews={product.reviews} />
             </TabsContent>
