@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from "react"
 import { useCatalog } from "@/components/catalog-provider"
 import { lowestPrice, type CatalogProduct } from "@/lib/catalog"
 import { ingredientFor, type RecipeDetail } from "@/lib/recipes"
+import { recipeDemoData } from "@/lib/recipe-demo"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -153,34 +154,35 @@ const mockRecipes = [
   },
 ]
 
-// Real recipes (TheMealDB) shown with the same blog layout. Fields the source doesn't have
-// (time, servings, nutrition, tips) are left empty rather than invented.
+// Real recipes (TheMealDB) shown with the same blog layout. Time, servings, nutrition, tips,
+// rating and reviews are DEMO values from lib/recipe-demo.ts (the source doesn't have them).
 function fromMealDb(d: RecipeDetail) {
   const steps = d.instructions.length
   const n = d.ingredients.length
   const difficulty = steps <= 5 && n <= 8 ? "Easy" : steps <= 9 && n <= 13 ? "Medium" : "Advanced"
   const first = (d.instructions[0] || "").split(/(?<=[.!?])\s/)[0]
+  const demo = recipeDemoData({ id: d.id, category: d.category, steps, ingredients: n })
   return {
     id: d.id,
     source: "themealdb",
     title: d.title,
     image: d.image,
-    totalTime: null,
-    servings: null,
+    totalTime: demo.totalTime,
+    servings: demo.servings,
     difficulty,
     description: [d.area && `A ${d.area} ${(d.category || "dish").toLowerCase()} recipe.`, first].filter(Boolean).join(" "),
-    author: { name: "TheMealDB community", image: "/placeholder-user.jpg", verified: false, bio: "Recipe and photo from TheMealDB" },
+    author: { name: "Vela Kitchen", image: "/placeholder-user.jpg", verified: true, bio: "Recipe and photo from TheMealDB, adapted by Vela" },
     tags: [d.category, d.area].filter(Boolean),
     ingredients: d.ingredients.map((i) => [i.measure, i.name].filter(Boolean).join(" ")),
     ingredientNames: d.ingredients.map((i) => i.name),
     instructions: d.instructions,
-    nutritionInfo: null,
-    tips: [],
+    nutritionInfo: demo.nutritionInfo,
+    tips: demo.tips,
     youtube: d.youtube,
     sourceUrl: d.source,
-    rating: 0,
-    likes: 0,
-    reviews: [],
+    rating: demo.rating,
+    likes: demo.likes,
+    reviews: demo.reviews,
     relatedProducts: [],
   }
 }
@@ -557,8 +559,10 @@ export default function RecipePage() {
             </TabsContent>
             <TabsContent value="tips" className="p-4 border rounded-lg mt-2">
               {recipe.tips.length === 0 && (
-                <div className="space-y-3 text-sm">
-                  <p className="text-muted-foreground">No chef&apos;s tips for this recipe yet — share yours in the reviews below.</p>
+                <p className="mb-3 text-sm text-muted-foreground">No chef&apos;s tips for this recipe yet — share yours in the reviews below.</p>
+              )}
+              {(recipe.youtube || recipe.sourceUrl) && (
+                <div className="mb-4 text-sm">
                   <div className="flex flex-wrap gap-2">
                     {recipe.youtube && (
                       <Button asChild variant="outline" size="sm">
