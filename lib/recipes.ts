@@ -59,6 +59,13 @@ export interface RecipeSummary {
   image: string
   /** Which of the requested ingredients this recipe uses */
   matched: string[]
+  // Details (filled for the recipes shown in cards)
+  description?: string
+  category?: string | null
+  area?: string | null
+  steps?: number
+  ingredientCount?: number
+  featured?: boolean
 }
 
 export interface RecipeDetail {

@@ -24,13 +24,35 @@ export async function recipesFor(ingredients: string[], limit = 10): Promise<Rec
       byId.set(m.idMeal, r)
     }
   }
-  return [...byId.values()].sort((a, b) => b.matched.length - a.matched.length || a.title.localeCompare(b.title)).slice(0, limit)
+  return withDetails(
+    [...byId.values()].sort((a, b) => b.matched.length - a.matched.length || a.title.localeCompare(b.title)).slice(0, limit),
+  )
 }
 
 /** Spanish dishes for when there's nothing to match on. */
 export async function spanishRecipes(limit = 10): Promise<RecipeSummary[]> {
   const meals = ((await get("filter.php?a=Spanish"))?.meals ?? []) as any[]
-  return meals.slice(0, limit).map((m) => ({ id: m.idMeal, title: m.strMeal, image: m.strMealThumb, matched: [] }))
+  return withDetails(meals.slice(0, limit).map((m) => ({ id: m.idMeal, title: m.strMeal, image: m.strMealThumb, matched: [] })))
+}
+
+/** Adds description, cuisine, step and ingredient counts to the recipes shown in cards. */
+async function withDetails(list: RecipeSummary[]): Promise<RecipeSummary[]> {
+  return Promise.all(
+    list.map(async (r, i) => {
+      const d = await recipeById(r.id)
+      if (!d) return r
+      const first = (d.instructions[0] || "").split(/(?<=[.!?])\s/)[0]
+      return {
+        ...r,
+        description: first.length > 160 ? first.slice(0, 157) + "…" : first,
+        category: d.category,
+        area: d.area,
+        steps: d.instructions.length,
+        ingredientCount: d.ingredients.length,
+        featured: i === 0,
+      }
+    }),
+  )
 }
 
 export async function recipeById(id: string): Promise<RecipeDetail | null> {
