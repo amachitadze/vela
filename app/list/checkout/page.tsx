@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import DeliveryOptions from "@/components/delivery-options"
 import { useAppStore } from "@/lib/store"
+import { computeListTotals } from "@/lib/list-totals"
 import { useAnalyticsStore } from "@/lib/analytics-store"
 import { useRouter } from "next/navigation"
 import {
@@ -89,7 +90,9 @@ export default function CheckoutPage() {
 
       // If switching to store pickup, ensure mixed selection is not used
       if (method === "store-pickup") {
-        setSelectedStore((prev) => (prev === "mixed" ? "mercadona" : prev))
+        // Store names match the price data (e.g. "Mercadona"); pick the cheapest complete store
+        const cheapest = computeListTotals(useAppStore.getState().shoppingList).cheapestComplete?.store
+        setSelectedStore((prev) => (prev === "mixed" ? cheapest ?? prev : prev))
       }
     },
     [trackEvent],

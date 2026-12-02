@@ -125,7 +125,8 @@ interface AppState {
   isSavedRecipe: (recipeId: string) => boolean
 
   // Shopping list methods
-  addToShoppingList: (product: Product, quantity: number) => void
+  /** Adds at the cheapest store, or at `store` when the shopper picked one */
+  addToShoppingList: (product: Product, quantity: number, store?: string) => void
   updateQuantity: (itemId: string, quantity: number) => void
   updateSelectedStore: (itemId: string, store: string) => void
   removeFromShoppingList: (itemId: string) => void
@@ -199,9 +200,10 @@ export const useAppStore = create<AppState>()(
       },
 
       // Shopping list methods
-      addToShoppingList: (product, quantity) => {
+      addToShoppingList: (product, quantity, store) => {
         const { shoppingList } = get()
         const existingItem = shoppingList.find((item) => item.productId === product.id)
+        const chosenStore = store && product.prices.some((p) => p.store === store) ? store : undefined
 
         // Find the store with the lowest price
         // Products without price data (e.g. generic list items) have no store yet
@@ -213,7 +215,9 @@ export const useAppStore = create<AppState>()(
         if (existingItem) {
           set({
             shoppingList: shoppingList.map((item) =>
-              item.productId === product.id ? { ...item, quantity: item.quantity + quantity } : item,
+              item.productId === product.id
+                ? { ...item, quantity: item.quantity + quantity, selectedStore: chosenStore ?? item.selectedStore }
+                : item,
             ),
           })
         } else {
@@ -223,7 +227,7 @@ export const useAppStore = create<AppState>()(
             name: product.name,
             image: product.image,
             quantity,
-            selectedStore: lowestPriceStore,
+            selectedStore: chosenStore ?? lowestPriceStore,
             prices: product.prices,
           }
           set({ shoppingList: [...shoppingList, newItem] })
