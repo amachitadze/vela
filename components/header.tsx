@@ -42,6 +42,7 @@ import {
 import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import { useAppStore } from "@/lib/store"
+import UserMenu from "@/components/user-menu"
 import { useAuthStore } from "@/lib/auth-store"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import Logo from "@/components/logo"
@@ -572,125 +573,7 @@ export default function Header() {
             </Link>
 
             {isAuthenticated && user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative">
-                    <User className="h-5 w-5" />
-                    <span className="sr-only">User menu</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[220px]">
-                  <DropdownMenuLabel>
-                    <div className="flex items-center gap-2">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage
-                          src={`https://api.dicebear.com/7.x/initials/svg?seed=${user?.name || user?.email}`}
-                          alt={user?.name || "User"}
-                        />
-                        <AvatarFallback>{user?.name?.charAt(0) || user?.email?.charAt(0) || "U"}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span>My Account</span>
-                        <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
-                      </div>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuGroup>
-                    <DropdownMenuItem asChild>
-                      <Link href="/create-list" className="cursor-pointer">
-                        <List className="mr-2 h-4 w-4" />
-                        <span>Create a List</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/saved-lists" className="cursor-pointer">
-                        <FileText className="mr-2 h-4 w-4" />
-                        <span>My Lists</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/favorites" className="cursor-pointer">
-                        <Heart className="mr-2 h-4 w-4" />
-                        <span>Favorites</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/saved-recipes" className="cursor-pointer">
-                        <BookOpen className="mr-2 h-4 w-4" />
-                        <span>Saved Recipes</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/loyalty-cards" className="cursor-pointer">
-                        <CardIcon className="mr-2 h-4 w-4" />
-                        <span>Loyalty Cards</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/orders" className="cursor-pointer">
-                        <ShoppingBag className="mr-2 h-4 w-4" />
-                        <span>My Orders</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/statistics" className="cursor-pointer">
-                        <BarChart className="mr-2 h-4 w-4" />
-                        <span>My Savings</span>
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link href="/profile/contributions" className="cursor-pointer">
-                        <PenTool className="mr-2 h-4 w-4" />
-                        <span>My Contributions</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuGroup>
-
-                  <DropdownMenuSeparator />
-
-                  {(user?.email?.toLowerCase() === "partner@veli.ge" || user?.role === "partner" || user?.role === "admin") && (
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
-                        Content Management
-                      </DropdownMenuLabel>
-                      <DropdownMenuItem asChild>
-                        <Link href="/blog/new" className="cursor-pointer">
-                          <Utensils className="mr-2 h-4 w-4" />
-                          <span>Add New Recipe</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href="/admin/marketplace" className="cursor-pointer">
-                          <Store className="mr-2 h-4 w-4" />
-                          <span>Manage Marketplace</span>
-                        </Link>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                  )}
-
-                  <DropdownMenuSeparator />
-
-                  <DropdownMenuItem asChild>
-                    <Link href="/settings" className="cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Settings</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/contact" className="cursor-pointer">
-                      <HelpCircle className="mr-2 h-4 w-4" />
-                      <span>Help</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout} className="cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Logout</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <UserMenu />
             ) : (
               <Button asChild variant="ghost" className="font-medium">
                 <Link href="/login">Login</Link>

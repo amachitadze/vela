@@ -5,7 +5,7 @@ const nextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
-    domains: ['placeholder.svg', 'images.unsplash.com', 'images.openfoodfacts.org', 'static.openfoodfacts.org'],
+    domains: ['placeholder.svg', 'images.unsplash.com', 'images.openfoodfacts.org', 'static.openfoodfacts.org', 'www.themealdb.com'],
     formats: ['image/avif', 'image/webp'],
     unoptimized: false,
     minimumCacheTTL: 60,
