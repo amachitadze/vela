@@ -147,7 +147,7 @@ export default function RecipeSuggestions({ productName }: RecipeSuggestionsProp
                         </div>
                       )}
                       <Button asChild className="mt-auto w-full bg-green-600 hover:bg-green-700">
-                        <Link href={`/recipes/${recipe.id}`}>View Recipe</Link>
+                        <Link href={`/blog/recipes/${recipe.id}`}>View Recipe</Link>
                       </Button>
                     </div>
                   </CardContent>

@@ -2,7 +2,10 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useCatalog } from "@/components/catalog-provider"
+import { lowestPrice, type CatalogProduct } from "@/lib/catalog"
+import { ingredientFor, type RecipeDetail } from "@/lib/recipes"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -150,13 +153,61 @@ const mockRecipes = [
   },
 ]
 
+// Real recipes (TheMealDB) shown with the same blog layout. Fields the source doesn't have
+// (time, servings, nutrition, tips) are left empty rather than invented.
+function fromMealDb(d: RecipeDetail) {
+  const steps = d.instructions.length
+  const n = d.ingredients.length
+  const difficulty = steps <= 5 && n <= 8 ? "Easy" : steps <= 9 && n <= 13 ? "Medium" : "Advanced"
+  const first = (d.instructions[0] || "").split(/(?<=[.!?])\s/)[0]
+  return {
+    id: d.id,
+    source: "themealdb",
+    title: d.title,
+    image: d.image,
+    totalTime: null,
+    servings: null,
+    difficulty,
+    description: [d.area && `A ${d.area} ${(d.category || "dish").toLowerCase()} recipe.`, first].filter(Boolean).join(" "),
+    author: { name: "TheMealDB community", image: "/placeholder-user.jpg", verified: false, bio: "Recipe and photo from TheMealDB" },
+    tags: [d.category, d.area].filter(Boolean),
+    ingredients: d.ingredients.map((i) => [i.measure, i.name].filter(Boolean).join(" ")),
+    ingredientNames: d.ingredients.map((i) => i.name),
+    instructions: d.instructions,
+    nutritionInfo: null,
+    tips: [],
+    youtube: d.youtube,
+    sourceUrl: d.source,
+    rating: 0,
+    likes: 0,
+    reviews: [],
+    relatedProducts: [],
+  }
+}
+
+/** Catalog products for the recipe's ingredients (cheapest per ingredient, priced first). */
+function productsForRecipe(names: string[], catalog: CatalogProduct[]) {
+  const wanted = new Set(names.map((n) => ingredientFor(n)).filter(Boolean) as string[])
+  const best = new Map<string, CatalogProduct>()
+  for (const p of catalog) {
+    const ing = ingredientFor(p.name)
+    if (!ing || !wanted.has(ing)) continue
+    const cur = best.get(ing)
+    const price = p.prices.length ? lowestPrice(p) : Infinity
+    const curPrice = cur && cur.prices.length ? lowestPrice(cur) : Infinity
+    if (!cur || price < curPrice) best.set(ing, p)
+  }
+  return [...best.values()].slice(0, 6)
+}
+
 export default function RecipePage() {
   const params = useParams()
   const router = useRouter()
   const { toast } = useToast()
   const { isAuthenticated, user } = useAuthStore()
   const { t } = useTranslation()
-  const { addToSavedRecipes, isSavedRecipe, removeSavedRecipe } = useAppStore()
+  const { addToSavedRecipes, isSavedRecipe, removeSavedRecipe, addToShoppingList } = useAppStore()
+  const { products: catalogProducts } = useCatalog()
   const [recipe, setRecipe] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [userRating, setUserRating] = useState(0)
@@ -166,22 +217,46 @@ export default function RecipePage() {
   const [likeCount, setLikeCount] = useState(0)
 
   useEffect(() => {
-    // In a real app, we would fetch this from an API
-    const foundRecipe = mockRecipes.find((r) => r.id === params.id)
-    setRecipe(foundRecipe)
-
-    if (foundRecipe) {
-      setLikeCount(foundRecipe.likes || 0)
-
-      // Check if this recipe is saved
-      if (isAuthenticated) {
-        const saved = isSavedRecipe(foundRecipe.id)
-        setIsSaved(saved)
+    let cancelled = false
+    const id = String(params.id)
+    const show = (found: any) => {
+      if (cancelled) return
+      setRecipe(found)
+      if (found) {
+        setLikeCount(found.likes || 0)
+        if (isAuthenticated) setIsSaved(isSavedRecipe(found.id))
       }
+      setLoading(false)
     }
-
-    setLoading(false)
+    // Vela blog recipes
+    const blog = mockRecipes.find((r) => r.id === id)
+    if (blog) {
+      show(blog)
+    } else if (/^\d{4,8}$/.test(id)) {
+      // Real recipes (TheMealDB)
+      fetch(`/api/recipes/${id}`)
+        .then((r) => (r.ok ? r.json() : { recipe: null }))
+        .then((d) => show(d.recipe ? fromMealDb(d.recipe) : null))
+        .catch(() => show(null))
+    } else {
+      show(null)
+    }
+    return () => {
+      cancelled = true
+    }
   }, [params.id, isAuthenticated, isSavedRecipe])
+
+  // Products that sell this recipe: real catalog matches; blog recipes fall back to their own list
+  const related = useMemo(() => {
+    if (!recipe) return []
+    const names: string[] = recipe.ingredientNames ?? recipe.ingredients ?? []
+    const matched = productsForRecipe(names, catalogProducts).map((p) => {
+      const cheapest = p.prices.length ? p.prices.reduce((a, b) => (b.price < a.price ? b : a)) : null
+      return { id: p.id, name: p.name, image: p.image, price: cheapest?.price ?? null, store: cheapest?.store ?? null, url: `/product/${p.id}`, product: p }
+    })
+    if (matched.length) return matched
+    return (recipe.relatedProducts ?? []).map((p: any) => ({ ...p, store: p.store ?? null, product: null }))
+  }, [recipe, catalogProducts])
 
   const handleRating = (rating: number) => {
     if (!isAuthenticated) {
@@ -275,17 +350,15 @@ export default function RecipePage() {
   }
 
   const addIngredientsToList = () => {
-    if (!isAuthenticated) {
-      toast({
-        title: "Authentication required",
-        description: "Please log in to add ingredients to your shopping list",
-        variant: "destructive",
-      })
+    const sellable = related.filter((r: any) => r.product)
+    if (sellable.length === 0) {
+      toast({ title: "No matching products yet", description: "We couldn't find these ingredients in the catalog." })
       return
     }
+    sellable.forEach((r: any) => addToShoppingList(r.product, 1))
     toast({
       title: "Ingredients added",
-      description: "All ingredients have been added to your shopping list",
+      description: `${sellable.length} product${sellable.length === 1 ? "" : "s"} added to your shopping list at the best price.`,
     })
   }
 
@@ -363,8 +436,8 @@ export default function RecipePage() {
             <div className="flex items-center">
               <Clock className="h-5 w-5 mr-2 text-green-600" />
               <div>
-                <p className="text-sm font-medium">Total Time</p>
-                <p className="text-sm">{recipe.totalTime} mins</p>
+                <p className="text-sm font-medium">{recipe.totalTime ? "Total Time" : "Method"}</p>
+                <p className="text-sm">{recipe.totalTime ? `${recipe.totalTime} mins` : `${recipe.instructions.length} steps`}</p>
               </div>
             </div>
             <div className="flex items-center">
@@ -377,8 +450,8 @@ export default function RecipePage() {
             <div className="flex items-center">
               <Users className="h-5 w-5 mr-2 text-green-600" />
               <div>
-                <p className="text-sm font-medium">Servings</p>
-                <p className="text-sm">{recipe.servings}</p>
+                <p className="text-sm font-medium">{recipe.servings ? "Servings" : "Ingredients"}</p>
+                <p className="text-sm">{recipe.servings ?? recipe.ingredients.length}</p>
               </div>
             </div>
           </div>
@@ -426,7 +499,7 @@ export default function RecipePage() {
             </TabsContent>
             <TabsContent value="ingredients" className="p-4 border rounded-lg mt-2">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-medium">Ingredients for {recipe.servings} servings</h3>
+                <h3 className="font-medium">{recipe.servings ? `Ingredients for ${recipe.servings} servings` : "Ingredients"}</h3>
                 <Button onClick={addIngredientsToList} className="bg-green-600 hover:bg-green-700">
                   <ShoppingCart className="mr-2 h-4 w-4" />
                   Add to Shopping List
@@ -442,6 +515,13 @@ export default function RecipePage() {
               </ul>
             </TabsContent>
             <TabsContent value="nutrition" className="p-4 border rounded-lg mt-2">
+              {!recipe.nutritionInfo ? (
+                <p className="text-sm text-muted-foreground">
+                  Nutrition facts aren&apos;t available for this recipe. Open each product below to see its Nutri-Score and
+                  nutrition per 100 g.
+                </p>
+              ) : (
+              <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div className="p-3 border rounded-lg">
                   <p className="text-sm text-muted-foreground">Calories</p>
@@ -472,8 +552,27 @@ export default function RecipePage() {
                 * Percent Daily Values are based on a 2,000 calorie diet. Your daily values may be higher or lower
                 depending on your calorie needs.
               </p>
+              </>
+              )}
             </TabsContent>
             <TabsContent value="tips" className="p-4 border rounded-lg mt-2">
+              {recipe.tips.length === 0 && (
+                <div className="space-y-3 text-sm">
+                  <p className="text-muted-foreground">No chef&apos;s tips for this recipe yet — share yours in the reviews below.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {recipe.youtube && (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={recipe.youtube} target="_blank" rel="noopener noreferrer">Watch the video</a>
+                      </Button>
+                    )}
+                    {recipe.sourceUrl && (
+                      <Button asChild variant="outline" size="sm">
+                        <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer">Original recipe</a>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
               <ul className="space-y-3">
                 {recipe.tips.map((tip: string, index: number) => (
                   <li key={index} className="flex items-start">
@@ -517,6 +616,9 @@ export default function RecipePage() {
             </div>
             <Separator className="my-6" />
             <div className="space-y-6">
+              {recipe.reviews.length === 0 && (
+                <p className="text-sm text-muted-foreground">No reviews yet. Be the first to rate this recipe.</p>
+              )}
               {recipe.reviews.map((review: any) => (
                 <div key={review.id} className="border-b pb-6 last:border-0">
                   <div className="flex items-center mb-2">
@@ -555,7 +657,10 @@ export default function RecipePage() {
             <div className="border rounded-lg p-6 mb-6">
               <h3 className="font-medium mb-4">Ingredients You May Need</h3>
               <div className="space-y-4">
-                {recipe.relatedProducts.map((product: any) => (
+                {related.length === 0 && (
+                  <p className="text-sm text-muted-foreground">No matching products in the catalog yet.</p>
+                )}
+                {related.map((product: any) => (
                   <Link
                     key={product.id}
                     href={product.url}
@@ -571,7 +676,14 @@ export default function RecipePage() {
                     </div>
                     <div className="flex-1">
                       <p className="font-medium">{product.name}</p>
-                      <p className="text-green-600 font-bold">${product.price.toFixed(2)}</p>
+                      {product.price != null ? (
+                        <p className="text-green-600 font-bold">
+                          €{product.price.toFixed(2)}
+                          {product.store && <span className="ml-1 text-xs font-normal text-muted-foreground">at {product.store}</span>}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">No price yet</p>
+                      )}
                     </div>
                     <ExternalLink className="h-4 w-4 text-muted-foreground" />
                   </Link>
