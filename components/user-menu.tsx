@@ -92,7 +92,13 @@ export default function UserMenu() {
   const isPartner = user.serverRole === "partner"
   const canManage = user.email?.toLowerCase() === "partner@veli.ge" || user.role === "partner" || user.role === "admin"
   const plan = user.plan ?? "free"
-  const badge = isSuper ? "Super Admin" : isPartner ? `Partner${user.storeId ? " · " + user.storeId : ""}` : `${plan[0].toUpperCase()}${plan.slice(1)} plan`
+  const badge = isSuper
+    ? "Super Admin"
+    : isPartner
+      ? `Partner${user.storeId ? " · " + user.storeId : ""}`
+      : canManage
+        ? "Partner account"
+        : `${plan[0].toUpperCase()}${plan.slice(1)} plan`
   const listItems = shoppingList.reduce((n, i) => n + i.quantity, 0)
 
   return (
@@ -110,7 +116,12 @@ export default function UserMenu() {
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" sideOffset={8} className="w-[300px] rounded-2xl p-2 shadow-card-hover">
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        collisionPadding={8}
+        className="w-[min(320px,calc(100vw-16px))] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overscroll-contain rounded-2xl p-2 shadow-card-hover"
+      >
         {/* Profile card */}
         <div className="rounded-xl bg-gradient-to-br from-green-50 to-white p-3 ring-1 ring-green-100">
           <div className="flex items-center gap-3">
@@ -127,7 +138,7 @@ export default function UserMenu() {
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               {badge}
             </span>
-            {!isSuper && !isPartner && plan === "free" && (
+            {!isSuper && !isPartner && !canManage && plan === "free" && (
               <Link href="/pricing" className="text-xs font-medium text-green-700 hover:underline">
                 Upgrade
               </Link>
