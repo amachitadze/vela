@@ -31,7 +31,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <div className="container mx-auto px-4 py-6 sm:py-8">
-        <div className="relative mb-12 overflow-hidden rounded-3xl border border-green-100 bg-gradient-to-b from-green-50 via-green-50/60 to-white px-4 py-10 text-center sm:px-8 sm:py-14">
+        <div className="relative z-10 mb-12 rounded-3xl border border-green-100 bg-gradient-to-b from-green-50 via-green-50/60 to-white px-4 py-10 text-center sm:px-8 sm:py-14">
           <div className="mx-auto max-w-2xl">
             <h1 className="mb-3 text-3xl font-bold sm:text-4xl md:text-5xl">Find the Best Prices</h1>
             <p className="mb-8 text-base text-muted-foreground sm:text-lg">
