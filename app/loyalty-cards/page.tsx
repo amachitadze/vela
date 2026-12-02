@@ -69,23 +69,29 @@ export default function LoyaltyCardsPage() {
     if (!isAuthenticated) {
       router.push("/login")
     } else {
-      // Load mock data for demo
-      setLoyaltyCards([
-        {
-          id: "1",
-          storeId: "mercadona",
-          cardNumber: "1234 5678 9012 3456",
-          dateAdded: "2023-10-15",
-        },
-        {
-          id: "2",
-          storeId: "lidl",
-          cardNumber: "8765 4321 0987 6543",
-          dateAdded: "2023-11-02",
-        },
-      ])
+      // Cards are stored on the account (server), so they show on every device
+      fetch("/api/me/state")
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((d) => setLoyaltyCards(Array.isArray(d.state?.loyaltyCards) ? d.state.loyaltyCards : []))
+        .catch(() =>
+          // Offline demo fallback
+          setLoyaltyCards([
+            { id: "1", storeId: "mercadona", cardNumber: "1234 5678 9012 3456", dateAdded: "2023-10-15" },
+            { id: "2", storeId: "lidl", cardNumber: "8765 4321 0987 6543", dateAdded: "2023-11-02" },
+          ]),
+        )
     }
   }, [hydrated, isAuthenticated, router])
+
+  // Update the list and save it to the account
+  const saveCards = (next: LoyaltyCard[]) => {
+    setLoyaltyCards(next)
+    fetch("/api/me/state", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ loyaltyCards: next }),
+    }).catch(() => {})
+  }
 
   // Don't render anything if not authenticated
   if (!isAuthenticated || !user) {
@@ -109,7 +115,7 @@ export default function LoyaltyCardsPage() {
       dateAdded: new Date().toISOString().split("T")[0],
     }
 
-    setLoyaltyCards([...loyaltyCards, card])
+    saveCards([...loyaltyCards, card])
     setNewCard({ storeId: "", cardNumber: "" })
     setIsAddCardOpen(false)
 
@@ -124,7 +130,7 @@ export default function LoyaltyCardsPage() {
 
     const updatedCards = loyaltyCards.map((card) => (card.id === currentCard.id ? currentCard : card))
 
-    setLoyaltyCards(updatedCards)
+    saveCards(updatedCards)
     setCurrentCard(null)
     setIsEditCardOpen(false)
 
@@ -135,7 +141,7 @@ export default function LoyaltyCardsPage() {
   }
 
   const handleDeleteCard = (id: string) => {
-    setLoyaltyCards(loyaltyCards.filter((card) => card.id !== id))
+    saveCards(loyaltyCards.filter((card) => card.id !== id))
 
     toast({
       title: "Card deleted",

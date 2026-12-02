@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/toaster"
 import PWAInstallPrompt from "@/components/pwa-install-prompt"
 import { CatalogProvider } from "@/components/catalog-provider"
+import UserSync from "@/components/user-sync"
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -142,6 +143,7 @@ export default function RootLayout({
             </main>
             <Footer />
           </div>
+          <UserSync />
           <Toaster />
           <PWAInstallPrompt />
         </ThemeProvider>

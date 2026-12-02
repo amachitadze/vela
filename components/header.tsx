@@ -650,7 +650,7 @@ export default function Header() {
 
                   <DropdownMenuSeparator />
 
-                  {user?.email === "Partner@veli.ge" && (
+                  {(user?.email?.toLowerCase() === "partner@veli.ge" || user?.role === "partner" || user?.role === "admin") && (
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
                         Content Management

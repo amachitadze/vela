@@ -159,9 +159,79 @@ export async function listAdminUsers() {
 export async function findUserByEmail(email: string) {
   const sql = getSql()
   const rows = await sql`SELECT * FROM users WHERE lower(email) = lower(${email}) LIMIT 1`
-  return rows[0] as
-    | { id: string; email: string; name: string; password_hash: string; role: "super_admin" | "partner"; store_id: string | null }
-    | undefined
+  return rows[0] as UserRow | undefined
+}
+
+export interface UserRow {
+  id: string
+  email: string
+  name: string
+  password_hash: string
+  role: "super_admin" | "partner" | "shopper"
+  store_id: string | null
+  plan: "free" | "plus" | "pro"
+  demo_roles: string[]
+  phone: string | null
+  address: string | null
+  is_demo: boolean
+}
+
+/** Profile sent to the browser (never includes the password hash). */
+export function toProfile(u: UserRow) {
+  return {
+    userId: u.id,
+    email: u.email,
+    name: u.name,
+    role: u.role,
+    storeId: u.store_id,
+    plan: u.plan,
+    demoRoles: u.demo_roles ?? [],
+    phone: u.phone,
+    address: u.address,
+    isDemo: u.is_demo,
+  }
+}
+export type Profile = ReturnType<typeof toProfile>
+
+export async function findUserById(id: string) {
+  const sql = getSql()
+  const rows = await sql`SELECT * FROM users WHERE id = ${id} LIMIT 1`
+  return rows[0] as UserRow | undefined
+}
+
+export async function createShopper(input: { email: string; name: string; passwordHash: string; phone?: string | null; address?: string | null }) {
+  const sql = getSql()
+  const id = randomUUID()
+  await sql`INSERT INTO users (id, email, name, password_hash, role, phone, address)
+            VALUES (${id}, ${input.email.toLowerCase()}, ${input.name}, ${input.passwordHash}, 'shopper', ${input.phone ?? null}, ${input.address ?? null})`
+  return (await findUserById(id))!
+}
+
+export async function updateProfile(id: string, p: { name: string; phone: string | null; address: string | null }) {
+  const sql = getSql()
+  await sql`UPDATE users SET name = ${p.name}, phone = ${p.phone}, address = ${p.address} WHERE id = ${id}`
+  return (await findUserById(id))!
+}
+
+// ---- per-user app data (lists, favourites, …) ----
+
+export const USER_STATE_KEYS = [
+  "shoppingList", "savedLists", "favorites", "savedRecipes", "searchHistory", "deliveryDetails", "loyaltyCards",
+] as const
+export type UserStateKey = (typeof USER_STATE_KEYS)[number]
+
+export async function getUserState(userId: string) {
+  const sql = getSql()
+  const rows = await sql`SELECT key, value, updated_at FROM user_state WHERE user_id = ${userId}`
+  return Object.fromEntries(rows.map((r: any) => [r.key, r.value])) as Partial<Record<UserStateKey, unknown>>
+}
+
+export async function setUserState(userId: string, values: Partial<Record<UserStateKey, unknown>>) {
+  const sql = getSql()
+  for (const [key, value] of Object.entries(values)) {
+    await sql`INSERT INTO user_state (user_id, key, value, updated_at) VALUES (${userId}, ${key}, ${JSON.stringify(value)}, now())
+              ON CONFLICT (user_id, key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`
+  }
 }
 
 export async function touchLogin(userId: string) {
