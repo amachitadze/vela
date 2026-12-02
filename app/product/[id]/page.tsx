@@ -298,7 +298,7 @@ export default function ProductPage() {
               <p className="text-sm mb-2">
                 {t ? t("product.save_up_to") : "Save up to"}{" "}
                 <span className="font-bold text-primary">€{priceDifference.toFixed(2)}</span> ({potentialSavings}%){" "}
-                {t ? t("product.by_choosing_best_price") : "by choosing the best price"}.
+                by choosing the best price.
               </p>
               <div className="flex justify-between text-sm">
                 <span>

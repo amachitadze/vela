@@ -39,7 +39,8 @@ function fromApi(p: any): CatalogProduct {
       protein: Number(n.protein ?? 0),
       salt: Number(n.salt ?? 0),
     },
-    ingredients: p.ingredients || "Not available",
+    // Open Food Facts marks allergens as _word_; show plain text
+    ingredients: p.ingredients ? String(p.ingredients).replace(/_([^_]+)_/g, "$1") : "Not available",
     allergens: p.allergens || "Not available",
     yukaScore: p.nutriscore ? SCORE[p.nutriscore] ?? 50 : 50,
     nutriscore: p.nutriscore || undefined,
