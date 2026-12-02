@@ -168,3 +168,41 @@ export async function touchLogin(userId: string) {
   const sql = getSql()
   await sql`UPDATE users SET last_login_at = now() WHERE id = ${userId}`
 }
+
+export interface PricePoint {
+  store: string
+  price: number | null
+  inStock: boolean
+  at: string
+}
+
+/** Public price history for one product: every recorded change plus current prices. */
+export async function getPriceHistory(productId: string): Promise<PricePoint[]> {
+  const sql = getSql()
+  const changes = await sql`
+    SELECT s.name AS store, (a.details->'after'->>'price')::numeric AS price,
+           COALESCE((a.details->'after'->>'in_stock')::boolean, true) AS in_stock, a.created_at AS at
+    FROM activity_log a JOIN stores s ON s.id = a.details->>'store'
+    WHERE a.action = 'price.update' AND a.entity_id = ${productId}
+    ORDER BY a.created_at`
+  const current = await sql`
+    SELECT s.name AS store, p.price, p.in_stock, p.updated_at AS at
+    FROM prices p JOIN stores s ON s.id = p.store_id
+    WHERE p.product_id = ${productId} AND p.price IS NOT NULL`
+  const points = [...changes, ...current].map((r: any) => ({
+    store: r.store as string,
+    price: r.price === null ? null : Number(r.price),
+    inStock: Boolean(r.in_stock),
+    at: new Date(r.at).toISOString(),
+  }))
+  // Drop exact duplicates (a change and the current row describing the same moment)
+  const seen = new Set<string>()
+  return points
+    .filter((p) => {
+      const k = `${p.store}|${p.price}|${p.at.slice(0, 16)}`
+      if (seen.has(k)) return false
+      seen.add(k)
+      return true
+    })
+    .sort((a, b) => a.at.localeCompare(b.at))
+}
