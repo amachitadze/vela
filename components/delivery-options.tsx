@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { Card, CardContent } from "@/components/ui/card"
 import { useToast } from "@/components/ui/use-toast"
 import { useAppStore, type ShoppingListItem } from "@/lib/store"
+import { computeListTotals } from "@/lib/list-totals"
 
 interface DeliveryOptionsProps {
   onDeliveryMethodChange?: (method: string) => void
@@ -71,27 +72,19 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
     }
   }
 
-  // Calculate store totals
+  // Store totals from the real shopping list (same maths as the list page)
   const calculateStoreTotals = () => {
-    const stores = {
-      mercadona: { store: "Mercadona", total: 16.47, items: 3 },
-      lidl: { store: "Lidl", total: 17.47, items: 3 },
-      carrefour: { store: "Carrefour", total: 17.49, items: 3 },
-    }
-
-    const mixedTotal = 15.99
-    const mixedItems = 3
-
+    const totals = computeListTotals(shoppingList)
+    const pricedItems = shoppingList.filter((item) => item.prices.length > 0).length
     return {
-      mixed: { store: "Mixed Selection", total: mixedTotal, items: mixedItems },
-      stores: Object.entries(stores)
-        .map(([id, data]) => ({
-          id,
-          store: data.store,
-          total: data.total,
-          items: data.items,
-        }))
-        .sort((a, b) => a.total - b.total),
+      mixed: { store: "Best price per item", total: totals.split.total, items: pricedItems },
+      stores: totals.stores.map((basket) => ({
+        id: basket.store,
+        store: basket.store,
+        total: basket.total,
+        items: basket.available,
+        complete: basket.complete,
+      })),
     }
   }
 
@@ -198,7 +191,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
               <div className="flex flex-1 justify-between items-center">
                 <div>
                   <Label htmlFor="store-mixed" className="font-medium">
-                    Mixed Selection (შერეულად)
+                    Mixed Selection
                   </Label>
                   <p className="text-sm text-muted-foreground">Cheapest combination across all supermarkets</p>
                 </div>
@@ -219,7 +212,9 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
                   <Label htmlFor={`store-${store.id}`} className="font-medium">
                     {store.store}
                   </Label>
-                  <p className="text-sm text-muted-foreground">{store.items} items available</p>
+                  <p className="text-sm text-muted-foreground">
+                    {store.complete ? `All ${shoppingList.length} items` : `${store.items} of ${shoppingList.length} items`}
+                  </p>
                 </div>
                 <div className="text-right">
                   <div className="font-bold">€{store.total.toFixed(2)}</div>
@@ -238,45 +233,36 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
         <div className="mt-8">
           <h3 className="text-lg font-medium mb-4">Shopping Checklist</h3>
           <div className="space-y-4">
-            {/* Example shopping list items without checkboxes */}
-            <div className="flex items-center p-3 border rounded-md">
-              <div className="flex flex-1 items-center">
-                <div className="relative h-12 w-12 mr-3">
-                  <Image src="/placeholder.svg" alt="Olive Oil" fill className="object-cover rounded-md" />
+            {shoppingList.length === 0 && (
+              <p className="text-sm text-muted-foreground">Your list is empty.</p>
+            )}
+            {shoppingList.map((item) => {
+              const hasPrice = item.prices.length > 0
+              const store = hasPrice ? getItemStore(item) : ""
+              const unit = hasPrice ? getItemPrice(item) : 0
+              return (
+                <div key={item.id} className="flex items-center rounded-md border p-3">
+                  <div className="flex flex-1 items-center">
+                    <div className="relative mr-3 h-12 w-12">
+                      <Image src={item.image || "/placeholder.svg"} alt="" fill className="rounded-md object-cover" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium">{item.name}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {hasPrice && unit > 0
+                          ? `${item.quantity} × €${unit.toFixed(2)} from ${store}`
+                          : hasPrice
+                            ? `Not sold at ${store}`
+                            : "No price yet"}
+                      </div>
+                    </div>
+                    {hasPrice && unit > 0 && (
+                      <div className="text-right font-medium">€{(unit * item.quantity).toFixed(2)}</div>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <div className="font-medium">Olive Oil Extra Virgin</div>
-                  <div className="text-sm text-muted-foreground">1 × €6.49 from Mercadona</div>
-                </div>
-                <div className="text-right font-medium">€6.49</div>
-              </div>
-            </div>
-
-            <div className="flex items-center p-3 border rounded-md">
-              <div className="flex flex-1 items-center">
-                <div className="relative h-12 w-12 mr-3">
-                  <Image src="/placeholder.svg" alt="Fresh Avocados" fill className="object-cover rounded-md" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium">Fresh Avocados (Pack of 4)</div>
-                  <div className="text-sm text-muted-foreground">2 × €3.49 from Lidl</div>
-                </div>
-                <div className="text-right font-medium">€6.98</div>
-              </div>
-            </div>
-
-            <div className="flex items-center p-3 border rounded-md">
-              <div className="flex flex-1 items-center">
-                <div className="relative h-12 w-12 mr-3">
-                  <Image src="/placeholder.svg" alt="Serrano Ham" fill className="object-cover rounded-md" />
-                </div>
-                <div className="flex-1">
-                  <div className="font-medium">Serrano Ham (100g)</div>
-                  <div className="text-sm text-muted-foreground">1 × €5.99 from Carrefour</div>
-                </div>
-                <div className="text-right font-medium">€5.99</div>
-              </div>
-            </div>
+              )
+            })}
           </div>
 
           <div className="flex justify-center mt-6">

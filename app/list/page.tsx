@@ -5,6 +5,7 @@ import { ShoppingCart, Share2, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ShoppingList from "@/components/shopping-list"
 import ClearListButton from "@/components/clear-list-button"
+import RecipeSuggestions from "@/components/recipe-suggestions"
 
 export const metadata: Metadata = {
   title: "Shopping List - Vela",
@@ -40,6 +41,10 @@ export default function ListPage() {
       </div>
 
       <ShoppingList />
+
+      <section className="mt-12" aria-label="Recipes for your shopping list">
+        <RecipeSuggestions />
+      </section>
     </div>
   )
 }

@@ -171,6 +171,15 @@ export default function ProductPage() {
     })
   }
 
+  // Add at a store the shopper chose (not necessarily the cheapest)
+  const handleAddAtStore = (store: string, price: number) => {
+    addToShoppingList(product, 1, store)
+    toast({
+      title: "Added to shopping list",
+      description: `${product.name} · ${store} · €${price.toFixed(2)}`,
+    })
+  }
+
   // Structured data for product
   const structuredData = {
     "@context": "https://schema.org/",
@@ -353,6 +362,16 @@ export default function ProductPage() {
                         <span className={`font-bold ${isLowestPrice ? "text-primary" : ""}`}>
                           €{price.price.toFixed(2)}
                         </span>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-9"
+                          onClick={() => handleAddAtStore(price.store, price.price)}
+                          aria-label={`Add to list at ${price.store} for €${price.price.toFixed(2)}`}
+                        >
+                          <ShoppingCart className="h-4 w-4 sm:mr-1" aria-hidden="true" />
+                          <span className="hidden sm:inline">Add</span>
+                        </Button>
                         {price.url && (
                           <Button asChild variant="outline" size="sm" className="h-9">
                             <a href={price.url} target="_blank" rel="noopener noreferrer">
