@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
-import { Check, ChevronLeft, ChevronRight, Utensils } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, ListChecks, ListOrdered, Utensils } from "lucide-react"
 
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -102,10 +102,40 @@ export default function RecipeSuggestions({ productName }: RecipeSuggestionsProp
                   className="flex w-72 flex-shrink-0 snap-start flex-col overflow-hidden transition-shadow hover:shadow-card-hover"
                 >
                   <CardContent className="flex flex-1 flex-col p-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`${recipe.image}/medium`} alt="" className="h-40 w-full object-cover" loading="lazy" />
+                    <div className="relative h-40 w-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`${recipe.image}/medium`} alt="" className="h-full w-full object-cover" loading="lazy" />
+                      {recipe.featured && (
+                        <Badge className="absolute right-2 top-2 border-transparent bg-green-600 shadow-sm">Featured</Badge>
+                      )}
+                      {recipe.area && (
+                        <Badge variant="outline" className="absolute left-2 top-2 border-transparent bg-white/90 text-foreground">
+                          {recipe.area}
+                        </Badge>
+                      )}
+                    </div>
                     <div className="flex flex-1 flex-col p-4">
-                      <h3 className="mb-2 line-clamp-2 min-h-[3.5rem] text-lg font-medium leading-7">{recipe.title}</h3>
+                      <h3 className="mb-1 line-clamp-2 min-h-[3.5rem] text-lg font-medium leading-7">{recipe.title}</h3>
+                      {(recipe.steps || recipe.ingredientCount || recipe.category) && (
+                        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                          {recipe.category && <span>{recipe.category}</span>}
+                          {recipe.ingredientCount ? (
+                            <span className="flex items-center gap-1">
+                              <ListChecks className="h-4 w-4" aria-hidden="true" />
+                              {recipe.ingredientCount} ingredients
+                            </span>
+                          ) : null}
+                          {recipe.steps ? (
+                            <span className="flex items-center gap-1">
+                              <ListOrdered className="h-4 w-4" aria-hidden="true" />
+                              {recipe.steps} steps
+                            </span>
+                          ) : null}
+                        </div>
+                      )}
+                      {recipe.description && (
+                        <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">{recipe.description}</p>
+                      )}
                       {recipe.matched.length > 0 && (
                         <div className="mb-4 flex flex-wrap gap-1">
                           {recipe.matched.map((m) => (
