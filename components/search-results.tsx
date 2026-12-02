@@ -110,7 +110,16 @@ export default function SearchResults({
                           {product.name}
                         </Link>
                       </h3>
-                      <p className="text-sm text-muted-foreground mb-4">Available at {product.prices.length} stores</p>
+                      {(product.brand || product.size) && (
+                        <p className="text-sm text-muted-foreground">
+                          {[product.brand, product.size].filter(Boolean).join(" · ")}
+                        </p>
+                      )}
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {product.prices.length > 0
+                          ? `Available at ${product.prices.length} ${product.prices.length === 1 ? "store" : "stores"}`
+                          : "No prices yet"}
+                      </p>
                     </div>
                     <Button
                       variant="ghost"

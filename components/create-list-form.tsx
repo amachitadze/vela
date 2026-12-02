@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { useAppStore, type ShoppingListItem } from "@/lib/store"
-import { getProductById } from "@/lib/catalog"
+import { getProductById, type CatalogProduct } from "@/lib/catalog"
+import { useCatalog } from "@/components/catalog-provider"
 import { useToast } from "@/components/ui/use-toast"
 import { motion, AnimatePresence } from "framer-motion"
 
@@ -25,6 +26,27 @@ const GENERIC_TO_CATALOG: Record<string, string> = {
   "9": "8", // Fish -> Fresh Salmon Fillets
   "13": "7", // Tomatoes -> Vine Tomatoes
   "24": "1", // Oil -> Olive Oil Extra Virgin
+}
+
+// Keywords (English + Spanish) used to find a real product for each generic item
+const GENERIC_KEYWORDS: Record<string, string[]> = {
+  "1": ["bread", "pan "], "2": ["milk", "leche"], "3": ["egg", "huevo"], "4": ["butter", "mantequilla"],
+  "5": ["yogurt", "yogur"], "6": ["cheese", "queso"], "7": ["chicken", "pollo"], "8": ["beef", "ternera", "vacuno"],
+  "9": ["fish", "salmon", "salmón", "tuna", "atún", "merluza"], "10": ["apple", "manzana"],
+  "11": ["banana", "plátano"], "12": ["potato", "patata"], "13": ["tomato", "tomate"], "14": ["onion", "cebolla"],
+  "15": ["rice", "arroz"], "16": ["pasta", "spaghetti", "macarr"], "17": ["cereal"], "18": ["coffee", "café"],
+  "19": ["tea", "té "], "20": ["sugar", "azúcar"], "21": ["flour", "harina"], "22": ["salt", "sal "],
+  "23": ["pepper", "pimienta"], "24": ["olive oil", "aceite"], "25": ["vinegar", "vinagre"],
+}
+
+/** Best real product for a generic item: name matches a keyword, most store prices wins. */
+function matchGeneric(genericId: string, products: CatalogProduct[]): CatalogProduct | undefined {
+  const words = GENERIC_KEYWORDS[genericId] ?? []
+  const hits = products.filter((p) => {
+    const name = " " + p.name.toLowerCase() + " "
+    return words.some((w) => name.includes(w))
+  })
+  return hits.sort((a, b) => b.prices.length - a.prices.length)[0]
 }
 
 const generalItems = [
@@ -148,6 +170,7 @@ export default function CreateListForm() {
   const router = useRouter()
   const { toast } = useToast()
   const { addToShoppingList } = useAppStore()
+  const { products: catalogProducts, source: catalogSource } = useCatalog()
 
   // Handle search input change
   useEffect(() => {
@@ -262,7 +285,10 @@ export default function CreateListForm() {
       if (!generalItem) return
 
       // Use a real catalog product with store prices when we have one
-      const catalogProduct = getProductById(GENERIC_TO_CATALOG[generalItem.id])
+      const catalogProduct =
+        catalogSource === "database"
+          ? matchGeneric(generalItem.id, catalogProducts)
+          : getProductById(GENERIC_TO_CATALOG[generalItem.id])
       if (catalogProduct) {
         addToShoppingList(catalogProduct, item.quantity)
         return

@@ -159,7 +159,20 @@ export default function Footer() {
         </div>
 
         <div className="border-t mt-12 pt-6 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm text-muted-foreground mb-4 md:mb-0">&copy; {currentYear} VELA. All rights reserved.</p>
+          <div className="mb-4 space-y-1 md:mb-0">
+            <p className="text-sm text-muted-foreground">&copy; {currentYear} VELA. All rights reserved.</p>
+            <p className="text-xs text-muted-foreground">
+              Product data and photos:{" "}
+              <a href="https://world.openfoodfacts.org" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+                Open Food Facts
+              </a>{" "}
+              (ODbL, CC BY-SA). Prices: partner stores and{" "}
+              <a href="https://prices.openfoodfacts.org" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+                Open Prices
+              </a>
+              .
+            </p>
+          </div>
           <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
             <Link href="/privacy" className="hover:text-primary transition-colors">
               Privacy

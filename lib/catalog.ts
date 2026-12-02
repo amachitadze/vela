@@ -346,7 +346,8 @@ export function searchCatalog(query: CatalogQuery, source: CatalogProduct[] = ca
     .map((p) =>
       stores.length === 0 ? p : { ...p, prices: p.prices.filter((pr) => stores.includes(pr.store.toLowerCase())) },
     )
-    .filter((p) => p.prices.length > 0)
+    // Without a store filter, products with no prices yet still show ("No prices yet")
+    .filter((p) => stores.length === 0 || p.prices.length > 0)
 
   if (query.minPrice !== undefined && !Number.isNaN(query.minPrice)) {
     results = results.filter((p) => lowestPrice(p) >= query.minPrice!)

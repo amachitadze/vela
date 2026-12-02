@@ -32,7 +32,7 @@ function chainOf(loc) {
 async function getJson(url) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const r = await fetch(url, { headers: { "User-Agent": UA } })
+      const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) })
       if (r.ok) return await r.json()
       if (r.status === 404) return null
     } catch {}
@@ -73,32 +73,30 @@ const codes = [...byCode.entries()]
 const fields = "code,product_name,product_name_es,product_name_en,brands,quantity,image_front_url,categories_tags,nutriscore_grade,ingredients_text_es,ingredients_text,allergens_tags,nutriments,generic_name_es,generic_name"
 const products = []
 const perCategory = {}
-let looked = 0
-for (const code of codes) {
-  looked++
-  const j = await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=${fields}`)
-  await sleep(700)
-  const p = j?.product
-  if (!p || !p.image_front_url) continue
-  const name = p.product_name_en || p.product_name || p.product_name_es
-  if (!name) continue
+const seen = new Set()
+const MAX_PER_CATEGORY = 8
+const MAX_OPEN_PRICES_CHECKS = 320
+
+function toProduct(code, p, realPrices) {
+  if (!p || !p.image_front_url) return null
+  const decode = (t) => (t || "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#39;/g, "'").trim()
+  const name = decode(p.product_name_es || p.product_name || p.product_name_en)
+  // Skip names that aren't in Latin script (wrong-language entries)
+  if (!name || name.length < 3 || /[^\u0000-\u024F\s.,'"()%&/+\-–·ºª°]/.test(name)) return null
   const tags = p.categories_tags || []
   const rule = CATEGORY_RULES.find(([, t]) => t.some((x) => tags.includes(x)))
-  if (!rule) continue
-  const category = rule[0]
-  perCategory[category] = (perCategory[category] || 0) + 1
-  if (perCategory[category] > 8) continue
+  if (!rule) return null
   const n = p.nutriments || {}
-  products.push({
+  return {
     barcode: code,
     name: name.trim(),
-    brand: (p.brands || "").split(",")[0].trim() || null,
-    category,
+    brand: (p.brands || "").split(",")[0].replace(/^xx:/, "").trim() || null,
+    category: rule[0],
     size: p.quantity || null,
     imageUrl: p.image_front_url,
     description: p.generic_name || p.generic_name_es || null,
     ingredients: p.ingredients_text || p.ingredients_text_es || null,
-    allergens: (p.allergens_tags || []).map((a) => a.replace(/^\w+:/, "")).join(", ") || "None declared",
+    allergens: (p.allergens_tags || []).map((x) => x.replace(/^\w+:/, "")).join(", ") || "None declared",
     nutriscore: p.nutriscore_grade && /^[a-e]$/.test(p.nutriscore_grade) ? p.nutriscore_grade : null,
     nutrition: {
       calories: n["energy-kcal_100g"] ?? null,
@@ -107,27 +105,93 @@ for (const code of codes) {
       protein: n.proteins_100g ?? null,
       salt: n.salt_100g ?? null,
     },
-    realPrices: byCode.get(code).chains, // chain -> { price, date, city }
-  })
-  if (looked % 50 === 0) console.log(`checked ${looked}, kept ${products.length}`, perCategory)
-  const full = CATEGORY_RULES.every(([c]) => (perCategory[c] || 0) >= 8)
-  if (full || looked >= 1100) break
+    realPrices,
+  }
 }
 
-mkdirSync("data", { recursive: true })
-writeFileSync(
-  "data/real-products.json",
-  JSON.stringify(
-    {
-      fetchedAt: new Date().toISOString(),
-      sources: {
-        products: "Open Food Facts (ODbL; images CC BY-SA) — https://world.openfoodfacts.org",
-        prices: "Open Prices (ODbL) — https://prices.openfoodfacts.org",
+const seenNames = new Set()
+function keep(item) {
+  if (!item || seen.has(item.barcode)) return false
+  const key = (item.name + "|" + (item.brand || "")).toLowerCase()
+  if (seenNames.has(key)) return false
+  seenNames.add(key)
+  if ((perCategory[item.category] || 0) >= MAX_PER_CATEGORY) return false
+  perCategory[item.category] = (perCategory[item.category] || 0) + 1
+  seen.add(item.barcode)
+  products.push(item)
+  return true
+}
+
+function save() {
+  mkdirSync("data", { recursive: true })
+  writeFileSync(
+    "data/real-products.json",
+    JSON.stringify(
+      {
+        fetchedAt: new Date().toISOString(),
+        sources: {
+          products: "Open Food Facts (ODbL; images CC BY-SA) — https://world.openfoodfacts.org",
+          prices: "Open Prices (ODbL) — https://prices.openfoodfacts.org",
+        },
+        products,
       },
-      products,
-    },
-    null,
-    2,
-  ),
-)
+      null,
+      2,
+    ),
+  )
+}
+
+// Phase A: barcodes that have real Spanish prices
+let looked = 0
+for (const code of codes.slice(0, MAX_OPEN_PRICES_CHECKS)) {
+  looked++
+  const j = await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=${fields}`)
+  await sleep(700)
+  keep(toProduct(code, j?.product, byCode.get(code).chains))
+  if (looked % 40 === 0) {
+    console.log(`phase A: checked ${looked}, kept ${products.length}`, JSON.stringify(perCategory))
+    save()
+  }
+}
+save()
+
+// Phase B: targeted Spanish searches for thin categories (no real prices for these)
+const SEARCHES = {
+  wine: ["vino tinto rioja crianza", "vino blanco rueda verdejo", "cava brut nature", "vino tinto ribera del duero", "vino rosado navarra"],
+  eggs: ["huevos camperos", "huevos frescos clase L", "huevos ecologicos gallinas"],
+  oils: ["aceite de oliva virgen extra", "aceite de girasol", "aceite de oliva intenso", "aceite de oliva suave"],
+  fish: ["atun claro en aceite de oliva", "sardinas en aceite de oliva", "mejillones en escabeche", "salmon ahumado"],
+  meat: ["jamon serrano lonchas", "pechuga de pollo filetes", "chorizo extra", "lomo embuchado"],
+  fruits: ["platano de canarias", "manzana golden", "naranjas de mesa", "fresas"],
+  vegetables: ["tomate triturado", "garbanzos cocidos", "pimientos del piquillo", "espinacas congeladas"],
+  dairy: ["leche semidesnatada", "yogur natural", "queso manchego curado", "mantequilla"],
+  bakery: ["pan de molde", "magdalenas", "galletas maria", "croissant"],
+  drinks: ["agua mineral natural", "zumo de naranja", "cerveza lata", "refresco de cola"],
+  pantry: ["arroz redondo", "macarrones", "tomate frito", "lentejas pardinas"],
+  snacks: ["patatas fritas", "chocolate con leche", "turron de jijona", "aceitunas rellenas"],
+}
+const TARGET = 7
+const PER_QUERY = 2
+for (const [category, queries] of Object.entries(SEARCHES)) {
+  for (const q of queries) {
+    if ((perCategory[category] || 0) >= TARGET) break
+    const res = await getJson(
+      `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=12&langs=es&fields=code`,
+    )
+    await sleep(1000)
+    let fromQuery = 0
+    for (const hit of res?.hits ?? []) {
+      if (fromQuery >= PER_QUERY || (perCategory[category] || 0) >= TARGET) break
+      if (!hit.code || seen.has(hit.code)) continue
+      const j = await getJson(`https://world.openfoodfacts.org/api/v2/product/${hit.code}?fields=${fields}`)
+      await sleep(700)
+      const item = toProduct(hit.code, j?.product, {})
+      if (item && item.category === category && keep(item)) fromQuery++
+    }
+  }
+  console.log(`phase B: ${category} -> ${perCategory[category] || 0}`)
+  save()
+}
+
+save()
 console.log(`done: checked ${looked}, kept ${products.length}`, perCategory)
