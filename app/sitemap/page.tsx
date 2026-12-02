@@ -16,13 +16,14 @@ import {
   Settings,
   CreditCard,
   Smartphone,
+  Palette,
 } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const metadata: Metadata = {
-  title: "Site Map - Wisely",
-  description: "Navigate through all pages of Wisely",
+  title: "Site Map - Vela",
+  description: "Navigate through all pages of Vela",
 }
 
 interface SiteMapCategory {
@@ -37,6 +38,17 @@ interface SiteMapCategory {
 
 export default function SiteMapPage() {
   const siteMapCategories: SiteMapCategory[] = [
+    {
+      title: "Design",
+      icon: <Palette className="h-5 w-5 text-green-600" />,
+      links: [
+        {
+          title: "Design System",
+          href: "/design-system",
+          description: "Designer workspace: colors, type, components, patterns and rules the whole UI is built from",
+        },
+      ],
+    },
     {
       title: "Main Pages",
       icon: <Home className="h-5 w-5 text-green-600" />,
@@ -183,13 +195,13 @@ export default function SiteMapPage() {
       title: "Information",
       icon: <Info className="h-5 w-5 text-green-600" />,
       links: [
-        { title: "About Us", href: "/about", description: "Learn about Wisely" },
+        { title: "About Us", href: "/about", description: "Learn about Vela" },
         { title: "Contact Us", href: "/contact", description: "Get in touch with us" },
         { title: "Privacy Policy", href: "/privacy", description: "Our privacy policy" },
         { title: "Terms of Service", href: "/terms", description: "Our terms of service" },
         { title: "Site Map", href: "/sitemap", description: "Navigate through all pages" },
         { title: "FAQ", href: "/faq", description: "Frequently asked questions" },
-        { title: "Help Center", href: "/help", description: "Get help with using Wisely" },
+        { title: "Help Center", href: "/help", description: "Get help with using Vela" },
         { title: "Test Users", href: "/test-users", description: "Test user credentials for development" },
       ],
     },
@@ -199,14 +211,14 @@ export default function SiteMapPage() {
       links: [
         { title: "Translation Files", href: "/translations", description: "Access platform translation files" },
         { title: "API Documentation", href: "/api-docs", description: "Developer API documentation" },
-        { title: "Contribution Guidelines", href: "/contribute", description: "How to contribute to Wisely" },
+        { title: "Contribution Guidelines", href: "/contribute", description: "How to contribute to Vela" },
       ],
     },
     {
       title: "Mobile App",
       icon: <Smartphone className="h-5 w-5 text-green-600" />,
       links: [
-        { title: "Download App", href: "/app", description: "Download the Wisely mobile app" },
+        { title: "Download App", href: "/app", description: "Download the Vela mobile app" },
         { title: "App Features", href: "/app/features", description: "Learn about app features" },
         { title: "App Support", href: "/app/support", description: "Get support for the mobile app" },
       ],
@@ -222,7 +234,7 @@ export default function SiteMapPage() {
 
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-bold mb-2">Site Map</h1>
-        <p className="text-muted-foreground mb-8">Navigate through all pages of Wisely</p>
+        <p className="text-muted-foreground mb-8">Navigate through all pages of Vela</p>
 
         <div className="space-y-8">
           {siteMapCategories.map((category, index) => (
