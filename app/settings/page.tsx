@@ -66,6 +66,23 @@ export default function SettingsPage() {
     })
   }
 
+  // Profile details are saved on the account (server)
+  const handleSaveAccount = async () => {
+    const val = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value.trim() ?? ""
+    const res = await fetch("/api/me/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: val("name"), phone: val("phone") || null, address: val("address") || null }),
+    }).catch(() => null)
+    if (!res?.ok) {
+      toast({ title: "Not saved", description: "Check your name (at least 2 characters) and try again.", variant: "destructive" })
+      return
+    }
+    const data = await res.json()
+    useAuthStore.getState().setFromProfile(data.user)
+    toast({ title: "Profile saved", description: "Your details are saved to your account." })
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <Link href="/" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
@@ -99,7 +116,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" defaultValue={user.email} />
+                    <Input id="email" type="email" defaultValue={user.email} readOnly aria-readonly="true" className="bg-muted" />
                   </div>
                   <div>
                     <Label htmlFor="phone">Phone Number</Label>
@@ -144,7 +161,7 @@ export default function SettingsPage() {
                   </AlertDialogContent>
                 </AlertDialog>
 
-                <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveAccount}>
                   <Save className="mr-2 h-4 w-4" />
                   Save Changes
                 </Button>

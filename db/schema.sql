@@ -67,3 +67,23 @@ CREATE TABLE IF NOT EXISTS activity_log (
 );
 
 CREATE INDEX IF NOT EXISTS activity_log_created_idx ON activity_log (created_at DESC);
+
+-- ===== Stage 1: shopper accounts and per-user data =====
+-- Shoppers (incl. the public demo users) sign in through the same system but can't change shared data.
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('super_admin', 'partner', 'shopper'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'plus', 'pro'));
+ALTER TABLE users ADD COLUMN IF NOT EXISTS demo_roles TEXT[] NOT NULL DEFAULT '{}';  -- UI-only roles: blogger, partner_demo, marketplace_manager
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT false;
+
+-- Personal app data synced across devices (list, saved lists, favourites, saved recipes, search history,
+-- delivery details, loyalty cards). One JSON document per user and key.
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  key         TEXT NOT NULL,
+  value       JSONB NOT NULL,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, key)
+)

@@ -22,7 +22,7 @@ export default function ProtectedRoute({ children, requiredPermission }: Protect
     // Special check for Partner-only features (demo behaviour, kept as is)
     if (
       (requiredPermission === "ADD_RECIPE" || requiredPermission === "EDIT_MARKETPLACE") &&
-      user?.email !== "Partner@veli.ge"
+      user?.email?.toLowerCase() !== "partner@veli.ge" && user?.role !== "admin" && user?.role !== "partner"
     ) {
       allowed = false
     } else if (!hasPermission(requiredPermission)) {

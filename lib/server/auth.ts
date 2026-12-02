@@ -3,16 +3,20 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypt
 import { cookies } from "next/headers"
 
 export type AdminRole = "super_admin" | "partner"
+export type Role = AdminRole | "shopper"
 
-export interface AdminSession {
+export interface Session {
   userId: string
   email: string
   name: string
-  role: AdminRole
+  role: Role
   storeId: string | null
   /** Expiry, seconds since epoch */
   exp: number
 }
+
+/** A session that may change shared data (Super Admin or store partner). */
+export type AdminSession = Session & { role: AdminRole }
 
 export const SESSION_COOKIE = "vela_admin"
 const SESSION_TTL_SECONDS = 60 * 60 * 12 // 12 hours
@@ -45,13 +49,13 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url")
 }
 
-export function encodeSession(data: Omit<AdminSession, "exp">): string {
-  const session: AdminSession = { ...data, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS }
+export function encodeSession(data: Omit<Session, "exp">): string {
+  const session: Session = { ...data, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS }
   const payload = Buffer.from(JSON.stringify(session)).toString("base64url")
   return `${payload}.${sign(payload)}`
 }
 
-export function decodeSession(token: string | undefined): AdminSession | null {
+export function decodeSession(token: string | undefined): Session | null {
   if (!token) return null
   const [payload, signature] = token.split(".")
   if (!payload || !signature) return null
@@ -59,7 +63,7 @@ export function decodeSession(token: string | undefined): AdminSession | null {
   const given = Buffer.from(signature)
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
   try {
-    const session = JSON.parse(Buffer.from(payload, "base64url").toString()) as AdminSession
+    const session = JSON.parse(Buffer.from(payload, "base64url").toString()) as Session
     if (session.exp < Math.floor(Date.now() / 1000)) return null
     return session
   } catch {
@@ -75,9 +79,16 @@ export const sessionCookieOptions = {
   maxAge: SESSION_TTL_SECONDS,
 }
 
-export async function getAdminSession(): Promise<AdminSession | null> {
+/** Any signed-in user (shopper, partner or super admin). */
+export async function getSession(): Promise<Session | null> {
   const store = await cookies()
   return decodeSession(store.get(SESSION_COOKIE)?.value)
+}
+
+/** Only sessions allowed to change shared data; shoppers get null. */
+export async function getAdminSession(): Promise<AdminSession | null> {
+  const s = await getSession()
+  return s && (s.role === "super_admin" || s.role === "partner") ? (s as AdminSession) : null
 }
 
 /** Can this session change prices for the given store? */

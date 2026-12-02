@@ -1,5 +1,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
+import { useAppStore } from "./store"
+import { useSubscriptionStore } from "./subscription-store"
 
 export interface User {
   id: string
@@ -13,6 +15,10 @@ export interface User {
   language?: string
   /** Store a partner account manages (server-verified accounts only) */
   storeId?: string | null
+  /** Role on the server: only super_admin/partner may change shared data */
+  serverRole?: "super_admin" | "partner" | "shopper"
+  plan?: "free" | "plus" | "pro"
+  isDemo?: boolean
 }
 
 type RegisterData = Pick<User, "name" | "email" | "phone" | "address">
@@ -28,6 +34,40 @@ interface MockUser {
   roles: string[]
 }
 
+/** Profile returned by the server (see lib/server/repo.ts toProfile) */
+export interface ServerProfile {
+  userId: string
+  email: string
+  name: string
+  role: "super_admin" | "partner" | "shopper"
+  storeId: string | null
+  plan: "free" | "plus" | "pro"
+  demoRoles: string[]
+  phone: string | null
+  address: string | null
+  isDemo: boolean
+}
+
+/** UI user + permissions for a server profile. Demo roles only unlock screens, never server rights. */
+export function userFromProfile(p: ServerProfile): User {
+  const extra = { serverRole: p.role, plan: p.plan, isDemo: p.isDemo }
+  if (p.role === "super_admin") {
+    return { id: p.userId, name: p.name, email: p.email, phone: p.phone ?? undefined, address: p.address ?? undefined,
+      role: "admin", permissions: Object.values(PERMISSIONS), partnerStatus: null, storeId: null, ...extra }
+  }
+  if (p.role === "partner") {
+    return { id: p.userId, name: p.name, email: p.email, phone: p.phone ?? undefined, address: p.address ?? undefined,
+      role: "partner", permissions: ROLE_PERMISSIONS.partner, partnerStatus: "approved", storeId: p.storeId, ...extra }
+  }
+  const roles = [p.plan === "pro" ? ["plus", "pro"] : p.plan === "plus" ? ["plus"] : [], p.demoRoles.map((r) => (r === "partner_demo" ? "partner" : r))].flat()
+  const permissions = [...new Set(roles.flatMap((r) => ROLE_PERMISSIONS[r] || []))]
+  const isManager = p.demoRoles.includes("marketplace_manager")
+  return {
+    id: p.userId, name: p.name, email: p.email, phone: p.phone ?? undefined, address: p.address ?? undefined,
+    role: isManager ? "partner" : "user", permissions, partnerStatus: isManager ? "approved" : null, storeId: null, ...extra,
+  }
+}
+
 interface AuthState {
   user: User | null
   isAuthenticated: boolean
@@ -37,6 +77,8 @@ interface AuthState {
   hasPermission: (permission: string) => boolean
   /** Signs in the UI as a server-verified admin/partner (see /api/auth/admin-login) */
   setAdminUser: (admin: { userId: string; email: string; name: string; role: "super_admin" | "partner"; storeId: string | null }) => void
+  /** Applies a profile returned by the server (/api/auth/login, /api/auth/me) */
+  setFromProfile: (profile: ServerProfile) => void
 }
 
 // Update the PERMISSIONS object to include more granular permissions
@@ -133,92 +175,67 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
 
       login: async (email, password) => {
-        // Simulate API call delay
-        await new Promise((resolve) => setTimeout(resolve, 500))
+        // Server accounts (shoppers incl. demo users, partners, super admin)
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        }).catch(() => null)
+        if (res?.ok) {
+          const data = await res.json()
+          get().setFromProfile(data.user)
+          return { success: true, message: "Login successful" }
+        }
+        if (res && res.status !== 503) return { success: false, message: "Invalid email or password" }
 
-        const user = users.find((u) => u.email === email)
-
+        // Fallback when the database is unavailable: built-in demo users (browser only)
+        const user = users.find((u) => u.email.toLowerCase() === email.toLowerCase())
         if (!user || user.password !== password) {
-          return {
-            success: false,
-            message: "Invalid email or password",
-          }
+          return { success: false, message: "Invalid email or password" }
         }
-
-        // Map roles to permissions
         const permissions = user.roles?.flatMap((role) => ROLE_PERMISSIONS[role] || []) || []
-
-        // Create user object with role and permissions
-        const userWithPermissions: User = {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          address: user.address,
-          role: user.roles?.includes("admin")
-            ? "admin"
-            : user.roles?.includes("marketplace_manager")
-              ? "partner"
-              : "user",
-          permissions: permissions,
-          partnerStatus: user.roles?.includes("marketplace_manager") ? "approved" : null,
-        }
-
         set({
-          user: userWithPermissions,
+          user: {
+            id: user.id, name: user.name, email: user.email, phone: user.phone, address: user.address,
+            role: user.roles?.includes("marketplace_manager") ? "partner" : "user",
+            permissions, partnerStatus: user.roles?.includes("marketplace_manager") ? "approved" : null,
+          },
           isAuthenticated: true,
         })
-
-        return {
-          success: true,
-          message: "Login successful",
-        }
+        return { success: true, message: "Login successful" }
       },
 
       register: async (userData, password) => {
-        // Simulate API call delay
-        await new Promise((resolve) => setTimeout(resolve, 500))
-
-        // Check if user already exists
-        if (users.some((u) => u.email === userData.email)) {
-          return {
-            success: false,
-            message: "Email already in use",
-          }
+        const res = await fetch("/api/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...userData, password }),
+        }).catch(() => null)
+        if (res?.ok) {
+          const data = await res.json()
+          get().setFromProfile(data.user)
+          return { success: true, message: "Registration successful" }
         }
-
-        const newUser: MockUser = {
-          id: `user-${Date.now()}`,
-          ...userData,
-          password,
-          roles: ["user"], // Default role
-        }
-
-        // Add to mock database
-        users = [...users, newUser]
-
-        const { password: _, roles: __, ...userWithoutPassword } = newUser
-
-        set({
-          user: { ...userWithoutPassword, role: "user", permissions: [] },
-          isAuthenticated: true,
-        })
-
-        return {
-          success: true,
-          message: "Registration successful",
-        }
+        if (res?.status === 409) return { success: false, message: "Email already in use" }
+        if (res?.status === 400) return { success: false, message: "Please check your details (password: at least 6 characters)" }
+        return { success: false, message: "Registration is unavailable right now. Please try again." }
       },
 
       logout: () => {
-        // Also end a server admin session, if any
+        // Sign out first, so the sync never saves the cleared (empty) data to the account
+        set({ user: null, isAuthenticated: false })
         if (typeof window !== "undefined") {
-          fetch("/api/auth/admin-logout", { method: "POST" }).catch(() => {})
+          fetch("/api/auth/logout", { method: "POST" }).catch(() => {})
+          // Personal data belongs to the account, not the device
+          useAppStore.setState({ shoppingList: [], savedLists: [], favorites: [], savedRecipes: [], searchHistory: [], deliveryDetails: null })
+          useSubscriptionStore.getState().updateSubscription("free")
         }
-        set({
-          user: null,
-          isAuthenticated: false,
-        })
+      },
+
+      setFromProfile: (profile) => {
+        set({ user: userFromProfile(profile), isAuthenticated: true })
+        const sub = useSubscriptionStore.getState()
+        if (sub.currentPlan !== profile.plan) sub.updateSubscription(profile.plan)
       },
 
       setAdminUser: (admin) => {
