@@ -1,43 +1,38 @@
 import { Search, ShoppingCart, Share2, Truck } from "lucide-react"
 
+const STEPS = [
+  { icon: Search, title: "Search Products", text: "Find products across major Spanish supermarkets" },
+  { icon: ShoppingCart, title: "Compare Prices", text: "See which supermarket offers the best deals" },
+  { icon: Share2, title: "Create & Share Lists", text: "Build shopping lists and share them with family and friends" },
+  { icon: Truck, title: "Order Delivery", text: "Forward your list to delivery services and get groceries delivered" },
+]
+
 export default function HowItWorks() {
   return (
-    <section className="rounded-3xl border border-green-100 bg-green-50/70 py-10">
-      <div className="px-4 sm:px-8">
-        <h2 className="text-2xl font-semibold text-center mb-8">How It Works</h2>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-green-100">
-              <Search className="h-8 w-8 text-green-600" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold">Search Products</h3>
-            <p className="text-muted-foreground text-sm">Find products across major Spanish supermarkets</p>
-          </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-green-100">
-              <ShoppingCart className="h-8 w-8 text-green-600" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold">Compare Prices</h3>
-            <p className="text-muted-foreground text-sm">See which supermarket offers the best deals</p>
-          </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-green-100">
-              <Share2 className="h-8 w-8 text-green-600" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold">Create & Share Lists</h3>
-            <p className="text-muted-foreground text-sm">Build shopping lists and share them with family and friends</p>
-          </div>
-          <div className="flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl bg-white p-4 shadow-card ring-1 ring-green-100">
-              <Truck className="h-8 w-8 text-green-600" />
-            </div>
-            <h3 className="mb-2 text-lg font-semibold">Order Delivery</h3>
-            <p className="text-muted-foreground text-sm">
-              Forward your list to delivery services and get groceries delivered
-            </p>
-          </div>
-        </div>
+    <div className="rounded-[2rem] bg-gradient-to-b from-green-50 to-green-50/30 px-4 py-10 ring-1 ring-green-100 sm:px-8 sm:py-14">
+      <div className="mx-auto mb-8 max-w-xl text-center sm:mb-10">
+        <span className="mb-3 inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-green-700 ring-1 ring-green-200">
+          Simple as 1-2-3-4
+        </span>
+        <h2 className="text-2xl font-bold sm:text-3xl">How It Works</h2>
       </div>
-    </section>
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        {STEPS.map(({ icon: Icon, title, text }, i) => (
+          <li
+            key={title}
+            className="group relative rounded-2xl bg-white p-5 shadow-card ring-1 ring-border/60 transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover"
+          >
+            <span className="absolute right-5 top-5 text-3xl font-bold tabular-nums text-green-100 transition-colors group-hover:text-green-200">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow">
+              <Icon className="h-6 w-6" />
+            </div>
+            <h3 className="mb-1.5 text-base font-semibold">{title}</h3>
+            <p className="text-sm text-muted-foreground">{text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }

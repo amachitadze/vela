@@ -66,17 +66,17 @@ const categories = [
 
 export default function CategoryGrid() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-5">
+    <div className="scrollbar-hide -mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0">
       {categories.map((category) => (
         <Link
           key={category.name}
           href={category.href}
-          className="group flex flex-col items-center gap-3 rounded-2xl border border-border/60 bg-white p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-green-200 hover:shadow-card-hover"
+          className="group flex w-[92px] shrink-0 snap-start flex-col items-center gap-2.5 rounded-2xl sm:w-auto border border-border/60 bg-white px-2 py-4 shadow-card transition-all duration-200 hover:-translate-y-1 hover:border-green-200 hover:shadow-card-hover sm:gap-3 sm:py-5"
         >
-          <div className={`${category.color} rounded-2xl p-3.5 transition-transform group-hover:scale-105`}>
+          <div className={`${category.color} flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3 sm:h-14 sm:w-14`}>
             {category.icon}
           </div>
-          <span className="text-sm font-medium">{category.name}</span>
+          <span className="text-center text-xs font-semibold sm:text-sm">{category.name}</span>
         </Link>
       ))}
     </div>
