@@ -40,7 +40,7 @@ const mockRecipes = [
   {
     id: "1",
     title: "Mediterranean Olive Oil Pasta",
-    image: "/placeholder.svg?height=500&width=800",
+    image: "https://www.themealdb.com/images/media/meals/vpcqn01763335688.jpg",
     prepTime: 15,
     cookTime: 10,
     totalTime: 25,
@@ -384,20 +384,20 @@ export default function RecipePage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Link href="/blog" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <Link href="/blog" className="mb-6 inline-flex items-center rounded-full pr-3 text-muted-foreground hover:text-foreground">
         <ArrowLeft className="mr-2 h-4 w-4" />
         {t ? t("common.back") : "Back to blog"}
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <div className="lg:col-span-2">
-          <div className="relative aspect-video w-full mb-6 rounded-lg overflow-hidden">
-            <Image src={recipe.image || "/placeholder.svg"} alt={recipe.title} fill className="object-cover" />
+          <div className="relative mb-6 aspect-video w-full overflow-hidden rounded-3xl shadow-soft">
+            <Image src={recipe.image || "/placeholder.svg"} alt={recipe.title} fill priority sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
           </div>
 
           <div className="flex flex-wrap items-center justify-between mb-6">
-            <h1 className="text-3xl font-bold mb-2 w-full">{recipe.title}</h1>
+            <h1 className="mb-2 w-full text-3xl font-bold sm:text-4xl">{recipe.title}</h1>
 
             <div className="flex items-center">
               <div className="flex items-center mr-4">
@@ -414,7 +414,7 @@ export default function RecipePage() {
               <span className="text-sm text-muted-foreground">({recipe.reviews.length} reviews)</span>
             </div>
 
-            <div className="flex items-center gap-2 mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button variant="outline" size="sm" onClick={toggleFavorite} className="flex items-center gap-1">
                 <Heart className={`h-4 w-4 ${isFavorite ? "fill-red-500 text-red-500" : ""}`} />
                 <span className="font-medium">{likeCount}</span>
@@ -434,22 +434,22 @@ export default function RecipePage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 mb-6">
-            <div className="flex items-center">
+          <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+            <div className="flex items-center rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
               <Clock className="h-5 w-5 mr-2 text-green-600" />
               <div>
                 <p className="text-sm font-medium">{recipe.totalTime ? "Total Time" : "Method"}</p>
                 <p className="text-sm">{recipe.totalTime ? `${recipe.totalTime} mins` : `${recipe.instructions.length} steps`}</p>
               </div>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
               <ChefHat className="h-5 w-5 mr-2 text-green-600" />
               <div>
                 <p className="text-sm font-medium">Difficulty</p>
                 <p className="text-sm">{recipe.difficulty}</p>
               </div>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
               <Users className="h-5 w-5 mr-2 text-green-600" />
               <div>
                 <p className="text-sm font-medium">{recipe.servings ? "Servings" : "Ingredients"}</p>
@@ -459,7 +459,7 @@ export default function RecipePage() {
           </div>
 
           <div className="mb-8">
-            <p className="text-lg mb-4">{recipe.description}</p>
+            <p className="mb-4 text-lg text-foreground/80">{recipe.description}</p>
             <div className="flex items-center mb-6">
               <div className="relative h-10 w-10 rounded-full overflow-hidden mr-3">
                 <Image
@@ -484,25 +484,28 @@ export default function RecipePage() {
           </div>
 
           <Tabs defaultValue="instructions" className="mb-8">
-            <TabsList>
+            <TabsList className="max-w-full overflow-x-auto">
               <TabsTrigger value="instructions">Instructions</TabsTrigger>
               <TabsTrigger value="ingredients">Ingredients</TabsTrigger>
               <TabsTrigger value="nutrition">Nutrition</TabsTrigger>
               <TabsTrigger value="tips">Chef's Tips</TabsTrigger>
             </TabsList>
-            <TabsContent value="instructions" className="p-4 border rounded-lg mt-2">
-              <ol className="list-decimal pl-5 space-y-4">
+            <TabsContent value="instructions" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
+              <ol className="space-y-4">
                 {recipe.instructions.map((instruction: string, index: number) => (
-                  <li key={index} className="pl-2">
-                    {instruction}
+                  <li key={index} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-600 text-sm font-bold text-white">
+                      {index + 1}
+                    </span>
+                    <span className="pt-0.5">{instruction}</span>
                   </li>
                 ))}
               </ol>
             </TabsContent>
-            <TabsContent value="ingredients" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="ingredients" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-medium">{recipe.servings ? `Ingredients for ${recipe.servings} servings` : "Ingredients"}</h3>
-                <Button onClick={addIngredientsToList} className="bg-green-600 hover:bg-green-700">
+                <Button onClick={addIngredientsToList}>
                   <ShoppingCart className="mr-2 h-4 w-4" />
                   Add to Shopping List
                 </Button>
@@ -516,7 +519,7 @@ export default function RecipePage() {
                 ))}
               </ul>
             </TabsContent>
-            <TabsContent value="nutrition" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="nutrition" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               {!recipe.nutritionInfo ? (
                 <p className="text-sm text-muted-foreground">
                   Nutrition facts aren&apos;t available for this recipe. Open each product below to see its Nutri-Score and
@@ -525,27 +528,27 @@ export default function RecipePage() {
               ) : (
               <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Calories</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.calories} kcal</p>
                 </div>
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Fat</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.fat}g</p>
                 </div>
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Carbs</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.carbs}g</p>
                 </div>
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Protein</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.protein}g</p>
                 </div>
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Fiber</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.fiber}g</p>
                 </div>
-                <div className="p-3 border rounded-lg">
+                <div className="rounded-2xl bg-green-50 p-3 ring-1 ring-green-100">
                   <p className="text-sm text-muted-foreground">Sugar</p>
                   <p className="text-lg font-bold">{recipe.nutritionInfo.sugar}g</p>
                 </div>
@@ -557,7 +560,7 @@ export default function RecipePage() {
               </>
               )}
             </TabsContent>
-            <TabsContent value="tips" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="tips" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               {recipe.tips.length === 0 && (
                 <p className="mb-3 text-sm text-muted-foreground">No chef&apos;s tips for this recipe yet — share yours in the reviews below.</p>
               )}
@@ -589,7 +592,7 @@ export default function RecipePage() {
           </Tabs>
 
           <div className="mb-8">
-            <h2 className="text-2xl font-semibold mb-4">Reviews</h2>
+            <h2 className="mb-4 text-2xl font-bold sm:text-3xl">Reviews</h2>
             <div className="mb-6">
               <div className="flex items-center mb-4">
                 <h3 className="font-medium mr-4">Rate this recipe:</h3>
@@ -612,7 +615,7 @@ export default function RecipePage() {
                   onChange={(e) => setComment(e.target.value)}
                   className="mb-2"
                 />
-                <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                <Button type="submit">
                   <MessageCircle className="mr-2 h-4 w-4" />
                   Post Comment
                 </Button>
@@ -658,8 +661,8 @@ export default function RecipePage() {
 
         <div className="lg:col-span-1">
           <div className="sticky top-24">
-            <div className="border rounded-lg p-6 mb-6">
-              <h3 className="font-medium mb-4">Ingredients You May Need</h3>
+            <div className="mb-6 rounded-3xl border border-border/70 bg-white p-5 shadow-soft sm:p-6">
+              <h3 className="mb-4 text-lg font-bold">Ingredients You May Need</h3>
               <div className="space-y-4">
                 {related.length === 0 && (
                   <p className="text-sm text-muted-foreground">No matching products in the catalog yet.</p>
@@ -668,20 +671,21 @@ export default function RecipePage() {
                   <Link
                     key={product.id}
                     href={product.url}
-                    className="flex items-center hover:bg-gray-50 p-2 rounded-lg"
+                    className="flex items-center rounded-2xl p-2 transition-colors hover:bg-green-50"
                   >
-                    <div className="relative h-16 w-16 rounded-md overflow-hidden mr-3">
+                    <div className="relative mr-3 h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-border/60">
                       <Image
                         src={product.image || "/placeholder.svg"}
                         alt={product.name}
                         fill
-                        className="object-cover"
+                        sizes="64px"
+                        className="object-contain p-1"
                       />
                     </div>
                     <div className="flex-1">
                       <p className="font-medium">{product.name}</p>
                       {product.price != null ? (
-                        <p className="text-green-600 font-bold">
+                        <p className="font-bold text-green-700">
                           €{product.price.toFixed(2)}
                           {product.store && <span className="ml-1 text-xs font-normal text-muted-foreground">at {product.store}</span>}
                         </p>
@@ -693,14 +697,14 @@ export default function RecipePage() {
                   </Link>
                 ))}
               </div>
-              <Button className="w-full mt-4 bg-green-600 hover:bg-green-700" onClick={addIngredientsToList}>
+              <Button size="lg" className="mt-4 w-full" onClick={addIngredientsToList}>
                 <ShoppingCart className="mr-2 h-4 w-4" />
                 Add All to List
               </Button>
             </div>
 
-            <div className="border rounded-lg p-6">
-              <h3 className="font-medium mb-4">Tags</h3>
+            <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-card sm:p-6">
+              <h3 className="mb-4 text-lg font-bold">Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {recipe.tags.map((tag: string) => (
                   <Badge key={tag} variant="secondary" className="capitalize">
