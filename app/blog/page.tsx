@@ -51,7 +51,7 @@ const mockRecipes = [
   {
     id: "1",
     title: "Mediterranean Olive Oil Pasta",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/vpcqn01763335688.jpg",
     prepTime: 25,
     description: "A simple and delicious pasta dish with extra virgin olive oil, garlic, and fresh herbs.",
     author: {
@@ -68,7 +68,7 @@ const mockRecipes = [
   {
     id: "2",
     title: "Avocado Toast with Olive Oil Drizzle",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/hsp1fo1763327867.jpg",
     prepTime: 10,
     description: "Creamy avocado toast with a drizzle of premium olive oil and a sprinkle of sea salt.",
     author: {
@@ -85,7 +85,7 @@ const mockRecipes = [
   {
     id: "3",
     title: "Olive Oil Cake with Citrus",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/y4jpgq1560459207.jpg",
     prepTime: 60,
     description: "A moist and fragrant cake made with olive oil and fresh citrus zest.",
     author: {
@@ -102,7 +102,7 @@ const mockRecipes = [
   {
     id: "4",
     title: "Roasted Vegetables with Olive Oil",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/ktsws11761998344.jpg",
     prepTime: 40,
     description: "Seasonal vegetables roasted to perfection with olive oil and herbs.",
     author: {
@@ -119,7 +119,7 @@ const mockRecipes = [
   {
     id: "5",
     title: "Olive Oil and Lemon Salad Dressing",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/6cskio1763338156.jpg",
     prepTime: 5,
     description: "A simple, zesty dressing perfect for any salad.",
     author: {
@@ -136,7 +136,7 @@ const mockRecipes = [
   {
     id: "6",
     title: "Spanish Tortilla with Olive Oil",
-    image: "/placeholder.svg?height=200&width=300",
+    image: "https://www.themealdb.com/images/media/meals/quuxsx1511476154.jpg",
     prepTime: 35,
     description: "A traditional Spanish omelette made with potatoes, eggs, and olive oil.",
     author: {
@@ -321,18 +321,19 @@ export default function BlogPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold">{t ? t("blog.title") : "Culinary Blog"}</h1>
-          <p className="text-muted-foreground">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <div className="relative mb-8 flex flex-col items-start justify-between gap-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-green-950 via-green-900 to-green-700 p-6 text-white sm:p-10 md:flex-row md:items-center">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
+        <div className="relative">
+          <h1 className="text-3xl font-bold sm:text-5xl">{t ? t("blog.title") : "Culinary Blog"}</h1>
+          <p className="mt-2 max-w-xl text-green-50/80">
             {t ? t("blog.subtitle") : "Discover delicious recipes and cooking tips"}
           </p>
         </div>
         <div className="flex gap-2">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button variant="outline" className="flex items-center gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
                 <Plus className="h-4 w-4" />
                 {t ? t("blog.my_fridge") : "My Fridge"}
               </Button>
@@ -392,7 +393,7 @@ export default function BlogPage() {
                   onClick={() => {
                     setShowMyFridge(myIngredients.length > 0)
                   }}
-                  className="bg-green-600 hover:bg-green-700"
+                  
                 >
                   Find matching recipes
                 </Button>
@@ -402,7 +403,7 @@ export default function BlogPage() {
 
           {canAddRecipe && (
             <Link href="/blog/new">
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button variant="accent">
                 <Plus className="mr-2 h-4 w-4" />
                 {t ? t("blog.new_recipe") : "New Recipe"}
               </Button>
@@ -414,10 +415,10 @@ export default function BlogPage() {
       <div className="flex flex-col md:flex-row gap-6 mb-8">
         <div className="w-full md:w-2/3">
           <div className="relative mb-4">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search recipes..."
-              className="pl-10"
+              className="h-12 rounded-full pl-11 shadow-card"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -468,7 +469,7 @@ export default function BlogPage() {
                   <Button variant="outline" onClick={resetFilters}>
                     {t ? t("common.reset") : "Reset"}
                   </Button>
-                  <Button className="bg-green-600 hover:bg-green-700" onClick={applyFilters}>
+                  <Button  onClick={applyFilters}>
                     {t ? t("common.apply") : "Apply"}
                   </Button>
                 </div>
@@ -512,7 +513,7 @@ export default function BlogPage() {
       </div>
 
       {showMyFridge && myIngredients.length > 0 && (
-        <div className="mb-6 p-4 bg-green-50 rounded-lg">
+        <div className="mb-6 rounded-2xl bg-green-50 p-4 ring-1 ring-green-100">
           <div className="flex justify-between items-center">
             <h2 className="text-lg font-medium">Recipes using these ingredients</h2>
             <Button
@@ -617,58 +618,58 @@ function RecipeCard({ recipe }: RecipeCardProps) {
   const { t } = useTranslation()
 
   return (
-    <Card className="overflow-hidden">
-      <CardContent className="p-0">
-        <div className="relative h-48 w-full">
-          <Image src={recipe.image || "/placeholder.svg"} alt={recipe.title} fill className="object-cover" />
+    <Link href={`/blog/recipes/${recipe.id}`} className="group block h-full rounded-3xl focus-visible:outline-none">
+      <Card className="flex h-full flex-col overflow-hidden rounded-3xl transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-card-hover">
+        <div className="relative h-52 w-full overflow-hidden">
+          <Image
+            src={recipe.image || "/placeholder.svg"}
+            alt={recipe.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/50 to-transparent" />
           {recipe.featured && (
-            <Badge className="absolute top-2 left-2 bg-green-600">{t ? t("blog.featured") : "Featured"}</Badge>
+            <Badge className="absolute left-3 top-3 rounded-full border-transparent bg-accent font-semibold text-accent-foreground hover:bg-accent">
+              {t ? t("blog.featured") : "Featured"}
+            </Badge>
           )}
           {recipe.promoted && (
-            <Badge className="absolute top-2 right-2 bg-blue-600">{t ? t("blog.promoted") : "Promoted"}</Badge>
+            <Badge className="absolute right-3 top-3 rounded-full border-transparent bg-white/90 font-semibold text-foreground hover:bg-white/90">
+              {t ? t("blog.promoted") : "Promoted"}
+            </Badge>
           )}
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-foreground backdrop-blur">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {recipe.prepTime} mins
+          </span>
         </div>
-        <div className="p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <div className="relative h-6 w-6 rounded-full overflow-hidden">
-              <Image
-                src={recipe.author.image || "/placeholder.svg"}
-                alt={recipe.author.name}
-                fill
-                className="object-cover"
-              />
-            </div>
-            <span className="text-sm text-muted-foreground flex items-center">
-              {recipe.author.name}
-              {recipe.author.verified && (
-                <Badge variant="outline" className="ml-1 h-4 px-1 text-xs bg-blue-50 text-blue-600 border-blue-200">
-                  ✓
-                </Badge>
-              )}
-            </span>
-            <span className="text-xs text-muted-foreground ml-auto">{recipe.date}</span>
-          </div>
+        <CardContent className="flex flex-1 flex-col p-5">
+          <h3 className="mb-1.5 text-lg font-bold leading-snug transition-colors group-hover:text-primary">{recipe.title}</h3>
+          <p className="mb-4 line-clamp-2 text-sm text-muted-foreground">{recipe.description}</p>
 
-          <h3 className="font-medium text-lg mb-1">{recipe.title}</h3>
-          <div className="flex items-center text-sm text-muted-foreground mb-2">
-            <Clock className="h-4 w-4 mr-1" />
-            <span>{recipe.prepTime} mins</span>
-          </div>
-          <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{recipe.description}</p>
-
-          <div className="flex flex-wrap gap-1 mb-4">
-            {recipe.tags.map((tag: string) => (
-              <Badge key={tag} variant="outline" className="text-xs capitalize">
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {recipe.tags.slice(0, 4).map((tag: string) => (
+              <span key={tag} className="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium capitalize text-green-800">
                 {tag}
-              </Badge>
+              </span>
             ))}
           </div>
 
-          <Link href={`/blog/recipes/${recipe.id}`}>
-            <Button className="w-full bg-green-600 hover:bg-green-700">{t ? t("common.view") : "View Recipe"}</Button>
-          </Link>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="mt-auto flex items-center gap-2 border-t pt-4">
+            <div className="relative h-7 w-7 overflow-hidden rounded-full ring-1 ring-border">
+              <Image src={recipe.author.image || "/placeholder.svg"} alt="" fill sizes="28px" className="object-cover" />
+            </div>
+            <span className="flex items-center gap-1 text-sm text-muted-foreground">
+              {recipe.author.name}
+              {recipe.author.verified && <span aria-label="Verified" className="text-xs text-blue-600">✓</span>}
+            </span>
+            <span className="ml-auto text-sm font-semibold text-primary">
+              {t ? t("common.view") : "View Recipe"} →
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   )
 }
