@@ -121,7 +121,7 @@ export default function SearchFilters() {
           <SheetTrigger asChild>
             <Button variant="outline" className="w-full">
               <Filter className="mr-2 h-4 w-4" />
-              Filters
+              Filters &amp; sort
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="flex w-[300px] flex-col overflow-y-auto sm:w-[400px]">
@@ -240,7 +240,7 @@ export default function SearchFilters() {
               </div>
             </div>
             <SheetFooter className="sticky bottom-0 mt-auto border-t bg-background pt-4">
-              <Button onClick={applyFilters} className="w-full bg-green-600 hover:bg-green-700">
+              <Button onClick={applyFilters} className="w-full">
                 Apply Filters
               </Button>
             </SheetFooter>
@@ -249,9 +249,9 @@ export default function SearchFilters() {
       </div>
 
       {/* Desktop Filters */}
-      <div className="hidden md:block space-y-6">
+      <div className="hidden space-y-4 rounded-2xl border border-border/70 bg-white p-4 shadow-card md:block">
         <div>
-          <h3 className="font-medium mb-4">Filters</h3>
+          <h3 className="mb-2 text-lg font-bold">Filters</h3>
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="sort">
               <AccordionTrigger>Sort By</AccordionTrigger>
@@ -377,7 +377,7 @@ export default function SearchFilters() {
           </Accordion>
         </div>
 
-        <Button onClick={applyFilters} className="w-full bg-green-600 hover:bg-green-700">
+        <Button onClick={applyFilters} className="w-full">
           Apply Filters
         </Button>
       </div>

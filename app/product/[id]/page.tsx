@@ -231,20 +231,20 @@ export default function ProductPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <div className="container mx-auto px-4 py-8">
-        <Link href="/search" className="mb-4 inline-flex min-h-10 items-center rounded-md text-muted-foreground transition-colors hover:text-foreground">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
+        <Link href="/search" className="mb-4 inline-flex min-h-10 items-center rounded-full pr-3 text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t ? t("common.back") : "Back"}
         </Link>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-          <div className="bg-white p-6 rounded-lg border">
+        <div className="mb-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12">
+          <div className="h-fit rounded-3xl border border-border/70 bg-white p-6 shadow-card md:sticky md:top-24">
             <div className="relative aspect-square">
               <Image
                 src={product.image || "/placeholder.svg"}
                 alt={product.name}
                 fill
-                className="object-contain"
+                className="object-contain mix-blend-multiply"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 loading="eager"
                 priority
@@ -257,7 +257,7 @@ export default function ProductPage() {
 
           <div>
             <div className="flex justify-between items-start">
-              <h1 className="text-3xl font-bold mb-2">{product.name}</h1>
+              <h1 className="mb-2 text-2xl font-bold sm:text-4xl">{product.name}</h1>
               <Button
                 variant="ghost"
                 size="icon"
@@ -284,7 +284,7 @@ export default function ProductPage() {
             )}
 
             <div className="flex items-center gap-2 mb-4">
-              <Badge className="bg-green-100 text-green-700 hover:bg-green-200">{product.category}</Badge>
+              <Badge className="rounded-full border-transparent bg-green-100 text-green-800 hover:bg-green-100">{product.category}</Badge>
               <span className="text-sm text-muted-foreground">
                 {product.prices.length > 0
                   ? `Available at ${product.prices.length} ${product.prices.length === 1 ? "store" : "stores"}`
@@ -300,7 +300,7 @@ export default function ProductPage() {
               </div>
             )}
             {product.prices.length >= 2 && (
-            <div className="bg-green-50 p-4 rounded-lg mb-6">
+            <div className="mb-6 rounded-2xl bg-gradient-to-br from-green-50 to-white p-4 ring-1 ring-green-100">
               <div className="flex items-center gap-2 mb-2">
                 <Tag className="h-5 w-5 text-primary" aria-hidden="true" />
                 <h3 className="font-medium">{t ? t("product.potential_savings") : "Potential Savings"}</h3>
@@ -323,7 +323,7 @@ export default function ProductPage() {
             )}
 
             {product.prices.length > 0 && (
-              <h3 className="font-medium mb-4">{t ? t("product.available_at") : "Available at"}:</h3>
+              <h3 className="mb-3 text-lg font-bold">{t ? t("product.available_at") : "Available at"}</h3>
             )}
             <div className="space-y-3 mb-6">
               {product.prices
@@ -332,7 +332,12 @@ export default function ProductPage() {
                   const isLowestPrice = price.price === lowestPrice
 
                   return (
-                    <div key={index} className="flex justify-between items-center p-3 border rounded-lg">
+                    <div
+                      key={index}
+                      className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 transition-colors sm:p-4 ${
+                        isLowestPrice ? "border-green-300 bg-green-50 ring-1 ring-green-200" : "bg-white hover:border-green-200"
+                      }`}
+                    >
                       <div className="flex flex-col">
                         <div className="flex items-center">
                           <span className={`font-medium mr-2 ${isLowestPrice ? "text-primary" : ""}`}>
@@ -341,7 +346,7 @@ export default function ProductPage() {
                         </div>
                         {/* Mobile-friendly best price label - ADDED */}
                         {isLowestPrice && (
-                          <span className="text-xs text-primary mt-0.5">
+                          <span className="mt-0.5 inline-flex w-fit rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-semibold text-white">
                             {t ? t("product.best_price") : "Best Price"}
                           </span>
                         )}
@@ -359,7 +364,7 @@ export default function ProductPage() {
                             €{price.originalPrice.toFixed(2)}
                           </span>
                         )}
-                        <span className={`font-bold ${isLowestPrice ? "text-primary" : ""}`}>
+                        <span className={`text-xl font-bold tabular-nums tracking-tight ${isLowestPrice ? "text-green-700" : ""}`}>
                           €{price.price.toFixed(2)}
                         </span>
                         <Button
@@ -386,12 +391,12 @@ export default function ProductPage() {
                 })}
             </div>
 
-            <div className="flex gap-4">
-              <Button className="flex-1 bg-primary hover:bg-primary-dark" onClick={handleAddToList}>
+            <div className="sticky bottom-3 z-10 -mx-1 flex gap-3 rounded-full bg-white/90 p-1 shadow-soft ring-1 ring-border/60 backdrop-blur md:static md:mx-0 md:bg-transparent md:p-0 md:shadow-none md:ring-0">
+              <Button size="lg" className="flex-1" onClick={handleAddToList}>
                 <ShoppingCart className="mr-2 h-4 w-4" aria-hidden="true" />
                 {t ? t("product.add_to_list") : "Add to List"}
               </Button>
-              <Button variant="outline" className="flex-1">
+              <Button size="lg" variant="outline" className="flex-1">
                 <Share2 className="mr-2 h-4 w-4" aria-hidden="true" />
                 {t ? t("common.share") : "Share"}
               </Button>
@@ -448,7 +453,7 @@ export default function ProductPage() {
                 </div>
               </div>
 
-              <div className="border rounded-lg p-4">
+              <div className="rounded-2xl border bg-white p-4 shadow-card">
                 <TabsContent value="details">
                   <div className="space-y-4">
                     <div>
@@ -496,7 +501,7 @@ export default function ProductPage() {
                 {t ? t("product.reviews") : "Reviews"}
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="details" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="details" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               <div className="space-y-4">
                 <div>
                   <h3 className="font-medium mb-2">{t ? t("product.ingredients") : "Ingredients"}</h3>
@@ -508,23 +513,23 @@ export default function ProductPage() {
                 </div>
               </div>
             </TabsContent>
-            <TabsContent value="nutrition" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="nutrition" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               <ProductNutrition nutritionInfo={product.nutritionInfo} />
             </TabsContent>
-            <TabsContent value="price-history" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="price-history" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               <PriceHistoryChart productId={product.id} />
             </TabsContent>
-            <TabsContent value="yuka" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="yuka" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
                 <NutriScorePanel grade={product.nutriscore} barcode={product.barcode} />
               </TabsContent>
-            <TabsContent value="reviews" className="p-4 border rounded-lg mt-2">
+            <TabsContent value="reviews" className="mt-3 rounded-2xl border bg-white p-5 shadow-card">
               <ProductReviews productId={product.id} initialReviews={product.reviews} />
             </TabsContent>
           </Tabs>
         )}
 
         <div className="mb-8">
-          <h2 className="text-2xl font-semibold mb-4">{t ? t("product.similar_products") : "Similar Products"}</h2>
+          <h2 className="mb-5 text-2xl font-bold sm:text-3xl">{t ? t("product.similar_products") : "Similar Products"}</h2>
           <SimilarProducts currentProductId={product.id} category={product.category} />
         </div>
 
