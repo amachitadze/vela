@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import CheckoutSteps from "@/components/checkout-steps"
 import { useState, useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -96,8 +97,9 @@ export default function PaymentPage() {
         Back to checkout
       </Link>
 
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Payment</h1>
+      <div className="mx-auto max-w-4xl">
+        <CheckoutSteps current={2} />
+        <h1 className="mb-2 text-3xl font-bold sm:text-4xl">Payment</h1>
         <p className="text-muted-foreground mb-6">Complete your purchase securely</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -128,7 +130,7 @@ export default function PaymentPage() {
                     // Get price based on store selection
                     let price = 0
                     if (store === "mixed") {
-                      price = Math.min(...item.prices.map((p) => p.price))
+                      price = (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : 0)
                     } else {
                       price = item.prices.find((p) => p.store === store)?.price || 0
                     }
@@ -138,7 +140,7 @@ export default function PaymentPage() {
                         <span>
                           {item.name} × {item.quantity}
                         </span>
-                        <span>€{(price * item.quantity).toFixed(2)}</span>
+                        <span className={price ? "" : "text-muted-foreground"}>{price ? `€${(price * item.quantity).toFixed(2)}` : "No price yet"}</span>
                       </div>
                     )
                   })}
@@ -322,7 +324,7 @@ function CheckoutForm({ total }: { total: number }) {
 
           {error && <div className="bg-red-50 p-3 rounded-md text-red-600 text-sm">{error}</div>}
 
-          <Button type="submit" className="w-full bg-green-600 hover:bg-green-700" disabled={processing || !stripe}>
+          <Button type="submit" className="w-full" disabled={processing || !stripe}>
             {processing ? (
               <span className="flex items-center">
                 <svg

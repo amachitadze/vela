@@ -93,7 +93,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
   const getItemStore = (item: ShoppingListItem) => {
     if (selectedStore === "mixed") {
       // Find the store with the lowest price
-      const lowestPrice = Math.min(...item.prices.map((p) => p.price))
+      const lowestPrice = (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : 0)
       return item.prices.find((p) => p.price === lowestPrice)?.store || item.selectedStore
     }
     return selectedStore
@@ -103,7 +103,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
   const getItemPrice = (item: ShoppingListItem) => {
     if (selectedStore === "mixed") {
       // Find the lowest price
-      return Math.min(...item.prices.map((p) => p.price))
+      return (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : 0)
     }
     return item.prices.find((p) => p.store === selectedStore)?.price || 0
   }
@@ -266,7 +266,7 @@ export default function DeliveryOptions({ onDeliveryMethodChange, onStoreChange 
           </div>
 
           <div className="flex justify-center mt-6">
-            <Button onClick={handleSaveShoppingList} className="bg-green-600 hover:bg-green-700">
+            <Button onClick={handleSaveShoppingList}>
               <Save className="h-4 w-4 mr-2" />
               Save and Continue
             </Button>

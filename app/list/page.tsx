@@ -4,6 +4,7 @@ import { ShoppingCart, Share2, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import ShoppingList from "@/components/shopping-list"
+import CheckoutSteps from "@/components/checkout-steps"
 import ClearListButton from "@/components/clear-list-button"
 import RecipeSuggestions from "@/components/recipe-suggestions"
 
@@ -14,17 +15,20 @@ export const metadata: Metadata = {
 
 export default function ListPage() {
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <CheckoutSteps current={0} />
+      <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <ShoppingCart className="h-8 w-8" aria-hidden="true" />
+          <h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow">
+              <ShoppingCart className="h-6 w-6" aria-hidden="true" />
+            </span>
             Shopping List
           </h1>
-          <p className="text-muted-foreground">Manage your shopping list and compare prices across supermarkets</p>
+          <p className="mt-2 text-muted-foreground">Manage your shopping list and compare prices across supermarkets</p>
         </div>
         <div className="flex gap-2 flex-wrap">
-          <Button asChild className="bg-green-600 hover:bg-green-700">
+          <Button asChild>
             <Link href="/search">
               <Plus className="mr-2 h-4 w-4" />
               Add Products

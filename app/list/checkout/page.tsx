@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import CheckoutSteps from "@/components/checkout-steps"
 import Link from "next/link"
 import { ArrowLeft, CreditCard, Plus } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -57,7 +58,7 @@ export default function CheckoutPage() {
     if (selectedStore === "mixed") {
       // Calculate the best price for each item
       return shoppingList.reduce((total, item) => {
-        const lowestPrice = Math.min(...item.prices.map((p) => p.price))
+        const lowestPrice = (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : 0)
         return total + lowestPrice * item.quantity
       }, 0)
     } else {
@@ -158,7 +159,7 @@ export default function CheckoutPage() {
           <h1 className="text-2xl font-bold mb-4">Your shopping list is empty</h1>
           <p className="text-muted-foreground mb-6">Add products to your list to proceed with checkout</p>
           <Link href="/search">
-            <Button className="bg-green-600 hover:bg-green-700">Browse Products</Button>
+            <Button>Browse Products</Button>
           </Link>
         </div>
       </div>
@@ -172,8 +173,9 @@ export default function CheckoutPage() {
         Back to shopping list
       </Link>
 
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Checkout</h1>
+      <div className="mx-auto max-w-4xl">
+        <CheckoutSteps current={1} />
+        <h1 className="mb-2 text-3xl font-bold sm:text-4xl">Checkout</h1>
         <p className="text-muted-foreground mb-6">Complete your purchase or arrange delivery</p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -203,7 +205,7 @@ export default function CheckoutPage() {
                     // Get price based on store selection
                     let price = 0
                     if (selectedStore === "mixed") {
-                      price = Math.min(...item.prices.map((p) => p.price))
+                      price = (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : 0)
                     } else {
                       price = item.prices.find((p) => p.store === selectedStore)?.price || 0
                     }
@@ -213,7 +215,7 @@ export default function CheckoutPage() {
                         <span>
                           {item.name} × {item.quantity}
                         </span>
-                        <span>€{(price * item.quantity).toFixed(2)}</span>
+                        <span className={price ? "" : "text-muted-foreground"}>{price ? `€${(price * item.quantity).toFixed(2)}` : "No price yet"}</span>
                       </div>
                     )
                   })}
@@ -276,7 +278,7 @@ export default function CheckoutPage() {
                 )}
 
                 {selectedDeliveryMethod !== "self-purchase" && (
-                  <Button className="w-full bg-green-600 hover:bg-green-700 mt-4" onClick={handleProceedToPayment}>
+                  <Button className="mt-4 w-full" onClick={handleProceedToPayment}>
                     <CreditCard className="mr-2 h-4 w-4" />
                     Proceed to Payment
                   </Button>
@@ -316,7 +318,7 @@ export default function CheckoutPage() {
                 setApplyLoyaltyCard(true)
                 setIsAddCardOpen(false)
               }}
-              className="bg-green-600 hover:bg-green-700"
+             
             >
               Save Card
             </Button>
