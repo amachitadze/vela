@@ -167,8 +167,8 @@ export default function ContributionsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
-        <Link href="/settings" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
+        <Link href="/settings" className="mb-6 inline-flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to Profile
         </Link>
@@ -182,7 +182,7 @@ export default function ContributionsPage() {
               </CardHeader>
               <CardContent>
                 <Tabs defaultValue="contribute">
-                  <TabsList className="grid w-full grid-cols-3 mb-6">
+                  <TabsList className="mb-6 grid h-auto w-full grid-cols-3">
                     <TabsTrigger value="contribute">Contribute</TabsTrigger>
                     <TabsTrigger value="activities">My Activities</TabsTrigger>
                     <TabsTrigger value="achievements">Achievements</TabsTrigger>
@@ -195,14 +195,14 @@ export default function ContributionsPage() {
                       </p>
 
                       {contributionTypes.map((type) => (
-                        <Card key={type.id} className="overflow-hidden">
+                        <Card key={type.id} className="overflow-hidden rounded-2xl">
                           <CardContent className="p-0">
                             <div
-                              className="flex items-center justify-between p-4 hover:bg-muted/50 cursor-pointer"
+                              className="flex cursor-pointer items-center justify-between p-4 transition-colors hover:bg-green-50/60"
                               onClick={() => simulateContribution(type.id, type.points)}
                             >
                               <div className="flex items-center gap-3">
-                                <div className="bg-primary/10 p-2 rounded-full">
+                                <div className="rounded-full bg-green-50 p-2.5 ring-1 ring-green-100">
                                   <type.icon className="h-5 w-5 text-primary" />
                                 </div>
                                 <div>
@@ -211,7 +211,7 @@ export default function ContributionsPage() {
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
-                                <div className="text-sm font-medium bg-green-100 text-green-700 px-2 py-1 rounded">
+                                <div className="shrink-0 whitespace-nowrap rounded-full bg-green-100 px-2.5 py-1 text-sm font-medium text-green-700">
                                   +{type.points} points
                                 </div>
                                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -251,7 +251,7 @@ export default function ContributionsPage() {
                                 </p>
                               </div>
                             </div>
-                            <div className="text-sm font-medium bg-green-100 text-green-700 px-2 py-1 rounded">
+                            <div className="shrink-0 whitespace-nowrap rounded-full bg-green-100 px-2.5 py-1 text-sm font-medium text-green-700">
                               +{activity.points} points
                             </div>
                           </div>
