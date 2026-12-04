@@ -128,17 +128,17 @@ export default function SavedListsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
+        <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <List className="h-8 w-8" />
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl flex items-center gap-2">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow"><List className="h-6 w-6" aria-hidden="true" /></span>
               Saved Shopping Lists
             </h1>
-            <p className="text-muted-foreground">Access and manage your saved shopping lists</p>
+            <p className="mt-2 text-muted-foreground">Access and manage your saved shopping lists</p>
           </div>
           <Link href="/list">
-            <Button className="bg-green-600 hover:bg-green-700">
+            <Button >
               <ShoppingCart className="mr-2 h-4 w-4" />
               Current List
             </Button>
@@ -150,7 +150,7 @@ export default function SavedListsPage() {
             <h2 className="text-xl font-medium mb-2">No saved lists yet</h2>
             <p className="text-muted-foreground mb-6">Save your shopping lists for quick access in the future</p>
             <Link href="/list">
-              <Button className="bg-green-600 hover:bg-green-700">
+              <Button >
                 <Plus className="mr-2 h-4 w-4" />
                 Create a Shopping List
               </Button>
@@ -174,7 +174,7 @@ export default function SavedListsPage() {
               const progress = isSelfPurchaseList ? getListProgress(list) : 0
 
               return (
-                <Card key={list.id} className="overflow-hidden">
+                <Card key={list.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardHeader>
                     <CardTitle>{list.name}</CardTitle>
                     <CardDescription className="flex items-center gap-1">
@@ -331,7 +331,7 @@ export default function SavedListsPage() {
                                 .map((item) => {
                                   const price = item.prices.find((p) => p.store === item.selectedStore)?.price || 0
                                   return (
-                                    <div key={item.id} className="flex flex-col p-3 border rounded-md">
+                                    <div key={item.id} className="flex flex-col p-3 border rounded-xl">
                                       <div className="flex items-center">
                                         <Checkbox
                                           id={`item-${list.id}-${item.id}`}
@@ -345,7 +345,7 @@ export default function SavedListsPage() {
                                               src={item.image || "/placeholder.svg"}
                                               alt={item.name}
                                               fill
-                                              className="object-cover rounded-md"
+                                              className="object-cover rounded-xl"
                                             />
                                           </div>
                                           <div className="flex-1">
@@ -424,7 +424,7 @@ export default function SavedListsPage() {
 
                             {/* Purchased Items (Collapsible) */}
                             {list.items.some((item) => item.purchased) && (
-                              <Collapsible className="border rounded-md p-3 bg-gray-50">
+                              <Collapsible className="border rounded-xl p-3 bg-gray-50">
                                 <CollapsibleTrigger className="flex items-center justify-between w-full">
                                   <div className="flex items-center">
                                     <CheckCircle className="h-4 w-4 text-green-600 mr-2" />
@@ -440,7 +440,7 @@ export default function SavedListsPage() {
                                       return (
                                         <div
                                           key={item.id}
-                                          className="flex items-center p-2 border rounded-md bg-green-50"
+                                          className="flex items-center p-2 border rounded-xl bg-green-50"
                                         >
                                           <div className="mr-3 h-5 w-5 rounded-full bg-green-100 flex items-center justify-center">
                                             <Check className="h-3 w-3 text-green-600" />
@@ -451,7 +451,7 @@ export default function SavedListsPage() {
                                                 src={item.image || "/placeholder.svg"}
                                                 alt={item.name}
                                                 fill
-                                                className="object-cover rounded-md"
+                                                className="object-cover rounded-xl"
                                               />
                                             </div>
                                             <div className="flex-1">
@@ -533,7 +533,7 @@ export default function SavedListsPage() {
                             </div>
 
                             {progress === 100 && (
-                              <div className="bg-green-50 p-4 rounded-md border border-green-200 flex items-center">
+                              <div className="bg-green-50 p-4 rounded-xl border border-green-200 flex items-center">
                                 <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
                                 <p className="text-green-700">
                                   All items purchased! List will be moved to your orders.
@@ -543,7 +543,7 @@ export default function SavedListsPage() {
                           </div>
                           <div className="mt-6 pt-4 border-t">
                             <Button
-                              className="w-full bg-green-600 hover:bg-green-700"
+                              className="w-full"
                               onClick={() => {
                                 // Save comment if there is one
                                 const commentEl = document.getElementById("list-comment") as HTMLTextAreaElement

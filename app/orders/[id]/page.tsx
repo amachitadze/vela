@@ -248,12 +248,12 @@ export default function OrderDetailsPage() {
   }
 
   if (loading) {
-    return <div className="container mx-auto px-4 py-8">Loading...</div>
+    return <div className="container mx-auto px-4 py-6 sm:py-8">Loading...</div>
   }
 
   if (!order) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <h1 className="text-2xl font-bold">Order not found</h1>
         <Link href="/orders" className="text-green-600 hover:underline">
           Return to orders
@@ -265,7 +265,7 @@ export default function OrderDetailsPage() {
   const isSelfPurchased = order.status === "self-purchased"
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
       <Link href="/orders" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to orders
@@ -274,7 +274,7 @@ export default function OrderDetailsPage() {
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl flex items-center gap-2">
               <ShoppingBag className="h-8 w-8" />
               {isSelfPurchased ? order.name : `Order #${order.id.split("-")[1]}`}
             </h1>
@@ -303,7 +303,7 @@ export default function OrderDetailsPage() {
                           src={item.image || "/placeholder.svg"}
                           alt={item.name}
                           fill
-                          className="object-cover rounded-md"
+                          className="object-cover rounded-xl"
                         />
                       </div>
                       <div className="flex-1">

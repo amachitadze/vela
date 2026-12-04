@@ -32,14 +32,14 @@ export default function FavoritesPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Heart className="h-8 w-8 text-red-500" />
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl flex items-center gap-2">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow"><Heart className="h-6 w-6" aria-hidden="true" /></span>
               Favorites
             </h1>
-            <p className="text-muted-foreground">Your saved products for quick access</p>
+            <p className="mt-2 text-muted-foreground">Your saved products for quick access</p>
           </div>
         </div>
 
@@ -48,7 +48,7 @@ export default function FavoritesPage() {
             <h2 className="text-xl font-medium mb-2">No favorites yet</h2>
             <p className="text-muted-foreground mb-6">Add products to your favorites for quick access</p>
             <Link href="/search">
-              <Button className="bg-green-600 hover:bg-green-700">Browse Products</Button>
+              <Button >Browse Products</Button>
             </Link>
           </div>
         ) : (
@@ -58,7 +58,7 @@ export default function FavoritesPage() {
               const lowestPrice = Math.min(...product.prices.map((p) => p.price))
 
               return (
-                <Card key={product.id} className="overflow-hidden">
+                <Card key={product.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardContent className="p-0">
                     <div className="relative">
                       <Image
@@ -122,7 +122,7 @@ export default function FavoritesPage() {
                         </span>
                         <Button
                           size="sm"
-                          className="bg-green-600 hover:bg-green-700"
+                          
                           onClick={() => handleAddToList(product)}
                         >
                           <ShoppingCart className="h-3 w-3 mr-1" />
