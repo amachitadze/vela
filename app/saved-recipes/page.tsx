@@ -69,14 +69,14 @@ export default function SavedRecipesPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <BookOpen className="h-8 w-8" />
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl flex items-center gap-2">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow"><BookOpen className="h-6 w-6" aria-hidden="true" /></span>
               Saved Recipes
             </h1>
-            <p className="text-muted-foreground">Your collection of saved recipes</p>
+            <p className="mt-2 text-muted-foreground">Your collection of saved recipes</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
             <div className="relative flex-1">
@@ -163,7 +163,7 @@ export default function SavedRecipesPage() {
                 : "Save recipes you love for quick access in the future"}
             </p>
             <Link href="/blog">
-              <Button className="bg-green-600 hover:bg-green-700">Browse Recipes</Button>
+              <Button >Browse Recipes</Button>
             </Link>
           </div>
         ) : (
@@ -175,7 +175,7 @@ export default function SavedRecipesPage() {
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sortedRecipes.map((recipe) => (
-                <Card key={recipe.id} className="overflow-hidden flex flex-col h-full">
+                <Card key={recipe.id} className="flex h-full flex-col overflow-hidden rounded-3xl transition-all hover:-translate-y-1 hover:shadow-card-hover">
                   <div className="relative aspect-video w-full overflow-hidden">
                     <Image
                       src={recipe.image || "/placeholder.svg?height=200&width=400"}
@@ -248,7 +248,7 @@ export default function SavedRecipesPage() {
                   <Separator />
                   <CardFooter className="pt-4">
                     <Button
-                      className="w-full bg-green-600 hover:bg-green-700"
+                      className="w-full"
                       onClick={() => router.push(`/blog/recipes/${recipe.id}`)}
                     >
                       View Recipe

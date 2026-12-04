@@ -161,11 +161,11 @@ export default function OrdersPage() {
   })
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-6">My Orders</h1>
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <h1 className="mb-6 flex items-center gap-3 text-3xl font-bold tracking-tight sm:text-4xl"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-green-600 text-white shadow-primary-glow"><ShoppingBag className="h-6 w-6" aria-hidden="true" /></span>My Orders</h1>
 
       <Tabs defaultValue="self-purchased" className="w-full" onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-3 mb-8">
+        <TabsList className="mb-8 grid h-auto w-full grid-cols-3">
           <TabsTrigger value="self-purchased">Self-Purchased</TabsTrigger>
           <TabsTrigger value="delivered">Delivered</TabsTrigger>
           <TabsTrigger value="processing">Processing</TabsTrigger>
@@ -175,7 +175,7 @@ export default function OrdersPage() {
           {mockSelfPurchased.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {mockSelfPurchased.map((order) => (
-                <Card key={order.id} className="overflow-hidden">
+                <Card key={order.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <CardTitle className="text-lg">{order.name}</CardTitle>
@@ -226,7 +226,7 @@ export default function OrdersPage() {
           {filteredOrders.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredOrders.map((order) => (
-                <Card key={order.id} className="overflow-hidden">
+                <Card key={order.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <CardTitle className="text-lg">Order #{order.id.split("-")[1]}</CardTitle>
@@ -274,7 +274,7 @@ export default function OrdersPage() {
           {filteredOrders.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredOrders.map((order) => (
-                <Card key={order.id} className="overflow-hidden">
+                <Card key={order.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <CardTitle className="text-lg">Order #{order.id.split("-")[1]}</CardTitle>
