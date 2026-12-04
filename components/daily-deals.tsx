@@ -82,7 +82,7 @@ export default function DailyDeals() {
       {deals.map((deal) => (
         <Link key={deal.id} href={`/product/${deal.id}`} className="group rounded-xl">
           <Card className="flex h-full flex-col overflow-hidden p-2 transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-card-hover">
-            <div className="relative overflow-hidden rounded-xl bg-muted/70">
+            <div className="relative overflow-hidden rounded-xl bg-white ring-1 ring-border/50">
               <Badge className="absolute left-2 top-2 z-10 rounded-full border-transparent bg-accent px-2 font-bold text-accent-foreground shadow-sm hover:bg-accent">
                 -{deal.discount}%
               </Badge>
@@ -91,7 +91,7 @@ export default function DailyDeals() {
                 alt={deal.title}
                 width={240}
                 height={240}
-                className="h-32 w-full object-contain p-3 mix-blend-multiply transition-transform duration-300 group-hover:scale-105 sm:h-44"
+                className="h-32 w-full object-contain p-3 transition-transform duration-300 group-hover:scale-105 sm:h-44"
               />
             </div>
             <CardContent className="flex flex-1 flex-col p-2 pt-3 sm:p-3">

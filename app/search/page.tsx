@@ -20,16 +20,15 @@ export default async function SearchPage({
   const category = typeof params.category === "string" ? params.category : ""
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-6">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <div className="relative z-20 mb-6 rounded-3xl bg-gradient-to-br from-green-950 via-green-900 to-green-700 p-4 sm:p-6">
+        <h1 className="mb-4 text-2xl font-bold text-white sm:text-3xl">
+          {query ? `Results for "${query}"` : category ? category.charAt(0).toUpperCase() + category.slice(1) : "All Products"}
+        </h1>
         <SearchBar initialQuery={query} showBarcodeScanner />
       </div>
 
-      <h1 className="text-2xl font-bold mb-6">
-        {query ? `Search results for "${query}"` : category ? `Browse ${category}` : "All Products"}
-      </h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
         <div className="md:col-span-1">
           <SearchFilters />
         </div>
@@ -49,8 +48,8 @@ function SearchResultsSkeleton() {
       {Array(6)
         .fill(0)
         .map((_, i) => (
-          <div key={i} className="flex gap-4 p-4 border rounded-lg">
-            <Skeleton className="h-24 w-24 rounded-md" />
+          <div key={i} className="flex gap-4 rounded-2xl border bg-white p-4">
+            <Skeleton className="h-24 w-24 rounded-xl" />
             <div className="space-y-2 flex-1">
               <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-4 w-1/2" />
