@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ArrowLeft, Save, Trash2 } from "lucide-react"
+import { ArrowLeft, Save, Trash2, User, CreditCard, Bell, ShieldCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
@@ -84,22 +84,30 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <Link href="/" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
+      <Link href="/" className="mb-6 inline-flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to home
       </Link>
 
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">Settings</h1>
+        <div className="mb-6 flex items-center gap-4 rounded-3xl bg-gradient-to-br from-green-900 to-green-700 p-5 text-white shadow-card sm:p-6">
+          <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-2xl font-bold ring-1 ring-white/25">
+            {(user.name || user.email || "?").charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold sm:text-3xl">Settings</h1>
+            <p className="truncate text-sm text-green-100">{user.name} · {user.email}</p>
+          </div>
+        </div>
 
         <Tabs defaultValue="account" className="mb-8">
           {/* Add "Subscription" to TabsList (between "Account" and "Notifications") */}
-          <TabsList className="grid grid-cols-4 mb-4">
-            <TabsTrigger value="account">Account</TabsTrigger>
-            <TabsTrigger value="subscription">Subscription</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="privacy">Privacy</TabsTrigger>
+          <TabsList className="mb-4 flex h-auto w-full max-w-full justify-start overflow-x-auto">
+            <TabsTrigger value="account" className="gap-1.5"><User className="h-4 w-4" aria-hidden="true" />Account</TabsTrigger>
+            <TabsTrigger value="subscription" className="gap-1.5"><CreditCard className="h-4 w-4" aria-hidden="true" />Subscription</TabsTrigger>
+            <TabsTrigger value="notifications" className="gap-1.5"><Bell className="h-4 w-4" aria-hidden="true" />Notifications</TabsTrigger>
+            <TabsTrigger value="privacy" className="gap-1.5"><ShieldCheck className="h-4 w-4" aria-hidden="true" />Privacy</TabsTrigger>
           </TabsList>
 
           <TabsContent value="account">
@@ -124,7 +132,7 @@ export default function SettingsPage() {
                   </div>
                   <div>
                     <Label htmlFor="language">Language</Label>
-                    <select id="language" className="w-full p-2 border rounded-md">
+                    <select id="language" className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       {languages.map((language) => (
                         <option key={language.code} value={language.value}>
                           {language.name}
@@ -138,10 +146,10 @@ export default function SettingsPage() {
                   </div>
                 </div>
               </CardContent>
-              <CardFooter className="flex justify-between border-t pt-4">
+              <CardFooter className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-between">
                 <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
                   <AlertDialogTrigger asChild>
-                    <Button variant="outline" className="text-red-500 hover:text-red-700 hover:bg-red-50">
+                    <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete Account
                     </Button>
@@ -156,12 +164,12 @@ export default function SettingsPage() {
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction className="bg-red-500 hover:bg-red-600">Delete Account</AlertDialogAction>
+                      <AlertDialogAction className="bg-red-600 hover:bg-red-700">Delete Account</AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
 
-                <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveAccount}>
+                <Button onClick={handleSaveAccount}>
                   <Save className="mr-2 h-4 w-4" />
                   Save Changes
                 </Button>
@@ -182,7 +190,7 @@ export default function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Price Drop Alerts</h3>
                       <p className="text-sm text-muted-foreground">
@@ -195,7 +203,7 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Order Updates</h3>
                       <p className="text-sm text-muted-foreground">Receive updates about your orders</p>
@@ -206,7 +214,7 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Promotions and Deals</h3>
                       <p className="text-sm text-muted-foreground">Get notified about special offers and promotions</p>
@@ -219,7 +227,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
               <CardFooter className="border-t pt-4">
-                <Button className="w-full bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                <Button className="w-full" onClick={handleSaveSettings}>
                   <Save className="mr-2 h-4 w-4" />
                   Save Preferences
                 </Button>
@@ -235,7 +243,7 @@ export default function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Search History</h3>
                       <p className="text-sm text-muted-foreground">
@@ -245,7 +253,7 @@ export default function SettingsPage() {
                     <Switch defaultChecked />
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Location Services</h3>
                       <p className="text-sm text-muted-foreground">
@@ -255,7 +263,7 @@ export default function SettingsPage() {
                     <Switch defaultChecked />
                   </div>
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-4 rounded-2xl bg-green-50/60 p-4 ring-1 ring-green-100">
                     <div>
                       <h3 className="font-medium">Data Analytics</h3>
                       <p className="text-sm text-muted-foreground">
@@ -273,7 +281,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
               <CardFooter className="border-t pt-4">
-                <Button className="w-full bg-green-600 hover:bg-green-700" onClick={handleSaveSettings}>
+                <Button className="w-full" onClick={handleSaveSettings}>
                   <Save className="mr-2 h-4 w-4" />
                   Save Privacy Settings
                 </Button>
