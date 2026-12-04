@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Minus, Plus, Trash2, CreditCard, Save, List } from "lucide-react"
+import { Minus, Plus, Trash2, CreditCard, Save, List, ShoppingCart } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -148,10 +148,13 @@ export default function ShoppingList() {
 
   if (items.length === 0) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-xl font-medium mb-2">Your shopping list is empty</h2>
-        <p className="text-muted-foreground mb-6">Add products to your list to compare prices across supermarkets</p>
-        <Button asChild className="bg-green-600 hover:bg-green-700">
+      <div className="rounded-3xl border border-dashed bg-white px-6 py-16 text-center">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-green-600">
+          <ShoppingCart className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <h2 className="mb-2 text-2xl font-bold">Your shopping list is empty</h2>
+        <p className="mb-6 text-muted-foreground">Add products to your list to compare prices across supermarkets</p>
+        <Button asChild size="lg">
           <Link href="/search">
             <Plus className="mr-2 h-4 w-4" />
             Browse Products
@@ -175,16 +178,16 @@ export default function ShoppingList() {
 
             // Update the item rendering to include store selection dropdown
             return (
-              <Card key={item.id} className="overflow-hidden">
-                <CardContent className="p-0">
-                  <div className="flex">
-                    <div className="relative w-24 h-24 sm:w-32 sm:h-32">
-                      <Image src={item.image || "/placeholder.svg"} alt={item.name} fill className="object-cover" />
+              <Card key={item.id} className="overflow-hidden transition-shadow hover:shadow-card-hover">
+                <CardContent className="p-2 sm:p-3">
+                  <div className="flex gap-1 sm:gap-2">
+                    <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-border/50 sm:h-32 sm:w-32">
+                      <Image src={item.image || "/placeholder.svg"} alt={item.name} fill sizes="128px" className="object-contain p-2" />
                     </div>
-                    <div className="flex-1 p-4">
+                    <div className="flex-1 p-2 sm:p-3">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-medium">
+                          <h3 className="font-semibold leading-snug">
                             {hasPrices ? (
                               <Link href={`/product/${item.productId}`} className="hover:text-green-600">
                                 {item.name}
@@ -201,7 +204,7 @@ export default function ShoppingList() {
                               value={item.selectedStore}
                               onChange={(e) => handleStoreSelection(item.id, e.target.value)}
                               aria-label={"Store for " + item.name}
-                              className="h-9 rounded-md border bg-background px-2 text-sm"
+                              className="h-9 max-w-full rounded-full border border-input bg-white px-3 text-sm font-medium shadow-sm transition-colors hover:border-primary/40 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15"
                             >
                               {item.prices.map((price, idx) => (
                                 <option key={idx} value={price.store}>
@@ -225,11 +228,11 @@ export default function ShoppingList() {
                       </div>
 
                       <div className="flex justify-between items-center mt-4">
-                        <div className="flex items-center">
+                        <div className="flex items-center rounded-full border bg-white p-0.5 shadow-sm">
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
-                            className="h-9 w-9 rounded-r-none bg-transparent"
+                            className="my-0 h-8 w-8"
                             aria-label={"Decrease quantity of " + item.name}
                             onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                           >
@@ -240,12 +243,12 @@ export default function ShoppingList() {
                             value={item.quantity}
                             onChange={(e) => handleQuantityChange(item.id, Number.parseInt(e.target.value) || 1)}
                             aria-label={"Quantity of " + item.name}
-                            className="h-9 w-12 rounded-none text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            className="h-8 w-10 rounded-none border-0 bg-transparent p-0 text-center font-semibold shadow-none hover:border-0 focus-visible:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           />
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
-                            className="h-9 w-9 rounded-l-none bg-transparent"
+                            className="my-0 h-8 w-8"
                             aria-label={"Increase quantity of " + item.name}
                             onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                           >
@@ -254,7 +257,7 @@ export default function ShoppingList() {
                         </div>
                         {hasPrices && (
                           <div className="text-right">
-                            <div className="font-bold">€{itemTotal.toFixed(2)}</div>
+                            <div className="text-lg font-bold tabular-nums tracking-tight text-green-700">€{itemTotal.toFixed(2)}</div>
                             <div className="text-xs text-muted-foreground">€{selectedPrice.toFixed(2)} each</div>
                           </div>
                         )}
@@ -269,9 +272,9 @@ export default function ShoppingList() {
       </div>
 
       <div>
-        <Card className="sticky top-20">
-          <CardContent className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
+        <Card className="sticky top-24 rounded-3xl shadow-soft">
+          <CardContent className="p-5 sm:p-6">
+            <h3 className="mb-4 text-xl font-bold">Order Summary</h3>
 
             {/* Merged tabs into a single view */}
             <div className="space-y-6">
@@ -285,7 +288,7 @@ export default function ShoppingList() {
                     return (
                       <div
                         key={basket.store}
-                        className={`rounded-lg border p-3 ${isBest ? "border-green-200 bg-green-50" : ""}`}
+                        className={`rounded-2xl border p-3 transition-colors ${isBest ? "border-green-300 bg-green-50 ring-1 ring-green-200" : "bg-white"}`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div>
@@ -387,7 +390,7 @@ export default function ShoppingList() {
                       <Button variant="outline" onClick={() => setSaveDialogOpen(false)}>
                         Cancel
                       </Button>
-                      <Button onClick={handleSaveList} className="bg-green-600 hover:bg-green-700">
+                      <Button onClick={handleSaveList}>
                         Save List
                       </Button>
                     </DialogFooter>
@@ -405,7 +408,7 @@ export default function ShoppingList() {
                 {/* Checkout Button */}
                 <Dialog open={checkoutDialogOpen} onOpenChange={setCheckoutDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button className="w-full bg-green-600 hover:bg-green-700" onClick={handleCheckoutClick}>
+                    <Button className="w-full" onClick={handleCheckoutClick}>
                       <CreditCard className="mr-2 h-4 w-4" />
                       Proceed to Checkout
                     </Button>
@@ -451,7 +454,7 @@ export default function ShoppingList() {
                       <Button variant="outline" onClick={handleCheckoutCancel}>
                         Cancel
                       </Button>
-                      <Button onClick={handleCheckoutConfirm} className="bg-green-600 hover:bg-green-700">
+                      <Button onClick={handleCheckoutConfirm}>
                         Continue to Checkout
                       </Button>
                     </DialogFooter>
