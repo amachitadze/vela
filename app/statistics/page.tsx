@@ -81,7 +81,7 @@ export default function StatisticsPage() {
               <TrendingUp className="h-8 w-8 text-green-600" />
               Savings Statistics
             </h1>
-            <p className="text-muted-foreground">Track how much you've saved by using Wisely</p>
+            <p className="text-muted-foreground">Track how much you've saved by using Vela</p>
           </div>
         </div>
 
@@ -269,7 +269,7 @@ export default function StatisticsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Savings Summary</CardTitle>
-            <CardDescription>Your total savings since you started using Wisely</CardDescription>
+            <CardDescription>Your total savings since you started using Vela</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="flex flex-col md:flex-row justify-between items-center gap-8">

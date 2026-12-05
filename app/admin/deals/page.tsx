@@ -12,7 +12,8 @@ export default function AdminDealsPage() {
     <div className="container mx-auto py-10">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Admin workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Admin Dashboard</h1>
           <p className="text-muted-foreground">Manage offers and approve receipts</p>
         </div>
         <Logo variant="default" className="h-10" />

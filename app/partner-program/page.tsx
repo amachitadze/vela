@@ -8,22 +8,23 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 export const metadata: Metadata = {
-  title: "Partner Program - Wisely",
-  description: "Join the Wisely Partner Program and grow your business with price intelligence and customer insights",
+  title: "Partner Program - Vela",
+  description: "Join the Vela Partner Program and grow your business with price intelligence and customer insights",
 }
 
 export default function PartnerProgramPage() {
   return (
     <div className="container mx-auto px-4 py-12">
       {/* Hero Section */}
-      <section className="text-center mb-16">
-        <h1 className="text-4xl md:text-5xl font-bold mb-6">Grow Your Business with Wisely Partner Program</h1>
-        <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
+      <section className="relative mb-16 overflow-hidden rounded-3xl bg-gradient-to-br from-green-900 via-green-800 to-green-600 px-6 py-14 text-center text-white shadow-card sm:py-20">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-yellow-300/20 blur-3xl" />
+        <h1 className="relative mx-auto mb-6 max-w-3xl text-4xl font-bold tracking-tight md:text-5xl">Grow Your Business with the Vela Partner Program</h1>
+        <p className="relative mx-auto mb-8 max-w-3xl text-lg text-green-50 sm:text-xl">
           Join thousands of businesses leveraging price intelligence and customer insights to increase sales and build
           customer loyalty.
         </p>
-        <Link href="/partner-register">
-          <Button size="lg" className="gap-2">
+        <Link href="/partner-register" className="relative inline-block">
+          <Button size="lg" className="gap-2 bg-white text-green-800 hover:bg-green-50">
             Join Now <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
@@ -52,7 +53,7 @@ export default function PartnerProgramPage() {
       </section>
 
       {/* How It Works Section */}
-      <section className="mb-20 bg-muted py-16 px-4 rounded-xl">
+      <section className="mb-20 bg-green-50 py-16 px-4 rounded-3xl">
         <h2 className="text-3xl font-bold text-center mb-12">How It Works</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-5xl mx-auto">
           <StepCard number={1} title="Register" description="Complete our simple partner registration process." />
@@ -90,11 +91,11 @@ export default function PartnerProgramPage() {
       </section>
 
       {/* Testimonial Section */}
-      <section className="mb-20 bg-muted py-16 px-4 rounded-xl">
+      <section className="mb-20 bg-green-50 py-16 px-4 rounded-3xl">
         <h2 className="text-3xl font-bold text-center mb-12">Partner Success Stories</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           <TestimonialCard
-            quote="Joining the Wisely Partner Program increased our online visibility by 40% and helped us optimize our pricing strategy."
+            quote="Joining the Vela Partner Program increased our online visibility by 40% and helped us optimize our pricing strategy."
             author="Maria Rodriguez"
             company="Fresh Market"
             image="/placeholder.svg?height=80&width=80"
@@ -112,7 +113,7 @@ export default function PartnerProgramPage() {
       <section className="text-center py-16 px-4 bg-primary text-primary-foreground rounded-xl">
         <h2 className="text-3xl font-bold mb-6">Ready to Grow Your Business?</h2>
         <p className="text-xl max-w-2xl mx-auto mb-8">
-          Join the Wisely Partner Program today and start leveraging our platform to increase your sales and customer
+          Join the Vela Partner Program today and start leveraging our platform to increase your sales and customer
           loyalty.
         </p>
         <Link href="/partner-register">

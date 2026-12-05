@@ -90,10 +90,11 @@ export default function PartnerAnalyticsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Analytics Dashboard</h1>
+            <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Partner workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Analytics Dashboard</h1>
             <p className="text-muted-foreground">Track performance metrics and gain insights about your products</p>
           </div>
 

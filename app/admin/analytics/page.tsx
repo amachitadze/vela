@@ -28,10 +28,11 @@ export default function AnalyticsPage() {
       : 0
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Checkout Analytics</h1>
+          <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Admin workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Checkout Analytics</h1>
           <p className="text-muted-foreground">Track conversion rates and identify abandonment patterns</p>
         </div>
         <div className="flex gap-2">

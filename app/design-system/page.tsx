@@ -450,8 +450,8 @@ export default function DesignSystemPage() {
 
           <Card className="border-dashed p-5 text-sm text-muted-foreground">
             <div className="mb-1 font-semibold text-foreground">Rollout status</div>
-            Applied so far: tokens, buttons, inputs, cards, tabs, header, home page, search (results + filters), product page, shopping list, checkout & payment (with step indicator), blog & recipe pages, settings & contribution center, saved lists, favorites, saved recipes, orders.
-            Next: partner & admin, footer, mobile menu. Track in <Spec>docs/STATUS.md</Spec>.
+            Applied so far: tokens, buttons, inputs, cards, tabs, header, home page, search (results + filters), product page, shopping list, checkout & payment (with step indicator), blog & recipe pages, settings & contribution center, saved lists, favorites, saved recipes, orders, partner program & dashboards, admin pages.
+            Next: footer, mobile menu. Track in <Spec>docs/STATUS.md</Spec>.
           </Card>
         </div>
       </div>

@@ -363,9 +363,10 @@ export default function AdminMonetizationPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold">Monetization Management</h1>
+          <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Admin workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Monetization Management</h1>
           <p className="text-muted-foreground">Manage subscriptions, advertisements, and business accounts</p>
         </header>
 
@@ -909,7 +910,7 @@ export default function AdminMonetizationPage() {
                 </label>
                 <textarea
                   id="rejection-reason"
-                  className="w-full border rounded-md p-2 h-24"
+                  className="w-full border rounded-xl p-2 h-24"
                   placeholder="Enter reason for rejection..."
                 ></textarea>
               </div>
@@ -962,7 +963,7 @@ export default function AdminMonetizationPage() {
                 </label>
                 <textarea
                   id="ad-rejection-reason"
-                  className="w-full border rounded-md p-2 h-24"
+                  className="w-full border rounded-xl p-2 h-24"
                   placeholder="Enter reason for rejection..."
                 ></textarea>
               </div>

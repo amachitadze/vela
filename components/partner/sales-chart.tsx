@@ -38,7 +38,7 @@ export function PartnerSalesChart({ height = 350 }: SalesChartProps) {
   const CustomTooltip = ({ active, payload, label }: Partial<TooltipContentProps<number, string>>) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-background border rounded-md shadow-md p-3">
+        <div className="bg-background border rounded-xl shadow-md p-3">
           <p className="font-medium mb-2">{label}</p>
           {payload.map((entry, index) => (
             <div key={index} className="flex items-center gap-2 text-sm">

@@ -347,10 +347,11 @@ export default function MarketplaceAdminPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold">Marketplace Management</h1>
+            <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Admin workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Marketplace Management</h1>
             <p className="text-muted-foreground">
               {adminUser?.role === "super_admin"
                 ? "Super admin · all stores, products, prices and activity"
@@ -560,7 +561,7 @@ export default function MarketplaceAdminPage() {
                     <Button variant="outline" onClick={() => setEditingStore(false)}>
                       Cancel
                     </Button>
-                    <Button className="bg-green-600 hover:bg-green-700" onClick={handleStoreUpdate}>
+                    <Button onClick={handleStoreUpdate}>
                       <Save className="mr-2 h-4 w-4" />
                       Save Changes
                     </Button>
@@ -589,7 +590,7 @@ export default function MarketplaceAdminPage() {
             <div className="flex justify-end mb-4">
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700">
+                  <Button>
                     <Plus className="mr-2 h-4 w-4" />
                     Add Promotion
                   </Button>
@@ -623,7 +624,7 @@ export default function MarketplaceAdminPage() {
                       </div>
                       <div>
                         <Label htmlFor="promotion-active">Status</Label>
-                        <select id="promotion-active" className="w-full p-2 border rounded-md">
+                        <select id="promotion-active" className="w-full p-2 border rounded-xl">
                           <option value="true">Active</option>
                           <option value="false">Inactive</option>
                         </select>
@@ -631,7 +632,7 @@ export default function MarketplaceAdminPage() {
                     </div>
                     <div>
                       <Label htmlFor="promotion-products">Products</Label>
-                      <select id="promotion-products" className="w-full p-2 border rounded-md" multiple>
+                      <select id="promotion-products" className="w-full p-2 border rounded-xl" multiple>
                         {products.map((product) => (
                           <option key={product.id} value={product.id}>
                             {product.name}
@@ -644,7 +645,7 @@ export default function MarketplaceAdminPage() {
                     </div>
                   </div>
                   <DialogFooter>
-                    <Button className="bg-green-600 hover:bg-green-700">Add Promotion</Button>
+                    <Button>Add Promotion</Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -795,7 +796,7 @@ export default function MarketplaceAdminPage() {
                         <Label htmlFor="edit-promotion-active">Status</Label>
                         <select
                           id="edit-promotion-active"
-                          className="w-full p-2 border rounded-md"
+                          className="w-full p-2 border rounded-xl"
                           value={selectedPromotion.active.toString()}
                           onChange={(e) =>
                             setSelectedPromotion({
@@ -815,7 +816,7 @@ export default function MarketplaceAdminPage() {
                       Cancel
                     </Button>
                     <Button
-                      className="bg-green-600 hover:bg-green-700"
+                     
                       onClick={() => handlePromotionUpdate(selectedPromotion)}
                     >
                       Save Changes
@@ -1248,7 +1249,7 @@ export default function MarketplaceAdminPage() {
                           </div>
                         </div>
 
-                        <div className="border rounded-md overflow-hidden">
+                        <div className="border rounded-xl overflow-hidden">
                           <table className="w-full">
                             <thead>
                               <tr className="bg-muted">
@@ -1463,7 +1464,7 @@ export default function MarketplaceAdminPage() {
                           </div>
                         </div>
 
-                        <div className="border rounded-md overflow-hidden">
+                        <div className="border rounded-xl overflow-hidden">
                           <table className="w-full">
                             <thead>
                               <tr className="bg-muted/50">

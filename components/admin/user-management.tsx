@@ -275,7 +275,7 @@ export default function UserManagement() {
         </Dialog>
       </div>
 
-      <div className="border rounded-md">
+      <div className="border rounded-xl">
         <Table>
           <TableHeader>
             <TableRow>

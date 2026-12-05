@@ -114,7 +114,7 @@ export default function CreateAdPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <Link
           href="/partner/dashboard"
           className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6"

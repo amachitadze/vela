@@ -374,7 +374,7 @@ export default function ReceiptApproval() {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Rejection Reason</label>
                   <textarea
-                    className="w-full p-2 border rounded-md resize-none"
+                    className="w-full p-2 border rounded-xl resize-none"
                     rows={3}
                     placeholder="Please provide a reason for rejection..."
                     value={rejectionReason}

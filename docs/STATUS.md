@@ -143,6 +143,15 @@
 - **შემოწმება:** 1280px-ზე და 375px-ზე ყველა ხუთი გვერდი (შესვლა ლოკალური სატესტო ანგარიშით), ჰორიზონტალური გადავსების გარეშე. **არ შემოწმებულა:** შენახული სიის გაშლილი შიგთავსი (Collapsible), „Load List“/Delete მოქმედებები, შეკვეთის გვერდზე Delivered/Processing დეტალები, Favorites-ის არაცარიელი მდგომარეობა მობილურზე სრულად.
 - **დემო-მონაცემები:** შეკვეთები (`self-1`, `self-2`, 2023 წლის თარიღებით) მოკ-მონაცემია, რეალური შეკვეთების სერვერი ჯერ არ არსებობს.
 
+## თანამედროვე დიზაინი — ეტაპი 7: პარტნიორი და ადმინი (branch `design/partner-admin`, 2026-12-06)
+- **გვერდები:** `/partner-program`, `/partner-register`, `/partner-success`, `/partner/dashboard`, `/partner/analytics`, `/partner/ads/create`, `/admin/marketplace`, `/admin/monetization`, `/admin/analytics`, `/admin/deals`, `/admin/marketplace/new` და მათი კომპონენტები (`components/admin`, `components/partner`).
+- `/partner-program`: მწვანე გრადიენტული ჰერო თეთრი ღილაკით, „How it works“ ბლოკი რბილ მწვანე ფონზე.
+- დაშბორდების სათაურებს ემატება ჩიპი „Partner workspace“ / „Admin workspace“; ძველი ხელით ჩაწერილი მწვანე ღილაკის ფერები მოიხსნა (18 ფაილი), ერთიანი Button სტილი.
+- **სახელები:** „Wisely“ და „ComparePrecios“ ჩანაცვლდა „Vela“-თი (გვერდების ტექსტები, მეტამონაცემები, `lib/translations.ts` app_name en/es/ka, გაზიარების ტექსტი `lib/store.ts`).
+- **შემოწმება:** `/partner-program`, `/partner-register`, `/partner/dashboard`, `/partner/analytics`, `/admin/marketplace` 1280px-ზე და/ან 375px-ზე (ლოკალური სატესტო Partner ანგარიში). **არ შემოწმებულა:** Super Admin-ით შესული ადმინ-ფანელი (მონეტიზაცია, ჩეკაუტ-ანალიტიკა, ქვითრების დამტკიცება, ფასების მენეჯერი), `/partner/ads/create`, `/partner-success`, Partner-ის დიალოგები (პროდუქტის დამატება/წაშლა).
+- **შენიშვნა:** `/partner/dashboard` მობილურზე ცხრილი ჰორიზონტალურად სქროლდება თავის კონტეინერში (გვერდი არ სქროლდება); ბრაუზერის ემულატორი `scrollWidth`-ს ზედმეტს აჩვენებს, რეალური გვერდითი გადახვევა არ არის.
+- **დარჩა ძველი სტილით:** `/about`, `/blog/new`, `/contact`, `/list/share` — მათში ძველი მწვანე ღილაკის override-ები ჯერ არ მოხსნილა.
+
 ## აუდიტები
 - Is Agentic (აგენტებისთვის მზადყოფნა), vela.avma.ge: **66/100** — `docs/audits/is-agentic-2026-12-01.md`.
 

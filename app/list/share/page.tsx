@@ -160,7 +160,7 @@ export default function ShareListPage() {
                 <div className="border p-6 rounded-lg mb-4">
                   <div className="text-center mb-6">
                     <h2 className="text-2xl font-bold">Shopping List</h2>
-                    <p className="text-sm text-muted-foreground">Generated with ComparePrecios</p>
+                    <p className="text-sm text-muted-foreground">Generated with Vela</p>
                   </div>
 
                   <table className="w-full border-collapse">
