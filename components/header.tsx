@@ -141,11 +141,11 @@ export default function Header() {
               </Button>
               <SheetContent
                 side="left"
-                className="w-[85%] p-0 border-r shadow-lg z-50 overflow-y-auto pb-20"
+                className="w-[88%] max-w-sm overflow-y-auto rounded-r-3xl border-r-0 p-0 pb-20 shadow-card-hover z-50"
                 overlayClassName="bg-black/60 z-40"
                 onInteractOutside={() => setIsMenuOpen(false)}
               >
-                <div className="flex justify-between items-center p-4 border-b sticky top-0 bg-white z-10">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white/90 p-4 backdrop-blur">
                   <div onClick={() => handleNavigation("/")}>
                     <Logo size="md" variant="default" withText asLink={false} />
                   </div>
@@ -164,8 +164,8 @@ export default function Header() {
                   {/* Home Link */}
                   <button
                     onClick={() => handleNavigation("/")}
-                    className={`flex items-center gap-2 px-3 py-3 rounded-md mb-1 text-left ${
-                      pathname === "/" ? "bg-primary/10 text-primary" : "hover:bg-muted"
+                    className={`flex items-center gap-2 px-3 py-3 rounded-xl mb-1 text-left font-medium ${
+                      pathname === "/" ? "bg-green-50 text-green-700" : "hover:bg-muted"
                     }`}
                   >
                     <Home className="h-5 w-5" />
@@ -176,8 +176,8 @@ export default function Header() {
                   <div className="w-full mb-1">
                     <button
                       onClick={() => toggleSection("shop")}
-                      className={`flex items-center justify-between w-full px-3 py-3 rounded-md hover:bg-muted ${
-                        openSections.shop ? "bg-muted/80" : ""
+                      className={`flex items-center justify-between w-full px-3 py-3 rounded-xl hover:bg-muted ${
+                        openSections.shop ? "bg-green-50/70" : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -192,35 +192,35 @@ export default function Header() {
                     </button>
                     {openSections.shop && (
                       <div className="pl-10 pr-2 py-1 animate-in fade-in-50 slide-in-from-top-5 duration-200">
-                        <div className="flex flex-col space-y-1 border-l-2 border-muted pl-2">
+                        <div className="flex flex-col space-y-1 border-l-2 border-green-100 pl-2">
                           <button
                             onClick={() => handleNavigation("/search")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/search" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/search" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Search Products
                           </button>
                           <button
                             onClick={() => handleNavigation("/categories")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/categories" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/categories" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Categories
                           </button>
                           <button
                             onClick={() => handleNavigation("/deals")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/deals" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/deals" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Deals & Offers
                           </button>
                           <button
                             onClick={() => handleNavigation("/deals/all")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/deals/all" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/deals/all" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             All Deals
@@ -228,8 +228,8 @@ export default function Header() {
                           <div className="border-t border-muted my-1"></div>
                           <button
                             onClick={() => handleNavigation("/markets")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/markets" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/markets" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Supermarkets
@@ -243,8 +243,8 @@ export default function Header() {
                   <div className="w-full mb-1">
                     <button
                       onClick={() => toggleSection("lists")}
-                      className={`flex items-center justify-between w-full px-3 py-3 rounded-md hover:bg-muted ${
-                        openSections.lists ? "bg-muted/80" : ""
+                      className={`flex items-center justify-between w-full px-3 py-3 rounded-xl hover:bg-muted ${
+                        openSections.lists ? "bg-green-50/70" : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -259,27 +259,27 @@ export default function Header() {
                     </button>
                     {openSections.lists && (
                       <div className="pl-10 pr-2 py-1 animate-in fade-in-50 slide-in-from-top-5 duration-200">
-                        <div className="flex flex-col space-y-1 border-l-2 border-muted pl-2">
+                        <div className="flex flex-col space-y-1 border-l-2 border-green-100 pl-2">
                           <button
                             onClick={() => handleNavigation("/list")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/list" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/list" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Current List
                           </button>
                           <button
                             onClick={() => handleNavigation("/create-list")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/create-list" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/create-list" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Create New List
                           </button>
                           <button
                             onClick={() => handleNavigation("/saved-lists")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/saved-lists" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/saved-lists" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Saved Lists
@@ -293,8 +293,8 @@ export default function Header() {
                   <div className="w-full mb-1">
                     <button
                       onClick={() => toggleSection("recipes")}
-                      className={`flex items-center justify-between w-full px-3 py-3 rounded-md hover:bg-muted ${
-                        openSections.recipes ? "bg-muted/80" : ""
+                      className={`flex items-center justify-between w-full px-3 py-3 rounded-xl hover:bg-muted ${
+                        openSections.recipes ? "bg-green-50/70" : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -309,27 +309,27 @@ export default function Header() {
                     </button>
                     {openSections.recipes && (
                       <div className="pl-10 pr-2 py-1 animate-in fade-in-50 slide-in-from-top-5 duration-200">
-                        <div className="flex flex-col space-y-1 border-l-2 border-muted pl-2">
+                        <div className="flex flex-col space-y-1 border-l-2 border-green-100 pl-2">
                           <button
                             onClick={() => handleNavigation("/blog")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/blog" && !pathname.includes("myfridge") ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/blog" && !pathname.includes("myfridge") ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Recipe Blog
                           </button>
                           <button
                             onClick={() => handleNavigation("/blog?myfridge=true")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname.includes("myfridge") ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname.includes("myfridge") ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             My Fridge Recipes
                           </button>
                           <button
                             onClick={() => handleNavigation("/saved-recipes")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/saved-recipes" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/saved-recipes" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Saved Recipes
@@ -337,8 +337,8 @@ export default function Header() {
                           <div className="border-t border-muted my-1"></div>
                           <button
                             onClick={() => handleNavigation("/blog/new")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/blog/new" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/blog/new" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Create Recipe
@@ -352,8 +352,8 @@ export default function Header() {
                   <div className="w-full mb-1">
                     <button
                       onClick={() => toggleSection("more")}
-                      className={`flex items-center justify-between w-full px-3 py-3 rounded-md hover:bg-muted ${
-                        openSections.more ? "bg-muted/80" : ""
+                      className={`flex items-center justify-between w-full px-3 py-3 rounded-xl hover:bg-muted ${
+                        openSections.more ? "bg-green-50/70" : ""
                       }`}
                     >
                       <div className="flex items-center gap-2">
@@ -368,19 +368,19 @@ export default function Header() {
                     </button>
                     {openSections.more && (
                       <div className="pl-10 pr-2 py-1 animate-in fade-in-50 slide-in-from-top-5 duration-200">
-                        <div className="flex flex-col space-y-1 border-l-2 border-muted pl-2">
+                        <div className="flex flex-col space-y-1 border-l-2 border-green-100 pl-2">
                           <button
                             onClick={() => handleNavigation("/pricing")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/pricing" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/pricing" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Pricing Plans
                           </button>
                           <button
                             onClick={() => handleNavigation("/partner-program")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/partner-program" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/partner-program" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Partner Program
@@ -388,16 +388,16 @@ export default function Header() {
                           <div className="border-t border-muted my-1"></div>
                           <button
                             onClick={() => handleNavigation("/about")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/about" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/about" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             About VELA
                           </button>
                           <button
                             onClick={() => handleNavigation("/contact")}
-                            className={`py-2 px-3 rounded-md text-left ${
-                              pathname === "/contact" ? "text-primary" : "hover:bg-muted"
+                            className={`py-2.5 px-3 rounded-xl text-left ${
+                              pathname === "/contact" ? "bg-green-50 font-semibold text-green-700" : "hover:bg-muted"
                             }`}
                           >
                             Contact Us
@@ -412,7 +412,7 @@ export default function Header() {
                     <div className="border-t border-muted my-3 pt-3">
                       <button
                         onClick={() => handleNavigation("/login")}
-                        className="flex items-center justify-center gap-2 px-3 py-3 rounded-md bg-primary text-white hover:bg-primary/90 w-full"
+                        className="flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-3 py-3 font-semibold text-white shadow-primary-glow transition-colors hover:bg-green-700"
                       >
                         <User className="h-5 w-5" />
                         <span>Login</span>
@@ -421,7 +421,7 @@ export default function Header() {
                   )}
 
                   {/* Download Our App Section - Mobile Only */}
-                  <div className="border-t border-muted mt-6 pt-4 mb-10">
+                  <div className="mx-3 mt-6 mb-10 rounded-2xl bg-green-50 pt-2 ring-1 ring-green-100">
                     <div className="px-3 py-2">
                       <div className="flex items-center gap-2 mb-3">
                         <Smartphone className="h-5 w-5 text-primary" />
