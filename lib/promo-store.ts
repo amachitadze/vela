@@ -3,12 +3,13 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { CatalogProduct } from "@/lib/catalog"
-import { placementById, type PlacementId, type PlanId } from "@/lib/promo"
+import type { PlacementId, PlanId } from "@/lib/promo"
 
 export type CampaignStatus = "active" | "paused" | "ended"
 
 export interface Campaign {
   id: string
+  /** Store name, e.g. "Mercadona" */
   store: string
   placement: PlacementId
   /** Exact catalog product when the campaign was created from the catalog, else resolved from the query */
@@ -28,73 +29,210 @@ export interface Campaign {
   demo?: boolean
 }
 
+/** A limited-time price cut running on one product in one store. */
+export interface Offer {
+  id: string
+  store: string
+  productId: string
+  productName: string
+  percent: number
+  oldPrice: number
+  newPrice: number
+  endsAt: string
+  status: "active" | "ended"
+  createdAt: string
+}
+
+/** A plan change made in a store workspace, for the admin "who bought what" list. */
+export interface PlanPurchase {
+  id: string
+  store: string
+  plan: PlanId
+  price: number
+  at: string
+}
+
+export type ActionResult = { ok: boolean; reason?: string; [k: string]: unknown }
+
 interface PromoState {
   /** Store whose workspace is being viewed (demo accounts can switch) */
   activeStore: string
   plans: Record<string, PlanId>
+  /** Full data for the signed-in store (or the whole site for the super admin) */
   campaigns: Campaign[]
+  offers: Offer[]
+  purchases: PlanPurchase[]
+  /** Running campaigns visible to shoppers (no budgets) */
+  live: Campaign[]
+  /** true once the server accepted our session; false = browsing without a store/admin account */
+  authed: boolean | null
+  loading: boolean
   setActiveStore: (store: string) => void
-  setPlan: (store: string, plan: PlanId) => void
-  addCampaign: (c: Omit<Campaign, "id" | "spent" | "impressions" | "clicks" | "cartAdds" | "status" | "createdAt">) => Campaign
-  setStatus: (id: string, status: CampaignStatus) => void
+  load: () => Promise<void>
+  loadLive: () => Promise<void>
+  setPlan: (store: string, plan: PlanId) => Promise<ActionResult>
+  addCampaign: (c: {
+    store: string
+    placement: PlacementId
+    productId?: string
+    productQuery: string
+    offerText: string
+    budget: number
+    days: number
+  }) => Promise<ActionResult>
+  setStatus: (id: string, status: CampaignStatus) => Promise<ActionResult>
+  startOffer: (store: string, productId: string, percent: number, days: number) => Promise<ActionResult>
+  endOffer: (id: string) => Promise<ActionResult>
+  simulate: (store: string, visitors: number) => Promise<ActionResult>
   track: (id: string, event: "impression" | "click" | "cart") => void
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const storeId = (name: string) => name.toLowerCase()
 
-const SEED: Campaign[] = [
-  {
-    id: "demo-1", store: "Mercadona", placement: "search_top", productQuery: "queso manchego",
-    offerText: "Free pickup in 2 hours", budget: 300, spent: 118.4, days: 30, status: "active", createdAt: "2026-11-10",
-    impressions: 18420, clicks: 592, cartAdds: 141, demo: true,
-  },
-  {
-    id: "demo-2", store: "Lidl", placement: "recipe_slot", productQuery: "leche semidesnatada",
-    offerText: "Weekly deal: stock up and save", budget: 200, spent: 74.55, days: 30, status: "active", createdAt: "2026-11-14",
-    impressions: 3870, clicks: 213, cartAdds: 68, demo: true,
-  },
-  {
-    id: "demo-3", store: "Carrefour", placement: "search_top", productQuery: "leche semidesnatada",
-    offerText: "Delivery from €2.50", budget: 250, spent: 96.2, days: 30, status: "active", createdAt: "2026-11-08",
-    impressions: 14110, clicks: 481, cartAdds: 109, demo: true,
-  },
-  {
-    id: "demo-4", store: "Dia", placement: "recipe_slot", productQuery: "queso manchego",
-    offerText: "Fresh daily", budget: 120, spent: 41.3, days: 14, status: "active", createdAt: "2026-11-20",
-    impressions: 2100, clicks: 118, cartAdds: 39, demo: true,
-  },
-]
+async function post(body: unknown): Promise<ActionResult> {
+  try {
+    const r = await fetch("/api/admin/promo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+    const d = await r.json().catch(() => ({}))
+    if (r.status === 401) return { ok: false, reason: "signin" }
+    if (r.status === 403) return { ok: false, reason: "forbidden" }
+    return { ok: r.ok && d.ok !== false, ...d }
+  } catch {
+    return { ok: false, reason: "network" }
+  }
+}
+
+const fromServer = (c: any): Campaign => ({
+  id: c.id,
+  store: c.store,
+  placement: c.placement,
+  productId: c.productId ?? undefined,
+  productQuery: c.productQuery,
+  offerText: c.offerText,
+  budget: c.budget,
+  spent: c.spent,
+  days: c.days,
+  status: c.status,
+  createdAt: String(c.createdAt).slice(0, 10),
+  impressions: c.impressions,
+  clicks: c.clicks,
+  cartAdds: c.cartAdds,
+  demo: c.demo,
+})
 
 export const usePromoStore = create<PromoState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       activeStore: "Mercadona",
-      plans: { Mercadona: "premium", Carrefour: "premium", Lidl: "growth", Dia: "growth", Alcampo: "basic" },
-      campaigns: SEED,
+      plans: {},
+      campaigns: [],
+      offers: [],
+      purchases: [],
+      live: [],
+      authed: null,
+      loading: false,
       setActiveStore: (activeStore) => set({ activeStore }),
-      setPlan: (store, plan) => set((s) => ({ plans: { ...s.plans, [store]: plan } })),
-      addCampaign: (c) => {
-        const campaign: Campaign = {
-          ...c, id: `c-${Date.now().toString(36)}`, spent: 0, impressions: 0, clicks: 0, cartAdds: 0,
-          status: "active", createdAt: today(),
+
+      load: async () => {
+        set({ loading: true })
+        try {
+          const r = await fetch("/api/admin/promo", { cache: "no-store" })
+          if (!r.ok) {
+            set({ authed: false, loading: false })
+            return
+          }
+          const d = await r.json()
+          set({
+            authed: true,
+            loading: false,
+            plans: d.plans ?? {},
+            campaigns: (d.campaigns ?? []).map(fromServer),
+            offers: d.offers ?? [],
+            purchases: (d.purchases ?? []).map((p: any) => ({ id: String(p.id), store: p.store, plan: p.plan, price: p.price, at: p.at })),
+          })
+        } catch {
+          set({ loading: false })
         }
-        set((s) => ({ campaigns: [campaign, ...s.campaigns] }))
-        return campaign
       },
-      setStatus: (id, status) => set((s) => ({ campaigns: s.campaigns.map((c) => (c.id === id ? { ...c, status } : c)) })),
-      track: (id, event) =>
-        set((s) => ({
-          campaigns: s.campaigns.map((c) => {
-            if (c.id !== id) return c
-            if (event === "impression") return { ...c, impressions: c.impressions + 1 }
-            if (event === "cart") return { ...c, cartAdds: c.cartAdds + 1 }
-            // A click costs the store its CPC; the campaign ends when the budget is used up
-            const spent = Math.round((c.spent + placementById(c.placement).cpc) * 100) / 100
-            return { ...c, clicks: c.clicks + 1, spent, status: spent >= c.budget ? "ended" : c.status }
-          }),
-        })),
+
+      loadLive: async () => {
+        try {
+          const d = await fetch("/api/promo/active", { cache: "no-store" }).then((r) => r.json())
+          set({
+            live: (d.campaigns ?? []).map((c: any): Campaign => ({
+              id: c.id, store: c.store, placement: c.placement, productId: c.productId ?? undefined,
+              productQuery: c.productQuery, offerText: c.offerText, budget: 1, spent: 0, days: 0,
+              status: "active", createdAt: "", impressions: 0, clicks: 0, cartAdds: 0,
+            })),
+          })
+        } catch {
+          /* keep what we have */
+        }
+      },
+
+      setPlan: async (store, plan) => {
+        const r = await post({ action: "plan", storeId: storeId(store), plan })
+        if (r.ok) await get().load()
+        return r
+      },
+      addCampaign: async (c) => {
+        const r = await post({
+          action: "campaign.create",
+          storeId: storeId(c.store),
+          placement: c.placement,
+          productId: c.productId ?? null,
+          productQuery: c.productQuery,
+          offerText: c.offerText,
+          budget: c.budget,
+          days: c.days,
+        })
+        if (r.ok) {
+          await get().load()
+          void get().loadLive()
+        }
+        return r
+      },
+      setStatus: async (id, status) => {
+        const r = await post({ action: "campaign.status", id, status })
+        if (r.ok) {
+          await get().load()
+          void get().loadLive()
+        }
+        return r
+      },
+      startOffer: async (store, productId, percent, days) => {
+        const r = await post({ action: "offer.start", storeId: storeId(store), productId, percent, days })
+        if (r.ok) await get().load()
+        return r
+      },
+      endOffer: async (id) => {
+        const r = await post({ action: "offer.end", id })
+        if (r.ok) await get().load()
+        return r
+      },
+      simulate: async (store, visitors) => {
+        const r = await post({ action: "simulate", storeId: storeId(store), visitors })
+        if (r.ok) {
+          await get().load()
+          void get().loadLive()
+        }
+        return r
+      },
+
+      // Counted and charged by the server; the browser only reports what the shopper did.
+      track: (id, event) => {
+        void fetch("/api/promo/track", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, event }),
+          keepalive: true,
+        }).catch(() => {})
+      },
     }),
-    { name: "vela-promo", version: 1 },
+    { name: "vela-promo", version: 2, partialize: (s) => ({ activeStore: s.activeStore }) },
   ),
 )
 
@@ -113,7 +251,5 @@ export function resolveProduct(c: Pick<Campaign, "productId" | "productQuery" | 
 
 /** Active campaigns for a placement, best-funded first (stand-in for a real auction). */
 export function activeFor(campaigns: Campaign[], placement: PlacementId) {
-  return campaigns
-    .filter((c) => c.placement === placement && c.status === "active" && c.spent < c.budget)
-    .sort((a, b) => b.budget - b.spent - (a.budget - a.spent))
+  return campaigns.filter((c) => c.placement === placement && c.status === "active" && c.spent < c.budget)
 }

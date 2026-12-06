@@ -86,4 +86,63 @@ CREATE TABLE IF NOT EXISTS user_state (
   value       JSONB NOT NULL,
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, key)
-)
+);
+
+-- ===== Store promotion: plans, campaigns and offers =====
+-- The plan each store is on (Basic / Growth / Premium).
+CREATE TABLE IF NOT EXISTS store_plans (
+  store_id    TEXT PRIMARY KEY REFERENCES stores(id),
+  plan        TEXT NOT NULL DEFAULT 'basic' CHECK (plan IN ('basic', 'growth', 'premium')),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_by  TEXT REFERENCES users(id)
+);
+
+-- Every plan a store chose (what the super admin sees as "who bought what").
+CREATE TABLE IF NOT EXISTS plan_purchases (
+  id          BIGSERIAL PRIMARY KEY,
+  store_id    TEXT NOT NULL REFERENCES stores(id),
+  plan        TEXT NOT NULL CHECK (plan IN ('basic', 'growth', 'premium')),
+  price       NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  user_id     TEXT REFERENCES users(id),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Pay-per-click sponsored placements. Clicks are charged by the server, never by the browser.
+CREATE TABLE IF NOT EXISTS campaigns (
+  id             TEXT PRIMARY KEY,
+  store_id       TEXT NOT NULL REFERENCES stores(id),
+  placement      TEXT NOT NULL CHECK (placement IN ('search_top', 'recipe_slot', 'home_banner')),
+  product_id     TEXT REFERENCES products(id),
+  product_query  TEXT NOT NULL,
+  offer_text     TEXT NOT NULL DEFAULT '',
+  budget         NUMERIC(10, 2) NOT NULL CHECK (budget > 0),
+  spent          NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  days           INTEGER NOT NULL CHECK (days > 0),
+  status         TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'ended')),
+  impressions    INTEGER NOT NULL DEFAULT 0,
+  clicks         INTEGER NOT NULL DEFAULT 0,
+  cart_adds      INTEGER NOT NULL DEFAULT 0,
+  is_demo        BOOLEAN NOT NULL DEFAULT false,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by     TEXT REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS campaigns_store_idx ON campaigns (store_id);
+
+-- Limited-time offers: lowers a product's price at one store and restores it when the offer ends.
+CREATE TABLE IF NOT EXISTS offers (
+  id              TEXT PRIMARY KEY,
+  store_id        TEXT NOT NULL REFERENCES stores(id),
+  product_id      TEXT NOT NULL REFERENCES products(id),
+  percent         INTEGER NOT NULL CHECK (percent BETWEEN 1 AND 90),
+  old_price       NUMERIC(10, 2) NOT NULL,
+  old_original    NUMERIC(10, 2),
+  new_price       NUMERIC(10, 2) NOT NULL,
+  ends_at         TIMESTAMPTZ NOT NULL,
+  status          TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended')),
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by      TEXT REFERENCES users(id),
+  ended_at        TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS offers_store_idx ON offers (store_id)

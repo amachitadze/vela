@@ -110,7 +110,7 @@ export default function PriceManager({ user }: { user: AdminUser }) {
   const { toast } = useToast()
   const [products, setProducts] = useState<AdminProduct[] | null>(null)
   const [storeId, setStoreId] = useState<string>(user.storeId ?? "")
-  const [view, setView] = useState<"edit" | "matrix">("edit")
+  const [view, setView] = useState<"edit" | "matrix">(user.role === "super_admin" ? "matrix" : "edit")
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("all")
   const [missingOnly, setMissingOnly] = useState(false)
@@ -138,7 +138,7 @@ export default function PriceManager({ user }: { user: AdminUser }) {
     return first.map((p) => ({ id: p.storeId, name: p.store }))
   }, [products])
 
-  // Super admin starts on the first store
+  // The edit view needs a store; the super admin's default view compares all stores
   useEffect(() => {
     if (!storeId && stores.length) setStoreId(stores[0].id)
   }, [stores, storeId])
