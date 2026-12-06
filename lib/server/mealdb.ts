@@ -49,6 +49,7 @@ async function withDetails(list: RecipeSummary[]): Promise<RecipeSummary[]> {
         area: d.area,
         steps: d.instructions.length,
         ingredientCount: d.ingredients.length,
+        ingredientNames: d.ingredients.map((i) => i.name),
         featured: i === 0,
       }
     }),

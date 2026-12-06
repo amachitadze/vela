@@ -8,7 +8,7 @@ export async function GET(request: Request) {
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter((s) => /^[a-z_]{2,40}$/.test(s))
-    .slice(0, 6)
+    .slice(0, 10)
   const recipes = ingredients.length ? await recipesFor(ingredients) : await spanishRecipes()
   return NextResponse.json(
     { recipes, source: "TheMealDB" },
