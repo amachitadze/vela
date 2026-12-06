@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { BarChart3, LayoutDashboard, Megaphone } from "lucide-react"
+import { BarChart3, BookOpen, LayoutDashboard, Megaphone } from "lucide-react"
 
 import DemoBadge from "@/components/demo-badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -15,6 +15,7 @@ const TABS = [
   { href: "/partner/dashboard", label: "Products", Icon: LayoutDashboard },
   { href: "/partner/promote", label: "Promote", Icon: Megaphone },
   { href: "/partner/stats", label: "Statistics", Icon: BarChart3 },
+  { href: "/partner/store-page", label: "Store page", Icon: BookOpen },
 ]
 
 /** Shared header for the partner growth pages: title, store being viewed (demo) and section tabs. */
@@ -77,7 +78,7 @@ export default function PromoShell({
         </div>
       </header>
 
-      <nav aria-label="Partner sections" className="mb-6 grid grid-cols-3 gap-2 sm:flex">
+      <nav aria-label="Partner sections" className="mb-6 grid grid-cols-2 gap-2 sm:flex">
         {TABS.map(({ href, label, Icon }) => {
           const active = pathname === href
           return (
