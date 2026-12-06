@@ -203,7 +203,7 @@ export default function ContactPage() {
           style={{ border: 0 }}
           allowFullScreen
           loading="lazy"
-          title="Wisely Office Location"
+          title="Vela Office Location"
         ></iframe>
       </div>
     </div>

@@ -52,7 +52,7 @@ export function PartnerCustomerInsights({ height = 350 }: CustomerInsightsProps)
   const CustomTooltip = ({ active, payload }: Partial<TooltipContentProps<number, string>>) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-background border rounded-md shadow-md p-3">
+        <div className="bg-background border rounded-xl shadow-md p-3">
           <p className="font-medium">{payload[0].name}</p>
           <p className="text-lg">{payload[0].value}%</p>
         </div>

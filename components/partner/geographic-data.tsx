@@ -34,7 +34,7 @@ export function PartnerGeographicData() {
       </div>
 
       {viewType === "map" ? (
-        <div className="border rounded-md p-4 h-[400px] flex items-center justify-center bg-muted/30">
+        <div className="border rounded-xl p-4 h-[400px] flex items-center justify-center bg-muted/30">
           <div className="text-center">
             <p className="text-muted-foreground mb-2">Interactive map visualization</p>
             <p className="text-sm text-muted-foreground">
@@ -43,7 +43,7 @@ export function PartnerGeographicData() {
           </div>
         </div>
       ) : (
-        <div className="border rounded-md overflow-hidden">
+        <div className="border rounded-xl overflow-hidden">
           <table className="w-full">
             <thead>
               <tr className="bg-muted/50">

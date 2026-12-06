@@ -27,7 +27,7 @@ const translationSections = [
   {
     name: "Common",
     keys: [
-      { key: "common.app_name", en: "Wisely", es: "Wisely", ka: "Wisely" },
+      { key: "common.app_name", en: "Vela", es: "Vela", ka: "Vela" },
       { key: "common.loading", en: "Loading...", es: "Cargando...", ka: "იტვირთება..." },
       { key: "common.error", en: "An error occurred", es: "Se produjo un error", ka: "შეცდომა მოხდა" },
       { key: "common.save", en: "Save", es: "Guardar", ka: "შენახვა" },

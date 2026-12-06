@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
           <p className="lead">Last updated: June 1, 2023</p>
 
           <p>
-            At Wisely, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and
+            At Vela, we take your privacy seriously. This Privacy Policy explains how we collect, use, disclose, and
             safeguard your information when you visit our website or use our mobile application.
           </p>
 

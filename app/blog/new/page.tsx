@@ -169,7 +169,7 @@ export default function NewRecipePage() {
           </Button>
           <div>
             <h1 className="text-3xl font-bold">Create New Recipe</h1>
-            <p className="text-muted-foreground">Share your culinary creation with the Wisely community</p>
+            <p className="text-muted-foreground">Share your culinary creation with the Vela community</p>
           </div>
         </div>
 

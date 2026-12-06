@@ -65,7 +65,7 @@ export default function CreateMarketPage() {
 
   return (
     <ProtectedRoute requiredPermission={PERMISSIONS.EDIT_MARKETPLACE}>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <div className="flex items-center mb-6">
           <Button variant="ghost" onClick={() => router.back()} className="mr-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -73,7 +73,7 @@ export default function CreateMarketPage() {
           </Button>
           <div>
             <h1 className="text-3xl font-bold">Create New Market</h1>
-            <p className="text-muted-foreground">Add a new market to the Wisely marketplace</p>
+            <p className="text-muted-foreground">Add a new market to the Vela marketplace</p>
           </div>
         </div>
 
@@ -234,7 +234,7 @@ export default function CreateMarketPage() {
             >
               Cancel
             </Button>
-            <Button type="submit" className="bg-green-600 hover:bg-green-700" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <span className="animate-spin mr-2">⏳</span>

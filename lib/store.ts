@@ -380,7 +380,7 @@ export const useAppStore = create<AppState>()(
           text += `Store: ${Object.keys(storeTotals)[0]}\n`
         }
 
-        text += "\nGenerated with ComparePrecios - https://compareprecios.app"
+        text += "\nGenerated with Vela - https://vela.avma.ge"
 
         return text
       },

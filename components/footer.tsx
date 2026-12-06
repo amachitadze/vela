@@ -3,154 +3,108 @@ import { Facebook, Twitter, Instagram, Youtube, Mail, Phone } from "lucide-react
 import Logo from "@/components/logo"
 import AppStoreButtons from "@/components/app-store-buttons"
 
+const QUICK_LINKS = [
+  { href: "/search", label: "Search Products" },
+  { href: "/categories", label: "Categories" },
+  { href: "/deals", label: "Deals & Offers" },
+  { href: "/markets", label: "Supermarkets" },
+  { href: "/blog", label: "Recipe Blog" },
+  { href: "/pricing", label: "Pricing Plans" },
+  { href: "/partner-program", label: "Partner Program" },
+]
+
+const HELP_LINKS = [
+  { href: "/about", label: "About VELA" },
+  { href: "/contact", label: "Contact Us" },
+  { href: "/contact", label: "FAQ" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+  { href: "/sitemap", label: "Site Map" },
+]
+
+const SOCIALS = [
+  { href: "https://facebook.com", label: "Facebook", Icon: Facebook },
+  { href: "https://twitter.com", label: "Twitter", Icon: Twitter },
+  { href: "https://instagram.com", label: "Instagram", Icon: Instagram },
+  { href: "https://youtube.com", label: "YouTube", Icon: Youtube },
+]
+
+const linkClass =
+  "inline-block rounded-sm text-green-100/80 transition-colors hover:text-white focus-visible:text-white"
+
 export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="bg-gray-50 border-t">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <footer className="mt-8 bg-green-950 text-green-50">
+      <div className="container mx-auto px-4 py-12 sm:py-14">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <Link href="/">
+            <Link href="/" className="inline-block rounded-xl bg-white px-3 py-2">
               <Logo size="md" variant="default" withText asLink={false} />
             </Link>
-            <p className="text-muted-foreground text-sm max-w-xs">
+            <p className="max-w-xs text-sm text-green-100/80">
               VELA helps you compare prices across Spanish supermarkets to find the best deals and save money on your
               grocery shopping.
             </p>
-            <div className="flex space-x-4">
-              <Link
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Facebook className="h-5 w-5" />
-                <span className="sr-only">Facebook</span>
-              </Link>
-              <Link
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Twitter className="h-5 w-5" />
-                <span className="sr-only">Twitter</span>
-              </Link>
-              <Link
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Instagram className="h-5 w-5" />
-                <span className="sr-only">Instagram</span>
-              </Link>
-              <Link
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-primary transition-colors"
-              >
-                <Youtube className="h-5 w-5" />
-                <span className="sr-only">YouTube</span>
-              </Link>
+            <div className="flex gap-3">
+              {SOCIALS.map(({ href, label, Icon }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-green-50 transition-colors hover:bg-yellow-300 hover:text-green-950"
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="sr-only">{label}</span>
+                </Link>
+              ))}
             </div>
           </div>
 
-          <div>
-            <h3 className="font-medium text-lg mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/search" className="text-muted-foreground hover:text-primary transition-colors">
-                  Search Products
-                </Link>
-              </li>
-              <li>
-                <Link href="/categories" className="text-muted-foreground hover:text-primary transition-colors">
-                  Categories
-                </Link>
-              </li>
-              <li>
-                <Link href="/deals" className="text-muted-foreground hover:text-primary transition-colors">
-                  Deals & Offers
-                </Link>
-              </li>
-              <li>
-                <Link href="/markets" className="text-muted-foreground hover:text-primary transition-colors">
-                  Supermarkets
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors">
-                  Recipe Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors">
-                  Pricing Plans
-                </Link>
-              </li>
-              <li>
-                <Link href="/partner-program" className="text-muted-foreground hover:text-primary transition-colors">
-                  Partner Program
-                </Link>
-              </li>
+          <nav aria-label="Quick links">
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Quick Links</h3>
+            <ul className="space-y-2.5">
+              {QUICK_LINKS.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          <div>
-            <h3 className="font-medium text-lg mb-4">Help & Support</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/about" className="text-muted-foreground hover:text-primary transition-colors">
-                  About VELA
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-muted-foreground hover:text-primary transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-muted-foreground hover:text-primary transition-colors">
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link href="/sitemap" className="text-muted-foreground hover:text-primary transition-colors">
-                  Site Map
-                </Link>
-              </li>
+          <nav aria-label="Help and support">
+            <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-white">Help & Support</h3>
+            <ul className="space-y-2.5">
+              {HELP_LINKS.map((l) => (
+                <li key={l.label}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
           <div className="space-y-4">
-            <h3 className="font-medium text-lg mb-4">Download Our App</h3>
-            <p className="text-muted-foreground text-sm">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Download Our App</h3>
+            <p className="text-sm text-green-100/80">
               Get the VELA app for a better shopping experience on your mobile device.
             </p>
             <AppStoreButtons />
-            <div className="mt-4">
-              <div className="flex items-center mb-2">
-                <Mail className="h-5 w-5 mr-2 text-muted-foreground" />
-                <a href="mailto:info@vela.com" className="text-muted-foreground hover:text-primary transition-colors">
+            <div className="space-y-2 pt-2 text-sm">
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                <a href="mailto:info@vela.com" className={linkClass}>
                   info@vela.com
                 </a>
               </div>
-              <div className="flex items-center">
-                <Phone className="h-5 w-5 mr-2 text-muted-foreground" />
-                <a href="tel:+34900123456" className="text-muted-foreground hover:text-primary transition-colors">
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-yellow-300" aria-hidden="true" />
+                <a href="tel:+34900123456" className={linkClass}>
                   +34 900 123 456
                 </a>
               </div>
@@ -158,32 +112,42 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="border-t mt-12 pt-6 flex flex-col md:flex-row justify-between items-center">
-          <div className="mb-4 space-y-1 md:mb-0">
-            <p className="text-sm text-muted-foreground">&copy; {currentYear} VELA. All rights reserved.</p>
-            <p className="text-xs text-muted-foreground">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 md:flex-row md:items-center">
+          <div className="space-y-1">
+            <p className="text-sm text-green-100/80">&copy; {currentYear} VELA. All rights reserved.</p>
+            <p className="text-xs text-green-100/70">
               Product data and photos:{" "}
-              <a href="https://world.openfoodfacts.org" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://world.openfoodfacts.org"
+                className="underline hover:text-white"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Open Food Facts
               </a>{" "}
               (ODbL, CC BY-SA). Prices: partner stores and{" "}
-              <a href="https://prices.openfoodfacts.org" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://prices.openfoodfacts.org"
+                className="underline hover:text-white"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Open Prices
               </a>
               .
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
-            <Link href="/privacy" className="hover:text-primary transition-colors">
+          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link href="/privacy" className={linkClass}>
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-primary transition-colors">
+            <Link href="/terms" className={linkClass}>
               Terms
             </Link>
-            <Link href="/privacy" className="hover:text-primary transition-colors">
+            <Link href="/privacy" className={linkClass}>
               Cookies
             </Link>
-            <Link href="/sitemap" className="hover:text-primary transition-colors">
+            <Link href="/sitemap" className={linkClass}>
               Sitemap
             </Link>
           </div>

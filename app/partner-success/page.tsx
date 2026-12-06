@@ -16,7 +16,7 @@ export default function PartnerSuccessPage() {
           </CardHeader>
           <CardContent>
             <p className="mb-4">
-              Thank you for registering your business with Wisely. Your application has been received and is now pending
+              Thank you for registering your business with Vela. Your application has been received and is now pending
               approval.
             </p>
             <div className="rounded-lg bg-muted p-4 text-left mb-4">

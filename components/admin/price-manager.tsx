@@ -357,7 +357,7 @@ export default function PriceManager({ user }: { user: AdminUser }) {
                     <Button
                       onClick={() => save(p)}
                       disabled={!dirty || saving[p.id]}
-                      className="bg-green-600 hover:bg-green-700"
+                     
                     >
                       {saving[p.id] ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                       Save
@@ -489,7 +489,7 @@ function AddProductDialog({ onCreated }: { onCreated: () => void }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-green-600 hover:bg-green-700">
+        <Button>
           <Plus className="mr-2 h-4 w-4" />
           Add Product
         </Button>
@@ -555,7 +555,7 @@ function AddProductDialog({ onCreated }: { onCreated: () => void }) {
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={busy} className="bg-green-600 hover:bg-green-700">
+          <Button onClick={submit} disabled={busy}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Add Product
           </Button>

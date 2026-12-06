@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 
 export default function CreateMarketLoading() {
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-6 sm:py-8">
       <div className="flex items-center mb-6">
         <Skeleton className="h-10 w-10 rounded-md mr-4" />
         <div>

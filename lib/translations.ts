@@ -17,7 +17,7 @@ interface Translations {
 const translations: Translations = {
   en: {
     common: {
-      app_name: "Wisely",
+      app_name: "Vela",
       loading: "Loading...",
       error: "An error occurred",
       save: "Save",
@@ -209,7 +209,7 @@ const translations: Translations = {
   },
   es: {
     common: {
-      app_name: "Wisely",
+      app_name: "Vela",
       loading: "Cargando...",
       error: "Se produjo un error",
       save: "Guardar",
@@ -401,7 +401,7 @@ const translations: Translations = {
   },
   ka: {
     common: {
-      app_name: "Wisely",
+      app_name: "Vela",
       loading: "იტვირთება...",
       error: "შეცდომა მოხდა",
       save: "შენახვა",

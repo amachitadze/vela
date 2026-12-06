@@ -34,6 +34,7 @@ import { useToast } from "@/components/ui/use-toast"
 import { useAuthStore } from "@/lib/auth-store"
 import { useTranslation } from "@/lib/translations"
 import { useAppStore } from "@/lib/store"
+import RecipeShopPanel from "@/components/recipe-shop-panel"
 
 // Mock recipe data
 const mockRecipes = [
@@ -470,14 +471,14 @@ export default function RecipePage() {
                 />
               </div>
               <div>
-                <p className="font-medium flex items-center">
+                <div className="font-medium flex items-center">
                   {recipe.author.name}
                   {recipe.author.verified && (
                     <Badge variant="outline" className="ml-1 h-4 px-1 text-xs bg-blue-50 text-blue-600 border-blue-200">
                       ✓
                     </Badge>
                   )}
-                </p>
+                </div>
                 <p className="text-sm text-muted-foreground">{recipe.author.bio}</p>
               </div>
             </div>
@@ -661,47 +662,7 @@ export default function RecipePage() {
 
         <div className="lg:col-span-1">
           <div className="sticky top-24">
-            <div className="mb-6 rounded-3xl border border-border/70 bg-white p-5 shadow-soft sm:p-6">
-              <h3 className="mb-4 text-lg font-bold">Ingredients You May Need</h3>
-              <div className="space-y-4">
-                {related.length === 0 && (
-                  <p className="text-sm text-muted-foreground">No matching products in the catalog yet.</p>
-                )}
-                {related.map((product: any) => (
-                  <Link
-                    key={product.id}
-                    href={product.url}
-                    className="flex items-center rounded-2xl p-2 transition-colors hover:bg-green-50"
-                  >
-                    <div className="relative mr-3 h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-border/60">
-                      <Image
-                        src={product.image || "/placeholder.svg"}
-                        alt={product.name}
-                        fill
-                        sizes="64px"
-                        className="object-contain p-1"
-                      />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium">{product.name}</p>
-                      {product.price != null ? (
-                        <p className="font-bold text-green-700">
-                          €{product.price.toFixed(2)}
-                          {product.store && <span className="ml-1 text-xs font-normal text-muted-foreground">at {product.store}</span>}
-                        </p>
-                      ) : (
-                        <p className="text-xs text-muted-foreground">No price yet</p>
-                      )}
-                    </div>
-                    <ExternalLink className="h-4 w-4 text-muted-foreground" />
-                  </Link>
-                ))}
-              </div>
-              <Button size="lg" className="mt-4 w-full" onClick={addIngredientsToList}>
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Add All to List
-              </Button>
-            </div>
+            <RecipeShopPanel items={related} servings={typeof recipe.servings === "number" ? recipe.servings : undefined} />
 
             <div className="rounded-3xl border border-border/70 bg-white p-5 shadow-card sm:p-6">
               <h3 className="mb-4 text-lg font-bold">Tags</h3>
@@ -716,6 +677,7 @@ export default function RecipePage() {
           </div>
         </div>
       </div>
+      <div className="h-16 lg:hidden" aria-hidden="true" />
     </div>
   )
 }

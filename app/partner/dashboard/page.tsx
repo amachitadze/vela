@@ -262,9 +262,10 @@ export default function PartnerDashboardPage() {
 
   return (
     <ProtectedRoute>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6 sm:py-8">
         <header className="mb-8">
-          <h1 className="text-3xl font-bold">Partner Dashboard</h1>
+          <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Partner workspace</span>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Partner Dashboard</h1>
           <p className="text-muted-foreground">Manage your products and view performance analytics</p>
         </header>
 
