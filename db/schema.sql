@@ -182,4 +182,40 @@ CREATE TABLE IF NOT EXISTS store_magazines (
   created_by   TEXT REFERENCES users(id)
 );
 
-CREATE INDEX IF NOT EXISTS store_magazines_store_idx ON store_magazines (store_id, valid_to DESC)
+CREATE INDEX IF NOT EXISTS store_magazines_store_idx ON store_magazines (store_id, valid_to DESC);
+
+-- ===== Store website: profile and branches =====
+CREATE TABLE IF NOT EXISTS store_profiles (
+  store_id    TEXT PRIMARY KEY REFERENCES stores(id),
+  tagline     TEXT NOT NULL DEFAULT '',
+  about       TEXT NOT NULL DEFAULT '',
+  logo_url    TEXT,
+  cover_url   TEXT,
+  phone       TEXT,
+  email       TEXT,
+  website     TEXT,
+  address     TEXT,
+  city        TEXT,
+  hours       JSONB NOT NULL DEFAULT '{}',
+  social      JSONB NOT NULL DEFAULT '{}',
+  features    JSONB NOT NULL DEFAULT '[]',
+  is_demo     BOOLEAN NOT NULL DEFAULT false,
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_by  TEXT REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS store_locations (
+  id          TEXT PRIMARY KEY,
+  store_id    TEXT NOT NULL REFERENCES stores(id),
+  name        TEXT NOT NULL,
+  address     TEXT NOT NULL,
+  city        TEXT,
+  phone       TEXT,
+  hours_text  TEXT,
+  lat         NUMERIC(9, 6),
+  lng         NUMERIC(9, 6),
+  is_demo     BOOLEAN NOT NULL DEFAULT false,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS store_locations_store_idx ON store_locations (store_id)

@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
-import { ArrowLeft, BookOpen, ExternalLink, Megaphone, ShoppingCart, Tag } from "lucide-react"
+import { ArrowLeft, BookOpen, Clock, ExternalLink, Info, Mail, MapPin, Megaphone, Navigation, Phone, ShoppingCart, Tag } from "lucide-react"
 
 import DemoBadge from "@/components/demo-badge"
 import { useCatalog } from "@/components/catalog-provider"
@@ -26,6 +26,35 @@ interface PageData {
   }[]
   offers: { id: string; productId: string; productName: string; percent: number; oldPrice: number; newPrice: number; endsAt: string }[]
   ads: { id: string; productId: string | null; productQuery: string; offerText: string }[]
+  profile: {
+    tagline: string; about: string; logoUrl: string | null; coverUrl: string | null; phone: string | null; email: string | null
+    website: string | null; address: string | null; city: string | null; hours: Record<string, string | null>
+    social: Record<string, string>; features: string[]; demo: boolean
+  }
+  locations: { id: string; name: string; address: string; city: string | null; phone: string | null; hoursText: string | null; lat: number | null; lng: number | null; demo: boolean }[]
+}
+
+const DAYS = [["mon", "Monday"], ["tue", "Tuesday"], ["wed", "Wednesday"], ["thu", "Thursday"], ["fri", "Friday"], ["sat", "Saturday"], ["sun", "Sunday"]] as const
+const SOCIAL_LABEL: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", x: "X", youtube: "YouTube", tiktok: "TikTok" }
+
+/** Is the store open right now (Spanish time)? Returns the status and today's hours. */
+function openNow(hours: Record<string, string | null>) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date())
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ""
+  const key = get("weekday").slice(0, 3).toLowerCase()
+  const today = hours[key]
+  if (!today) return { open: false, today: null as string | null, known: Object.values(hours).some(Boolean) }
+  const [from, to] = today.split("-")
+  const now = `${get("hour")}:${get("minute")}`
+  return { open: now >= from && now < to, today, known: true }
+}
+
+const mapsUrl = (q: string) => `https://www.openstreetmap.org/search?query=${encodeURIComponent(q)}`
+
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = (d: number) => (d * Math.PI) / 180
+  const x = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(x))
 }
 
 const WEBSITES: Record<string, string> = {
@@ -50,6 +79,12 @@ export default function SupermarketPage() {
   const { products } = useCatalog()
   const { addToShoppingList } = useAppStore()
   const [data, setData] = useState<PageData | null | undefined>(undefined)
+  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null)
+  const locate = () =>
+    navigator.geolocation?.getCurrentPosition(
+      (p) => setHere({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => toast({ title: "Location not shared", description: "Allow location access to sort branches by distance." }),
+    )
 
   useEffect(() => {
     fetch(`/api/stores/${id}`, { cache: "no-store" })
@@ -82,6 +117,10 @@ export default function SupermarketPage() {
   const { store } = data
   const mine = products.filter((p) => p.prices.some((x) => x.store === store.name && x.price > 0))
   const priceAt = (p: CatalogProduct) => p.prices.find((x) => x.store === store.name)
+  const status = openNow(data.profile.hours)
+  const branches = data.locations
+    .map((l) => ({ ...l, km: here && l.lat !== null && l.lng !== null ? distanceKm(here, { lat: l.lat, lng: l.lng }) : null }))
+    .sort((x, y) => (x.km ?? 1e9) - (y.km ?? 1e9))
   const add = (p: CatalogProduct) => {
     addToShoppingList(p as any, 1, store.name)
     toast({ title: "Added to shopping list", description: `${p.name} from ${store.name}.` })
@@ -94,30 +133,63 @@ export default function SupermarketPage() {
         Back to markets
       </Link>
 
-      <header className="mb-6 overflow-hidden rounded-3xl p-6 text-white sm:p-8" style={{ background: `linear-gradient(135deg, ${store.color || "#15803d"}, #052e16)` }}>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{store.name}</h1>
-            <p className="mt-1 text-sm text-white/85 sm:text-base">
-              {data.offers.length} sale{data.offers.length === 1 ? "" : "s"} now · {mine.length} priced products · {data.magazines.filter((m) => m.validTo >= today()).length} magazine(s)
-            </p>
+      <header className="relative mb-6 overflow-hidden rounded-3xl text-white" style={{ background: `linear-gradient(135deg, ${store.color || "#15803d"}, #052e16)` }}>
+        {data.profile.coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={data.profile.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="relative bg-gradient-to-t from-black/70 via-black/30 to-transparent p-6 pt-24 sm:p-8 sm:pt-32">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-end gap-4">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white text-2xl font-bold text-green-800 shadow-lg sm:h-24 sm:w-24">
+                {data.profile.logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={data.profile.logoUrl} alt={`${store.name} logo`} className="h-full w-full object-contain p-2" />
+                ) : (
+                  store.name.slice(0, 2).toUpperCase()
+                )}
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{store.name}</h1>
+                {data.profile.tagline && <p className="mt-1 text-sm text-white/90 sm:text-base">{data.profile.tagline}</p>}
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  {status.known && (
+                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold ${status.open ? "bg-green-500/90" : "bg-white/20"}`}>
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {status.open ? `Open now · ${status.today}` : status.today ? `Closed now · today ${status.today}` : "Closed today"}
+                    </span>
+                  )}
+                  <span className="rounded-full bg-white/20 px-2.5 py-1">{data.offers.length} sale{data.offers.length === 1 ? "" : "s"}</span>
+                  <span className="rounded-full bg-white/20 px-2.5 py-1">{mine.length} priced products</span>
+                  {data.profile.demo && <DemoBadge label="Sample details" />}
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {data.profile.phone && (
+                <Button asChild variant="secondary" size="sm">
+                  <a href={`tel:${data.profile.phone.replace(/\s/g, "")}`}><Phone className="mr-2 h-4 w-4" aria-hidden="true" />Call</a>
+                </Button>
+              )}
+              {(data.profile.website ?? WEBSITES[store.id]) && (
+                <Button asChild variant="secondary" size="sm">
+                  <a href={data.profile.website ?? WEBSITES[store.id]} target="_blank" rel="noopener noreferrer">
+                    Website <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
+                  </a>
+                </Button>
+              )}
+            </div>
           </div>
-          {WEBSITES[store.id] && (
-            <Button asChild variant="secondary">
-              <a href={WEBSITES[store.id]} target="_blank" rel="noopener noreferrer">
-                Official website <ExternalLink className="ml-2 h-4 w-4" aria-hidden="true" />
-              </a>
-            </Button>
-          )}
         </div>
       </header>
-
       <Tabs defaultValue="offers">
         <TabsList className="mb-6 flex h-auto flex-wrap justify-start">
           <TabsTrigger value="offers">Sales ({data.offers.length})</TabsTrigger>
           <TabsTrigger value="products">Products ({mine.length})</TabsTrigger>
           <TabsTrigger value="posts">Posts ({data.posts.length})</TabsTrigger>
           <TabsTrigger value="magazines">Magazines ({data.magazines.length})</TabsTrigger>
+          <TabsTrigger value="about">About and contact</TabsTrigger>
+          <TabsTrigger value="branches">Branches ({data.locations.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="offers">
@@ -267,8 +339,99 @@ export default function SupermarketPage() {
             </div>
           )}
         </TabsContent>
-      </Tabs>
-    </div>
+        <TabsContent value="about">
+          <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+            <Card>
+              <CardContent className="space-y-5 p-6">
+                <div>
+                  <h2 className="mb-2 flex items-center gap-2 text-xl font-semibold"><Info className="h-5 w-5 text-green-600" aria-hidden="true" />About {store.name}</h2>
+                  <p className="whitespace-pre-line text-muted-foreground">{data.profile.about || "This store has not added a description yet."}</p>
+                </div>
+                {data.profile.features.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {data.profile.features.map((x) => (<Badge key={x} variant="outline">{x}</Badge>))}
+                  </div>
+                )}
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  {(data.profile.address || data.profile.city) && (
+                    <div className="flex gap-2"><MapPin className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+                      <div><dt className="font-medium">Address</dt><dd className="text-sm text-muted-foreground">{[data.profile.address, data.profile.city].filter(Boolean).join(", ")}</dd></div></div>
+                  )}
+                  {data.profile.phone && (
+                    <div className="flex gap-2"><Phone className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+                      <div><dt className="font-medium">Phone</dt><dd className="text-sm"><a className="text-green-700 hover:underline" href={`tel:${data.profile.phone.replace(/\s/g, "")}`}>{data.profile.phone}</a></dd></div></div>
+                  )}
+                  {data.profile.email && (
+                    <div className="flex gap-2"><Mail className="mt-0.5 h-5 w-5 shrink-0 text-green-600" aria-hidden="true" />
+                      <div><dt className="font-medium">Email</dt><dd className="text-sm"><a className="text-green-700 hover:underline" href={`mailto:${data.profile.email}`}>{data.profile.email}</a></dd></div></div>
+                  )}
+                </dl>
+                {Object.keys(data.profile.social).length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {Object.entries(data.profile.social).map(([k, url]) => (
+                      <Button key={k} asChild variant="outline" size="sm">
+                        <a href={url} target="_blank" rel="noopener noreferrer">{SOCIAL_LABEL[k] ?? k}</a>
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <Card className="h-fit">
+              <CardContent className="p-6">
+                <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold"><Clock className="h-5 w-5 text-green-600" aria-hidden="true" />Opening hours</h2>
+                <table className="w-full text-sm">
+                  <tbody>
+                    {DAYS.map(([k, label]) => (
+                      <tr key={k} className="border-b last:border-0">
+                        <th scope="row" className="py-2 text-left font-medium">{label}</th>
+                        <td className="py-2 text-right tabular-nums text-muted-foreground">{data.profile.hours[k] ?? "Closed"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-2 text-xs text-muted-foreground">Spanish time.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="branches">
+          {data.locations.length === 0 ? (
+            <Empty icon={<MapPin className="h-6 w-6" aria-hidden="true" />} text="No branches listed yet." />
+          ) : (
+            <div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">{here ? "Sorted by distance from you." : "Share your location to see the nearest branch first."}</p>
+                {!here && (
+                  <Button variant="outline" size="sm" onClick={locate}><Navigation className="mr-2 h-4 w-4" aria-hidden="true" />Nearest first</Button>
+                )}
+              </div>
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {branches.map((l) => (
+                  <Card key={l.id}>
+                    <CardContent className="p-5">
+                      <div className="mb-1 flex items-start justify-between gap-2">
+                        <h3 className="font-semibold">{store.name} {l.name}</h3>
+                        {l.km !== null && <Badge variant="outline">{l.km.toFixed(1)} km</Badge>}
+                      </div>
+                      <p className="text-sm text-muted-foreground">{l.address}{l.city ? `, ${l.city}` : ""}</p>
+                      {l.hoursText && <p className="mt-1 text-sm text-muted-foreground">{l.hoursText}</p>}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Button asChild variant="outline" size="sm">
+                          <a href={mapsUrl(`${store.name} ${l.address} ${l.city ?? ""}`)} target="_blank" rel="noopener noreferrer">Open map</a>
+                        </Button>
+                        {l.phone && (<Button asChild variant="outline" size="sm"><a href={`tel:${l.phone.replace(/\s/g, "")}`}>Call</a></Button>)}
+                        {l.demo && <DemoBadge label="Sample" />}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>    </div>
   )
 }
 

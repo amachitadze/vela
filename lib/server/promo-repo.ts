@@ -311,6 +311,11 @@ export async function getStorePage(storeId: string) {
   await expire()
   const store = (await sql`SELECT id, name, color FROM stores WHERE id = ${storeId}`)[0]
   if (!store) return null
+  const [profileRows, locs] = await Promise.all([
+    sql`SELECT * FROM store_profiles WHERE store_id = ${storeId}`,
+    sql`SELECT * FROM store_locations WHERE store_id = ${storeId} ORDER BY name`,
+  ])
+  const pr = profileRows[0] as any
   const [posts, mags, offers, campaigns] = await Promise.all([
     sql`SELECT * FROM store_posts WHERE store_id = ${storeId} ORDER BY created_at DESC LIMIT 50`,
     sql`SELECT * FROM store_magazines WHERE store_id = ${storeId} ORDER BY valid_to DESC LIMIT 20`,
@@ -322,6 +327,17 @@ export async function getStorePage(storeId: string) {
   ])
   return {
     store: store as { id: string; name: string; color: string },
+    profile: {
+      tagline: pr?.tagline ?? "", about: pr?.about ?? "", logoUrl: pr?.logo_url ?? null, coverUrl: pr?.cover_url ?? null,
+      phone: pr?.phone ?? null, email: pr?.email ?? null, website: pr?.website ?? null, address: pr?.address ?? null,
+      city: pr?.city ?? null, hours: (pr?.hours ?? {}) as Record<string, string | null>, social: (pr?.social ?? {}) as Record<string, string>,
+      features: (pr?.features ?? []) as string[], demo: pr?.is_demo ?? false,
+    },
+    locations: (locs as any[]).map((l) => ({
+      id: l.id as string, name: l.name as string, address: l.address as string, city: (l.city ?? null) as string | null,
+      phone: (l.phone ?? null) as string | null, hoursText: (l.hours_text ?? null) as string | null,
+      lat: l.lat === null ? null : Number(l.lat), lng: l.lng === null ? null : Number(l.lng), demo: l.is_demo as boolean,
+    })),
     posts: (posts as any[]).map((r): PostRow => ({
       id: r.id, storeId: r.store_id, title: r.title, body: r.body, imageUrl: r.image_url, productId: r.product_id,
       demo: r.is_demo, createdAt: new Date(r.created_at).toISOString(),
@@ -357,15 +373,58 @@ export async function createMagazine(
 }
 
 /** Store that owns a post or magazine, for permission checks. */
-export async function getContentStore(kind: "post" | "magazine", id: string): Promise<string | null> {
+export async function getContentStore(kind: "post" | "magazine" | "location", id: string): Promise<string | null> {
   const sql = getSql()
-  const r = kind === "post" ? await sql`SELECT store_id FROM store_posts WHERE id = ${id}` : await sql`SELECT store_id FROM store_magazines WHERE id = ${id}`
+  const r =
+    kind === "post" ? await sql`SELECT store_id FROM store_posts WHERE id = ${id}`
+    : kind === "magazine" ? await sql`SELECT store_id FROM store_magazines WHERE id = ${id}`
+    : await sql`SELECT store_id FROM store_locations WHERE id = ${id}`
   return (r[0]?.store_id as string) ?? null
 }
 
-export async function deleteContent(session: AdminSession, kind: "post" | "magazine", id: string) {
+export async function deleteContent(session: AdminSession, kind: "post" | "magazine" | "location", id: string) {
   const sql = getSql()
   if (kind === "post") await sql`DELETE FROM store_posts WHERE id = ${id}`
-  else await sql`DELETE FROM store_magazines WHERE id = ${id}`
+  else if (kind === "magazine") await sql`DELETE FROM store_magazines WHERE id = ${id}`
+  else await sql`DELETE FROM store_locations WHERE id = ${id}`
   await logActivity(session, `${kind}.delete`, kind, id, null)
+}
+export interface ProfileInput {
+  storeId: string
+  tagline: string
+  about: string
+  logoUrl: string | null
+  coverUrl: string | null
+  phone: string | null
+  email: string | null
+  website: string | null
+  address: string | null
+  city: string | null
+  hours: Record<string, string | null>
+  social: Record<string, string>
+  features: string[]
+}
+
+export async function saveProfile(session: AdminSession, p: ProfileInput) {
+  await getSql()`
+    INSERT INTO store_profiles (store_id, tagline, about, logo_url, cover_url, phone, email, website, address, city, hours, social, features, is_demo, updated_by)
+    VALUES (${p.storeId}, ${p.tagline}, ${p.about}, ${p.logoUrl}, ${p.coverUrl}, ${p.phone}, ${p.email}, ${p.website}, ${p.address}, ${p.city},
+            ${JSON.stringify(p.hours)}::jsonb, ${JSON.stringify(p.social)}::jsonb, ${JSON.stringify(p.features)}::jsonb, false, ${session.userId})
+    ON CONFLICT (store_id) DO UPDATE SET
+      tagline = EXCLUDED.tagline, about = EXCLUDED.about, logo_url = EXCLUDED.logo_url, cover_url = EXCLUDED.cover_url,
+      phone = EXCLUDED.phone, email = EXCLUDED.email, website = EXCLUDED.website, address = EXCLUDED.address, city = EXCLUDED.city,
+      hours = EXCLUDED.hours, social = EXCLUDED.social, features = EXCLUDED.features, is_demo = false,
+      updated_at = now(), updated_by = EXCLUDED.updated_by`
+  await logActivity(session, "profile.save", "store", p.storeId, null)
+}
+
+export async function createLocation(
+  session: AdminSession,
+  l: { storeId: string; name: string; address: string; city: string | null; phone: string | null; hoursText: string | null; lat: number | null; lng: number | null },
+) {
+  const id = `loc-${randomUUID().slice(0, 8)}`
+  await getSql()`INSERT INTO store_locations (id, store_id, name, address, city, phone, hours_text, lat, lng)
+                 VALUES (${id}, ${l.storeId}, ${l.name}, ${l.address}, ${l.city}, ${l.phone}, ${l.hoursText}, ${l.lat}, ${l.lng})`
+  await logActivity(session, "location.create", "location", id, { store: l.storeId })
+  return id
 }
