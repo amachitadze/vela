@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { Download } from "lucide-react"
 
@@ -26,6 +26,10 @@ export default function RevenuePanel() {
   const plans = usePromoStore((s) => s.plans)
   const campaigns = usePromoStore((s) => s.campaigns)
   const purchases = usePromoStore((s) => s.purchases) ?? []
+  const load = usePromoStore((s) => s.load)
+  useEffect(() => {
+    void load()
+  }, [load])
 
   const model = useMemo(() => revenueModel(plans), [plans])
   const mrr = model.last.total
@@ -50,8 +54,8 @@ export default function RevenuePanel() {
     <div className="space-y-6">
       <p className="rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-900 ring-1 ring-yellow-200">
         <strong>Modelled demo numbers</strong>, built from the plan prices and per-click rates in <code>lib/promo.ts</code>. They show how the business
-        model works, not money received. The plans and campaigns listed under “What stores bought” are real choices made in the store workspaces on this
-        browser.
+        model works, not money received. The plans and campaigns listed under “What stores bought” are real choices made in the store workspaces and
+        saved in the database.
       </p>
 
       <section aria-label="Key numbers" className="grid grid-cols-2 gap-3 xl:grid-cols-4">

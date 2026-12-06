@@ -37,8 +37,12 @@ export default function RecipeShopPanel({ items, servings }: { items: RecipeShop
 
   // Sponsored slot: a store paying to be the suggestion for an ingredient this recipe actually uses
   const { products } = useCatalog()
-  const campaigns = usePromoStore((s) => s.campaigns)
+  const campaigns = usePromoStore((s) => s.live)
+  const loadLive = usePromoStore((s) => s.loadLive)
   const track = usePromoStore((s) => s.track)
+  useEffect(() => {
+    void loadLive()
+  }, [loadLive])
   const sponsored = useMemo(() => {
     // The same product can exist twice in the catalog (different spelling), so match by id or by name
     const ids = new Set(items.map((i) => i.product?.id).filter(Boolean))

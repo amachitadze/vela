@@ -20,9 +20,14 @@ export default function SponsoredProduct({ results }: { results: CatalogProduct[
   const { toast } = useToast()
   const { products } = useCatalog()
   const { addToShoppingList } = useAppStore()
-  const campaigns = usePromoStore((s) => s.campaigns)
+  const campaigns = usePromoStore((s) => s.live)
+  const loadLive = usePromoStore((s) => s.loadLive)
   const track = usePromoStore((s) => s.track)
   const seen = useRef<string | null>(null)
+
+  useEffect(() => {
+    void loadLive()
+  }, [loadLive])
 
   const hit = useMemo(() => {
     const ids = new Set(results.map((r) => r.id))

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { AlertTriangle, Check, Lock, Pause, Play, Rocket, Sparkles } from "lucide-react"
+import { AlertTriangle, Check, FlaskConical, Lock, Pause, Play, Rocket, Sparkles, Tag } from "lucide-react"
 
 import ProtectedRoute from "@/components/protected-route"
 import PromoShell from "@/components/partner/promo-shell"
@@ -29,6 +29,15 @@ export default function PromotePage() {
   const campaigns = usePromoStore((s) => s.campaigns)
   const addCampaign = usePromoStore((s) => s.addCampaign)
   const setStatus = usePromoStore((s) => s.setStatus)
+  const offers = usePromoStore((s) => s.offers)
+  const startOffer = usePromoStore((s) => s.startOffer)
+  const endOffer = usePromoStore((s) => s.endOffer)
+  const simulate = usePromoStore((s) => s.simulate)
+  const [offerProductId, setOfferProductId] = useState("")
+  const [percent, setPercent] = useState(15)
+  const [offerDays, setOfferDays] = useState(3)
+  const [visitors, setVisitors] = useState(100)
+  const [busy, setBusy] = useState(false)
 
   const plan = planOf(plans, store)
   const [placement, setPlacement] = useState<PlacementId>("search_top")
@@ -42,25 +51,67 @@ export default function PromotePage() {
     return own.length ? own : products
   }, [products, store])
 
+  const priced = useMemo(() => options.filter((p) => p.prices.some((x) => x.store === store && x.price > 0)), [options, store])
+  const offerProduct = priced.find((p) => p.id === offerProductId) ?? priced[0]
+  const myOffers = offers.filter((o) => o.store === store)
   const chosen = options.find((p) => p.id === productId) ?? options[0]
   const place = placementById(placement)
   const locked = !planAtLeast(plan, place.minPlan)
   const f = forecast(placement, budget, days)
   const mine = campaigns.filter((c) => c.store === store)
 
-  const choosePlan = (id: (typeof PLANS)[number]["id"]) => {
-    setPlan(store, id)
+  const failed = (r: { reason?: string }) => {
+    const text =
+      r.reason === "signin" ? "Sign in with a store account to save changes."
+      : r.reason === "forbidden" ? "This account cannot change that store."
+      : r.reason === "no_price" ? "This store has no price for that product yet. Add one in Products first."
+      : r.reason === "already_active" ? "That product already has a running offer."
+      : r.reason?.startsWith("plan_required") ? "Your plan does not include this placement."
+      : "Something went wrong. Try again."
+    toast({ title: "Not saved", description: text, variant: "destructive" })
+  }
+
+  const choosePlan = async (id: (typeof PLANS)[number]["id"]) => {
+    const r = await setPlan(store, id)
+    if (!r.ok) return failed(r)
     toast({ title: `${store} is now on ${PLANS.find((p) => p.id === id)!.name}`, description: "Demo only: no payment was taken." })
   }
 
-  const launch = () => {
+  const runOffer = async () => {
+    if (!offerProduct) return
+    setBusy(true)
+    const r = await startOffer(store, offerProduct.id, percent, offerDays)
+    setBusy(false)
+    if (!r.ok) return failed(r)
+    toast({ title: "Offer is live", description: `${offerProduct.name} is ${percent}% off at ${store}. Shoppers see the new price when they compare.` })
+  }
+
+  const stopOffer = async (id: string) => {
+    const r = await endOffer(id)
+    if (!r.ok) return failed(r)
+    toast({ title: "Offer ended", description: "The regular price is back." })
+  }
+
+  const runSimulation = async () => {
+    setBusy(true)
+    const r = await simulate(store, visitors)
+    setBusy(false)
+    if (!r.ok) return failed(r)
+    toast({
+      title: "Test traffic added",
+      description: r.campaigns ? `${r.impressions} views, ${r.clicks} clicks and ${r.carts} list additions across ${r.campaigns} running campaign(s).` : "No running campaigns to send traffic to. Launch or resume one first.",
+    })
+  }
+
+  const launch = async () => {
     if (!chosen) return
     if (locked) {
       toast({ title: "Upgrade needed", description: `${place.label} is available on the ${PLANS.find((p) => p.id === place.minPlan)!.name} plan.` })
       return
     }
-    addCampaign({ store, placement, productId: chosen.id, productQuery: chosen.name, offerText: offer.trim(), budget, days })
-    toast({ title: "Campaign is live", description: "Demo: it now appears on the matching search and recipe pages." })
+    const r = await addCampaign({ store, placement, productId: chosen.id, productQuery: chosen.name, offerText: offer.trim(), budget, days })
+    if (!r.ok) return failed(r)
+    toast({ title: "Campaign is live", description: "It now appears on the matching search and recipe pages." })
     setOffer("")
   }
 
@@ -259,8 +310,127 @@ export default function PromotePage() {
           </Card>
         </section>
 
-        {/* Campaigns */}
-        <section aria-labelledby="campaigns-h">
+        {/* Offers */}
+        <section aria-labelledby="offers-h" className="mb-10 grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle id="offers-h" className="flex items-center gap-2">
+                <Tag className="h-5 w-5 text-green-600" aria-hidden="true" />
+                Run a sale
+              </CardTitle>
+              <CardDescription>Cut the price of one product for a few days. The old price is shown crossed out and comes back by itself.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {priced.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{store} has no priced products yet. Add prices in Products first.</p>
+              ) : (
+                <>
+                  <div className="grid gap-2">
+                    <Label htmlFor="offer-product">Product</Label>
+                    <Select value={offerProduct?.id ?? ""} onValueChange={setOfferProductId}>
+                      <SelectTrigger id="offer-product"><SelectValue placeholder="Choose a product" /></SelectTrigger>
+                      <SelectContent className="max-h-72">
+                        {priced.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.name} · {eur(p.prices.find((x) => x.store === store)!.price)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                      <Label htmlFor="offer-percent">Discount</Label>
+                      <Select value={String(percent)} onValueChange={(v) => setPercent(Number(v))}>
+                        <SelectTrigger id="offer-percent"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[5, 10, 15, 20, 30, 50].map((d) => (<SelectItem key={d} value={String(d)}>{d}% off</SelectItem>))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <Label htmlFor="offer-days">Runs for</Label>
+                      <Select value={String(offerDays)} onValueChange={(v) => setOfferDays(Number(v))}>
+                        <SelectTrigger id="offer-days"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          {[1, 3, 7, 14].map((d) => (<SelectItem key={d} value={String(d)}>{d} {d === 1 ? "day" : "days"}</SelectItem>))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  {offerProduct && (
+                    <p className="text-sm text-muted-foreground">
+                      New price:{" "}
+                      <span className="font-bold text-green-800">
+                        {eur(Math.round(offerProduct.prices.find((x) => x.store === store)!.price * (1 - percent / 100) * 100) / 100)}
+                      </span>
+                    </p>
+                  )}
+                  <Button onClick={runOffer} disabled={busy || !offerProduct} className="w-full">
+                    <Tag className="mr-2 h-4 w-4" aria-hidden="true" />
+                    Start sale
+                  </Button>
+                </>
+              )}
+              {myOffers.length > 0 && (
+                <ul className="space-y-2 border-t pt-4">
+                  {myOffers.map((o) => (
+                    <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span>
+                        <span className="font-semibold">{o.productName}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {o.percent}% off · {eur(o.oldPrice)} → {eur(o.newPrice)} ·{" "}
+                          {o.status === "active" ? `until ${o.endsAt.slice(0, 10)}` : "ended"}
+                        </span>
+                      </span>
+                      {o.status === "active" ? (
+                        <Button variant="outline" size="sm" onClick={() => stopOffer(o.id)}>End sale</Button>
+                      ) : (
+                        <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">Ended</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="h-fit border-dashed">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2">
+                  <FlaskConical className="h-5 w-5 text-green-600" aria-hidden="true" />
+                  Test traffic
+                </span>
+                <DemoBadge label="Test tool" />
+              </CardTitle>
+              <CardDescription>
+                Send pretend shoppers to your running campaigns to see spend, budget limits and statistics react. Every counted click is charged
+                by the server at the placement price.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-2">
+                <Label htmlFor="sim-visitors">Shoppers per campaign</Label>
+                <Select value={String(visitors)} onValueChange={(v) => setVisitors(Number(v))}>
+                  <SelectTrigger id="sim-visitors"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {[25, 100, 250, 500].map((d) => (<SelectItem key={d} value={String(d)}>{d} shoppers</SelectItem>))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button variant="secondary" onClick={runSimulation} disabled={busy} className="w-full">
+                <FlaskConical className="mr-2 h-4 w-4" aria-hidden="true" />
+                Simulate shoppers
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Tip: a campaign stops by itself when its budget is used. Pause and resume it to test on and off.
+              </p>
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Campaigns */}        <section aria-labelledby="campaigns-h">
           <h2 id="campaigns-h" className="mb-4 text-xl font-bold">
             Your campaigns
           </h2>
@@ -293,7 +463,7 @@ export default function PromotePage() {
                             {c.status === "active" ? "Active" : c.status === "paused" ? "Paused" : "Finished"}
                           </span>
                           {c.status !== "ended" && (
-                            <Button variant="outline" size="sm" onClick={() => setStatus(c.id, c.status === "active" ? "paused" : "active")}>
+                            <Button variant="outline" size="sm" onClick={async () => { const r = await setStatus(c.id, c.status === "active" ? "paused" : "active"); if (!r.ok) failed(r) }}>
                               {c.status === "active" ? <Pause className="mr-1 h-4 w-4" aria-hidden="true" /> : <Play className="mr-1 h-4 w-4" aria-hidden="true" />}
                               {c.status === "active" ? "Pause" : "Resume"}
                             </Button>

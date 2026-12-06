@@ -28,10 +28,12 @@ const LiveChip = () => (
 /** Whole-site view for the super admin: real catalog coverage plus demo traffic and revenue. */
 export default function SiteOverview({ onOpen }: { onOpen: (tab: string) => void }) {
   const plans = usePromoStore((s) => s.plans)
+  const loadPromo = usePromoStore((s) => s.load)
   const [products, setProducts] = useState<CatalogRow[] | null>(null)
   const [adminCount, setAdminCount] = useState<number | null>(null)
 
   useEffect(() => {
+    void loadPromo()
     fetch("/api/admin/products", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : { products: [] }))
       .then((d) => setProducts(d.products ?? []))
@@ -40,7 +42,7 @@ export default function SiteOverview({ onOpen }: { onOpen: (tab: string) => void
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setAdminCount(d?.users?.length ?? null))
       .catch(() => {})
-  }, [])
+  }, [loadPromo])
 
   const coverage = useMemo(() => {
     if (!products?.length) return []

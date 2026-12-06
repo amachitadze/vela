@@ -2,12 +2,14 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useEffect } from "react"
 import { BarChart3, LayoutDashboard, Megaphone } from "lucide-react"
 
 import DemoBadge from "@/components/demo-badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { WORKSPACE_STORES } from "@/lib/promo"
 import { useWorkspace } from "@/hooks/use-workspace"
+import { usePromoStore } from "@/lib/promo-store"
 
 const TABS = [
   { href: "/partner/dashboard", label: "Products", Icon: LayoutDashboard },
@@ -30,6 +32,11 @@ export default function PromoShell({
 }) {
   const pathname = usePathname()
   const { store, locked, isSuper, setStore } = useWorkspace()
+  const load = usePromoStore((s) => s.load)
+  const authed = usePromoStore((s) => s.authed)
+  useEffect(() => {
+    void load()
+  }, [load])
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
@@ -88,6 +95,13 @@ export default function PromoShell({
           )
         })}
       </nav>
+
+      {authed === false && (
+        <p role="status" className="mb-6 rounded-2xl bg-yellow-50 p-4 text-sm text-yellow-900 ring-1 ring-yellow-200">
+          You are browsing without a store account, so nothing here is saved. Sign in with a store account (for example the
+          Mercadona demo account) to launch campaigns and offers and see live numbers.
+        </p>
+      )}
 
       {children}
     </div>
