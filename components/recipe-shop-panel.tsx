@@ -3,12 +3,14 @@
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useMemo, useState } from "react"
-import { Check, ShoppingCart, Store, Zap } from "lucide-react"
+import { useEffect, useMemo, useState } from "react"
+import { Check, Megaphone, ShoppingCart, Store, Zap } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/use-toast"
 import { useAppStore } from "@/lib/store"
+import { useCatalog } from "@/components/catalog-provider"
+import { activeFor, resolveProduct, usePromoStore } from "@/lib/promo-store"
 
 /** A recipe ingredient matched to a catalog product (or a bare suggestion without a product). */
 export interface RecipeShopItem {
@@ -32,6 +34,25 @@ export default function RecipeShopPanel({ items, servings }: { items: RecipeShop
   const { toast } = useToast()
   const { addToShoppingList } = useAppStore()
   const [have, setHave] = useState<Set<string>>(new Set())
+
+  // Sponsored slot: a store paying to be the suggestion for an ingredient this recipe actually uses
+  const { products } = useCatalog()
+  const campaigns = usePromoStore((s) => s.campaigns)
+  const track = usePromoStore((s) => s.track)
+  const sponsored = useMemo(() => {
+    // The same product can exist twice in the catalog (different spelling), so match by id or by name
+    const ids = new Set(items.map((i) => i.product?.id).filter(Boolean))
+    const names = new Set(items.filter((i) => i.product).map((i) => i.name.trim().toLowerCase()))
+    for (const c of activeFor(campaigns, "recipe_slot")) {
+      const product = resolveProduct(c, products)
+      if (product && (ids.has(product.id) || names.has(product.name.trim().toLowerCase()))) return { campaign: c, product }
+    }
+    return null
+  }, [campaigns, products, items])
+  const sponsoredId = sponsored?.campaign.id
+  useEffect(() => {
+    if (sponsoredId) track(sponsoredId, "impression")
+  }, [sponsoredId, track])
 
   const toggle = (id: string) =>
     setHave((prev) => {
@@ -98,6 +119,35 @@ export default function RecipeShopPanel({ items, servings }: { items: RecipeShop
           </span>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">Tick what you already have — we only price the rest.</p>
+
+        {sponsored && (
+          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-yellow-300/70 bg-yellow-50 p-3">
+            <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-border/60">
+              <Image src={sponsored.product.image || "/placeholder.svg"} alt="" fill sizes="48px" className="object-contain p-1" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-yellow-900">
+                <Megaphone className="h-3 w-3" aria-hidden="true" /> Sponsored · {sponsored.campaign.store}
+              </p>
+              <p className="line-clamp-2 text-sm font-semibold leading-snug">{sponsored.product.name}</p>
+              {sponsored.campaign.offerText && <p className="line-clamp-2 text-xs text-yellow-900">{sponsored.campaign.offerText}</p>}
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0 bg-white"
+              onClick={() => {
+                addToShoppingList(sponsored.product as any, 1, sponsored.campaign.store)
+                track(sponsored.campaign.id, "click")
+                track(sponsored.campaign.id, "cart")
+                toast({ title: "Added to your list", description: `${sponsored.product.name} from ${sponsored.campaign.store}.` })
+              }}
+            >
+              <ShoppingCart className="mr-1 h-4 w-4" aria-hidden="true" />
+              Add
+            </Button>
+          </div>
+        )}
 
         {items.length === 0 && <p className="text-sm text-muted-foreground">No matching products in the catalog yet.</p>}
 

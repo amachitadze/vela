@@ -267,6 +267,20 @@ export default function PartnerDashboardPage() {
           <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Partner workspace</span>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Partner Dashboard</h1>
           <p className="text-muted-foreground">Manage your products and view performance analytics</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button asChild>
+              <Link href="/partner/promote">
+                <Tag className="mr-2 h-4 w-4" />
+                Promote your store
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/partner/stats">
+                <BarChart className="mr-2 h-4 w-4" />
+                Statistics
+              </Link>
+            </Button>
+          </div>
         </header>
 
         <Tabs defaultValue="products" className="mb-8">
