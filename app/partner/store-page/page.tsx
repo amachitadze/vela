@@ -7,6 +7,7 @@ import { BookOpen, ExternalLink, Megaphone, Trash2 } from "lucide-react"
 import ProtectedRoute from "@/components/protected-route"
 import PromoShell from "@/components/partner/promo-shell"
 import DemoBadge from "@/components/demo-badge"
+import ProfileEditor from "@/components/partner/profile-editor"
 import { useCatalog } from "@/components/catalog-provider"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -107,7 +108,7 @@ export default function StorePageEditor() {
     <ProtectedRoute>
       <PromoShell
         title="Your store page"
-        subtitle="The page shoppers see for your store: current sales, products, ads, posts and your weekly magazine."
+        subtitle="Your own small website on Vela: logo, cover, story, hours, branches, sales, products, posts and your weekly magazine."
         demo={false}
       >
         <div className="mb-6 flex flex-wrap items-center gap-3">
@@ -119,6 +120,8 @@ export default function StorePageEditor() {
           </Button>
           <p className="text-sm text-muted-foreground">Sales you start under Promote appear there automatically.</p>
         </div>
+
+        <ProfileEditor storeId={storeId} storeName={store} />
 
         <div className="grid gap-6 xl:grid-cols-2">
           <Card>

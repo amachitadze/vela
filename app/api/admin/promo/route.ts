@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { z } from "zod"
 import { canEditStore, getAdminSession } from "@/lib/server/auth"
 import {
-  createCampaign, createMagazine, createOffer, createPost, deleteContent, endOffer, getCampaignStore, getContentStore,
+  createCampaign, createLocation, createMagazine, createOffer, createPost, deleteContent, saveProfile, endOffer, getCampaignStore, getContentStore,
   getOfferStore, getPromoState, setCampaignStatus, setPlan, simulate,
 } from "@/lib/server/promo-repo"
 
@@ -43,6 +43,34 @@ const Action = z.discriminatedUnion("action", [
     productIds: z.array(z.string().min(1).max(100)).max(60),
   }),
   z.object({ action: z.literal("magazine.delete"), id: z.string().min(1).max(40) }),
+  z.object({
+    action: z.literal("profile.save"),
+    storeId,
+    tagline: z.string().trim().max(140),
+    about: z.string().trim().max(4000),
+    logoUrl: z.string().url().max(500).nullable(),
+    coverUrl: z.string().url().max(500).nullable(),
+    phone: z.string().trim().max(40).nullable(),
+    email: z.string().email().max(120).nullable(),
+    website: z.string().url().max(300).nullable(),
+    address: z.string().trim().max(200).nullable(),
+    city: z.string().trim().max(80).nullable(),
+    hours: z.record(z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]), z.string().regex(/^\d{2}:\d{2}-\d{2}:\d{2}$/).nullable()),
+    social: z.record(z.enum(["instagram", "facebook", "x", "youtube", "tiktok"]), z.string().url().max(300)),
+    features: z.array(z.string().trim().min(1).max(40)).max(12),
+  }),
+  z.object({
+    action: z.literal("location.create"),
+    storeId,
+    name: z.string().trim().min(1).max(80),
+    address: z.string().trim().min(1).max(200),
+    city: z.string().trim().max(80).nullable(),
+    phone: z.string().trim().max(40).nullable(),
+    hoursText: z.string().trim().max(120).nullable(),
+    lat: z.number().min(-90).max(90).nullable(),
+    lng: z.number().min(-180).max(180).nullable(),
+  }),
+  z.object({ action: z.literal("location.delete"), id: z.string().min(1).max(40) }),
   z.object({ action: z.literal("campaign.status"), id: z.string().min(1).max(40), status: z.enum(["active", "paused", "ended"]) }),
   z.object({
     action: z.literal("offer.start"),
@@ -80,6 +108,7 @@ export async function POST(request: Request) {
   else if (a.action === "offer.end") target = await getOfferStore(a.id)
   else if (a.action === "post.delete") target = await getContentStore("post", a.id)
   else if (a.action === "magazine.delete") target = await getContentStore("magazine", a.id)
+  else if (a.action === "location.delete") target = await getContentStore("location", a.id)
   else target = a.storeId
   if (!target) return NextResponse.json({ ok: false, reason: "not_found" }, { status: 404 })
   if (!canEditStore(session, target)) return NextResponse.json({ ok: false, reason: "forbidden" }, { status: 403 })
@@ -113,6 +142,14 @@ export async function POST(request: Request) {
     }
     case "magazine.delete":
       await deleteContent(session, "magazine", a.id)
+      return NextResponse.json({ ok: true })
+    case "profile.save":
+      await saveProfile(session, a)
+      return NextResponse.json({ ok: true })
+    case "location.create":
+      return NextResponse.json({ ok: true, id: await createLocation(session, a) })
+    case "location.delete":
+      await deleteContent(session, "location", a.id)
       return NextResponse.json({ ok: true })
     case "simulate":
       return NextResponse.json({ ok: true, ...(await simulate(session, a.storeId, a.visitors)) })
