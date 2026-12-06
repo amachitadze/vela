@@ -368,6 +368,12 @@ export default function AdminMonetizationPage() {
           <span className="mb-2 inline-flex rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">Admin workspace</span>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Monetization Management</h1>
           <p className="text-muted-foreground">Manage subscriptions, advertisements, and business accounts</p>
+          <Button asChild className="mt-4">
+            <a href="/admin/revenue">
+              <DollarSign className="mr-2 h-4 w-4" />
+              Open revenue dashboard
+            </a>
+          </Button>
         </header>
 
         <Tabs defaultValue="businesses" className="mb-8">

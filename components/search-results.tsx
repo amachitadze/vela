@@ -13,6 +13,7 @@ import { useSearchParams } from "next/navigation"
 import { useAppStore } from "@/lib/store"
 import { searchCatalog } from "@/lib/catalog"
 import { useCatalog } from "@/components/catalog-provider"
+import SponsoredProduct from "@/components/sponsored-product"
 
 export default function SearchResults({
   query,
@@ -98,6 +99,7 @@ export default function SearchResults({
         <span className="font-semibold text-foreground">{filteredProducts.length}</span>{" "}
         {filteredProducts.length === 1 ? "product" : "products"} found
       </p>
+      <SponsoredProduct results={filteredProducts} />
       <div className="space-y-4">
         {filteredProducts.map((product) => {
           const sorted = [...product.prices].sort((a, b) => a.price - b.price)
