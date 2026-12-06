@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/components/ui/use-toast"
-import { PLACEMENTS, PLANS, forecast, placementById, planAtLeast, type PlacementId } from "@/lib/promo"
+import { PLACEMENTS, PLANS, forecastBilled, placementById, planAtLeast, type Billing, type PlacementId } from "@/lib/promo"
 import { planOf, usePromoStore } from "@/lib/promo-store"
 import { useWorkspace } from "@/hooks/use-workspace"
 
@@ -45,6 +45,7 @@ export default function PromotePage() {
   const [offer, setOffer] = useState("")
   const [budget, setBudget] = useState(150)
   const [days, setDays] = useState(14)
+  const [billing, setBilling] = useState<Billing>("cpm")
 
   const options = useMemo(() => {
     const own = products.filter((p) => p.prices.some((x) => x.store === store))
@@ -57,7 +58,7 @@ export default function PromotePage() {
   const chosen = options.find((p) => p.id === productId) ?? options[0]
   const place = placementById(placement)
   const locked = !planAtLeast(plan, place.minPlan)
-  const f = forecast(placement, budget, days)
+  const f = forecastBilled(placement, budget, days, billing)
   const mine = campaigns.filter((c) => c.store === store)
 
   const failed = (r: { reason?: string }) => {
@@ -109,7 +110,7 @@ export default function PromotePage() {
       toast({ title: "Upgrade needed", description: `${place.label} is available on the ${PLANS.find((p) => p.id === place.minPlan)!.name} plan.` })
       return
     }
-    const r = await addCampaign({ store, placement, productId: chosen.id, productQuery: chosen.name, offerText: offer.trim(), budget, days })
+    const r = await addCampaign({ store, placement, productId: chosen.id, productQuery: chosen.name, offerText: offer.trim(), budget, days, billing })
     if (!r.ok) return failed(r)
     toast({ title: "Campaign is live", description: "It now appears on the matching search and recipe pages." })
     setOffer("")
@@ -202,7 +203,7 @@ export default function PromotePage() {
                           {isLocked && <Lock className="h-4 w-4 shrink-0 text-muted-foreground" aria-label={`Requires ${p.minPlan} plan`} />}
                         </span>
                         <span className="mt-1 block text-xs text-muted-foreground">{p.where}</span>
-                        <span className="mt-2 block text-xs font-semibold text-green-800">{eur(p.cpc)} per click</span>
+                        <span className="mt-2 block text-xs font-semibold text-green-800">{eur(p.cpm)} per 1,000 views</span>
                       </button>
                     )
                   })}
@@ -231,6 +232,30 @@ export default function PromotePage() {
                   <Input id="promo-offer" value={offer} maxLength={60} onChange={(e) => setOffer(e.target.value)} placeholder="e.g. Free pickup in 2 hours" />
                 </div>
               </div>
+
+              <fieldset>
+                <legend className="mb-2 text-sm font-semibold">Pay for</legend>
+                <div role="radiogroup" className="grid gap-3 sm:grid-cols-2">
+                  {([
+                    ["cpm", "Views", `You pay ${eur(place.cpm)} for every 1,000 times the ad is shown. Spend is counted live, view by view.`],
+                    ["cpc", "Clicks", `You pay ${eur(place.cpc)} only when someone clicks. Views are free.`],
+                  ] as const).map(([id, label, text]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={billing === id}
+                      onClick={() => setBilling(id)}
+                      className={`rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        billing === id ? "border-green-600 bg-green-50 ring-1 ring-green-600" : "bg-white hover:bg-muted/40"
+                      }`}
+                    >
+                      <span className="block text-sm font-bold">{label}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{text}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
@@ -280,6 +305,11 @@ export default function PromotePage() {
               <CardDescription>For {days} days, based on demo benchmarks.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
+              <div aria-label="Ad preview" className="rounded-2xl border border-yellow-300/70 bg-gradient-to-br from-yellow-50 to-white p-3">
+                <span className="mb-2 inline-block rounded-full bg-yellow-200 px-2 py-0.5 text-[11px] font-bold text-yellow-950">Sponsored · {store}</span>
+                <p className="truncate text-sm font-bold">{chosen?.name ?? "Choose a product"}</p>
+                <p className="text-xs text-yellow-900">{offer.trim() || "Your offer line appears here"}</p>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <Metric label="Shown" value={num(f.impressions)} />
                 <Metric label="Clicks" value={num(f.clicks)} strong />
@@ -293,7 +323,7 @@ export default function PromotePage() {
                 </p>
               )}
               <p className="text-xs text-muted-foreground">
-                You pay only when someone clicks ({eur(place.cpc)} each). The campaign stops by itself when the budget is used.
+                {billing === "cpm" ? `You pay ${eur(place.cpm)} per 1,000 views.` : `You pay ${eur(place.cpc)} per click.`} The campaign stops by itself when the budget is used.
               </p>
               {locked ? (
                 <Button className="w-full" onClick={() => choosePlan(place.minPlan)}>
@@ -450,7 +480,7 @@ export default function PromotePage() {
                         <div>
                           <p className="font-bold capitalize">{c.productQuery}</p>
                           <p className="text-sm text-muted-foreground">
-                            {placementById(c.placement).label} · {c.days} days · started {c.createdAt}
+                            {placementById(c.placement).label} · {c.billing === "cpm" ? "pay per views" : "pay per click"} · {c.days} days · started {c.createdAt}
                             {c.demo && <span className="ml-2 align-middle"><DemoBadge label="Demo" /></span>}
                           </p>
                         </div>
@@ -472,7 +502,7 @@ export default function PromotePage() {
                       </div>
                       <div className="mb-1 flex justify-between text-xs text-muted-foreground">
                         <span>
-                          {eur(c.spent)} of {eur(c.budget)}
+                          {eur(c.spent)} of {eur(c.budget)}{c.impressions > 0 && c.spent > 0 ? ` · ${eur((c.spent / c.impressions) * 1000)} per 1,000 views` : ""}
                         </span>
                         <span>{Math.round(pct)}%</span>
                       </div>

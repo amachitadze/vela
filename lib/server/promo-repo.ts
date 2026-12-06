@@ -23,6 +23,7 @@ export interface CampaignRow {
   clicks: number
   cartAdds: number
   demo: boolean
+  billing: "cpm" | "cpc"
   createdAt: string
 }
 
@@ -70,6 +71,7 @@ function toCampaign(r: any): CampaignRow {
     clicks: n(r.clicks),
     cartAdds: n(r.cart_adds),
     demo: r.is_demo,
+    billing: r.billing === "cpm" ? "cpm" : "cpc",
     createdAt: new Date(r.created_at).toISOString(),
   }
 }
@@ -170,6 +172,7 @@ export interface NewCampaign {
   offerText: string
   budget: number
   days: number
+  billing: "cpm" | "cpc"
 }
 
 export async function createCampaign(session: AdminSession, c: NewCampaign): Promise<{ ok: true; id: string } | { ok: false; reason: string }> {
@@ -178,9 +181,9 @@ export async function createCampaign(session: AdminSession, c: NewCampaign): Pro
   if (!planAtLeast(await planOfStore(c.storeId), placement.minPlan)) return { ok: false, reason: `plan_required:${placement.minPlan}` }
   const sql = getSql()
   const id = `c-${randomUUID().slice(0, 8)}`
-  await sql`INSERT INTO campaigns (id, store_id, placement, product_id, product_query, offer_text, budget, days, created_by)
-            VALUES (${id}, ${c.storeId}, ${c.placement}, ${c.productId}, ${c.productQuery}, ${c.offerText}, ${c.budget}, ${c.days}, ${session.userId})`
-  await logActivity(session, "campaign.create", "campaign", id, { store: c.storeId, placement: c.placement, budget: c.budget })
+  await sql`INSERT INTO campaigns (id, store_id, placement, product_id, product_query, offer_text, budget, days, billing, created_by)
+            VALUES (${id}, ${c.storeId}, ${c.placement}, ${c.productId}, ${c.productQuery}, ${c.offerText}, ${c.budget}, ${c.days}, ${c.billing}, ${session.userId})`
+  await logActivity(session, "campaign.create", "campaign", id, { store: c.storeId, placement: c.placement, budget: c.budget, billing: c.billing })
   return { ok: true, id }
 }
 
@@ -197,23 +200,29 @@ export async function setCampaignStatus(session: AdminSession, id: string, statu
   await logActivity(session, "campaign.status", "campaign", id, { status })
 }
 
-/** Public tracking: counted and charged by the server, capped at the campaign budget. */
+/**
+ * Public tracking: counted and charged by the server, capped at the campaign budget.
+ * "cpm" campaigns pay for every view (price per 1,000 views); "cpc" campaigns pay only for clicks.
+ */
 export async function track(id: string, event: "impression" | "click" | "cart") {
   const sql = getSql()
-  if (event === "impression") {
-    await sql`UPDATE campaigns SET impressions = impressions + 1 WHERE id = ${id} AND status = 'active'`
-  } else if (event === "cart") {
-    await sql`UPDATE campaigns SET cart_adds = cart_adds + 1 WHERE id = ${id} AND status = 'active'`
-  } else {
-    const r = await sql`SELECT placement FROM campaigns WHERE id = ${id} AND status = 'active' AND spent < budget`
-    if (!r[0]) return
-    const cpc = cpcOf(r[0].placement as PlacementId)
-    await sql`UPDATE campaigns SET clicks = clicks + 1, spent = LEAST(budget, spent + ${cpc}),
-                status = CASE WHEN spent + ${cpc} >= budget THEN 'ended' ELSE status END
-              WHERE id = ${id} AND status = 'active' AND spent < budget`
-  }
+  const r = await sql`SELECT placement, billing FROM campaigns WHERE id = ${id} AND status = 'active' AND spent < budget`
+  if (!r[0]) return
+  const pl = PLACEMENTS.find((p) => p.id === r[0].placement)!
+  const cost = event === "impression" && r[0].billing === "cpm" ? pl.cpm / 1000 : event === "click" && r[0].billing === "cpc" ? pl.cpc : 0
+  const col = event === "impression" ? "impressions" : event === "click" ? "clicks" : "cart_adds"
+  const rows =
+    col === "impressions"
+      ? await sql`UPDATE campaigns SET impressions = impressions + 1, spent = LEAST(budget, spent + ${cost}),
+                    status = CASE WHEN spent + ${cost} >= budget THEN 'ended' ELSE status END
+                  WHERE id = ${id} AND status = 'active' AND spent < budget RETURNING id`
+      : col === "clicks"
+        ? await sql`UPDATE campaigns SET clicks = clicks + 1, spent = LEAST(budget, spent + ${cost}),
+                      status = CASE WHEN spent + ${cost} >= budget THEN 'ended' ELSE status END
+                    WHERE id = ${id} AND status = 'active' AND spent < budget RETURNING id`
+        : await sql`UPDATE campaigns SET cart_adds = cart_adds + 1 WHERE id = ${id} AND status = 'active' RETURNING id`
+  return rows.length > 0
 }
-
 /** Generates test traffic for a store's active campaigns so spend, budget and statistics can be tried out. */
 export async function simulate(session: AdminSession, storeId: string, visitors: number) {
   const sql = getSql()
@@ -222,7 +231,8 @@ export async function simulate(session: AdminSession, storeId: string, visitors:
   for (const c of list as any[]) {
     const pl = PLACEMENTS.find((p) => p.id === c.placement)!
     for (let i = 0; i < visitors; i++) {
-      await track(c.id, "impression"); impressions++
+      if (!(await track(c.id, "impression"))) break
+      impressions++
       if (Math.random() < pl.ctr * 4) {
         await track(c.id, "click"); clicks++
         if (Math.random() < pl.cartRate * 2) { await track(c.id, "cart"); carts++ }
@@ -238,7 +248,7 @@ export async function getPublicPromo() {
   const sql = getSql()
   await expire()
   const [campaigns, offers] = await Promise.all([
-    sql`SELECT c.id, c.placement, c.product_id, c.product_query, c.offer_text, s.name AS store_name
+    sql`SELECT c.id, c.placement, c.billing, c.product_id, c.product_query, c.offer_text, s.name AS store_name
         FROM campaigns c JOIN stores s ON s.id = c.store_id
         WHERE c.status = 'active' AND c.spent < c.budget ORDER BY (c.budget - c.spent) DESC`,
     sql`SELECT o.product_id, o.percent, o.ends_at, s.name AS store_name FROM offers o
@@ -246,7 +256,7 @@ export async function getPublicPromo() {
   ])
   return {
     campaigns: (campaigns as any[]).map((c) => ({
-      id: c.id, placement: c.placement as PlacementId, productId: c.product_id as string | null,
+      id: c.id, placement: c.placement as PlacementId, billing: c.billing as string, productId: c.product_id as string | null,
       productQuery: c.product_query as string, offerText: c.offer_text as string, store: c.store_name as string,
     })),
     offers: (offers as any[]).map((o) => ({
@@ -284,4 +294,78 @@ export async function getOfferStore(id: string): Promise<string | null> {
 export async function endOffer(session: AdminSession, id: string) {
   const o = await closeOffer(id)
   if (o) await logActivity(session, "offer.end", "offer", id, { restored: n(o.old_price) })
+}
+
+/* ---------- Store page: posts, magazines, public view ---------- */
+
+export interface PostRow { id: string; storeId: string; title: string; body: string; imageUrl: string | null; productId: string | null; demo: boolean; createdAt: string }
+export interface MagazineRow {
+  id: string; storeId: string; title: string; validFrom: string; validTo: string; coverUrl: string | null
+  linkUrl: string | null; pages: string[]; productIds: string[]; demo: boolean
+}
+
+const day = (v: unknown) => new Date(v as string).toISOString().slice(0, 10)
+
+export async function getStorePage(storeId: string) {
+  const sql = getSql()
+  await expire()
+  const store = (await sql`SELECT id, name, color FROM stores WHERE id = ${storeId}`)[0]
+  if (!store) return null
+  const [posts, mags, offers, campaigns] = await Promise.all([
+    sql`SELECT * FROM store_posts WHERE store_id = ${storeId} ORDER BY created_at DESC LIMIT 50`,
+    sql`SELECT * FROM store_magazines WHERE store_id = ${storeId} ORDER BY valid_to DESC LIMIT 20`,
+    sql`SELECT o.*, s.name AS store_name, p.name AS product_name FROM offers o
+        JOIN stores s ON s.id = o.store_id JOIN products p ON p.id = o.product_id
+        WHERE o.store_id = ${storeId} AND o.status = 'active' ORDER BY o.created_at DESC`,
+    sql`SELECT c.*, s.name AS store_name FROM campaigns c JOIN stores s ON s.id = c.store_id
+        WHERE c.store_id = ${storeId} AND c.status = 'active' AND c.spent < c.budget ORDER BY c.created_at DESC`,
+  ])
+  return {
+    store: store as { id: string; name: string; color: string },
+    posts: (posts as any[]).map((r): PostRow => ({
+      id: r.id, storeId: r.store_id, title: r.title, body: r.body, imageUrl: r.image_url, productId: r.product_id,
+      demo: r.is_demo, createdAt: new Date(r.created_at).toISOString(),
+    })),
+    magazines: (mags as any[]).map((r): MagazineRow => ({
+      id: r.id, storeId: r.store_id, title: r.title, validFrom: day(r.valid_from), validTo: day(r.valid_to),
+      coverUrl: r.cover_url, linkUrl: r.link_url, pages: r.pages ?? [], productIds: r.product_ids ?? [], demo: r.is_demo,
+    })),
+    offers: (offers as any[]).map(toOffer),
+    // Only what the shopper sees of a running ad: no budgets
+    ads: (campaigns as any[]).map((c) => ({ id: c.id, productId: c.product_id as string | null, productQuery: c.product_query as string, offerText: c.offer_text as string })),
+  }
+}
+
+export async function createPost(session: AdminSession, p: { storeId: string; title: string; body: string; imageUrl: string | null; productId: string | null }) {
+  const id = `post-${randomUUID().slice(0, 8)}`
+  await getSql()`INSERT INTO store_posts (id, store_id, title, body, image_url, product_id, created_by)
+                 VALUES (${id}, ${p.storeId}, ${p.title}, ${p.body}, ${p.imageUrl}, ${p.productId}, ${session.userId})`
+  await logActivity(session, "post.create", "post", id, { store: p.storeId })
+  return id
+}
+
+export async function createMagazine(
+  session: AdminSession,
+  m: { storeId: string; title: string; validFrom: string; validTo: string; coverUrl: string | null; linkUrl: string | null; pages: string[]; productIds: string[] },
+) {
+  const id = `mag-${randomUUID().slice(0, 8)}`
+  await getSql()`INSERT INTO store_magazines (id, store_id, title, valid_from, valid_to, cover_url, link_url, pages, product_ids, created_by)
+                 VALUES (${id}, ${m.storeId}, ${m.title}, ${m.validFrom}, ${m.validTo}, ${m.coverUrl}, ${m.linkUrl},
+                         ${JSON.stringify(m.pages)}::jsonb, ${JSON.stringify(m.productIds)}::jsonb, ${session.userId})`
+  await logActivity(session, "magazine.create", "magazine", id, { store: m.storeId })
+  return id
+}
+
+/** Store that owns a post or magazine, for permission checks. */
+export async function getContentStore(kind: "post" | "magazine", id: string): Promise<string | null> {
+  const sql = getSql()
+  const r = kind === "post" ? await sql`SELECT store_id FROM store_posts WHERE id = ${id}` : await sql`SELECT store_id FROM store_magazines WHERE id = ${id}`
+  return (r[0]?.store_id as string) ?? null
+}
+
+export async function deleteContent(session: AdminSession, kind: "post" | "magazine", id: string) {
+  const sql = getSql()
+  if (kind === "post") await sql`DELETE FROM store_posts WHERE id = ${id}`
+  else await sql`DELETE FROM store_magazines WHERE id = ${id}`
+  await logActivity(session, `${kind}.delete`, kind, id, null)
 }

@@ -145,4 +145,41 @@ CREATE TABLE IF NOT EXISTS offers (
   ended_at        TIMESTAMPTZ
 );
 
-CREATE INDEX IF NOT EXISTS offers_store_idx ON offers (store_id)
+CREATE INDEX IF NOT EXISTS offers_store_idx ON offers (store_id);
+
+-- ===== Store page: ads billed per 1,000 views, posts and magazines =====
+ALTER TABLE campaigns ADD COLUMN IF NOT EXISTS billing TEXT NOT NULL DEFAULT 'cpc';
+ALTER TABLE campaigns ALTER COLUMN spent TYPE NUMERIC(12, 4);
+
+-- Posts a store publishes on its own page (news, tips, announcements).
+CREATE TABLE IF NOT EXISTS store_posts (
+  id          TEXT PRIMARY KEY,
+  store_id    TEXT NOT NULL REFERENCES stores(id),
+  title       TEXT NOT NULL,
+  body        TEXT NOT NULL DEFAULT '',
+  image_url   TEXT,
+  product_id  TEXT REFERENCES products(id),
+  is_demo     BOOLEAN NOT NULL DEFAULT false,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by  TEXT REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS store_posts_store_idx ON store_posts (store_id, created_at DESC);
+
+-- Weekly leaflets / magazines. Pages are links to images; the product list highlights what is inside.
+CREATE TABLE IF NOT EXISTS store_magazines (
+  id           TEXT PRIMARY KEY,
+  store_id     TEXT NOT NULL REFERENCES stores(id),
+  title        TEXT NOT NULL,
+  valid_from   DATE NOT NULL,
+  valid_to     DATE NOT NULL,
+  cover_url    TEXT,
+  link_url     TEXT,
+  pages        JSONB NOT NULL DEFAULT '[]',
+  product_ids  JSONB NOT NULL DEFAULT '[]',
+  is_demo      BOOLEAN NOT NULL DEFAULT false,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by   TEXT REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS store_magazines_store_idx ON store_magazines (store_id, valid_to DESC)

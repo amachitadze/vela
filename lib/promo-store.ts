@@ -3,7 +3,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { CatalogProduct } from "@/lib/catalog"
-import type { PlacementId, PlanId } from "@/lib/promo"
+import type { Billing, PlacementId, PlanId } from "@/lib/promo"
 
 export type CampaignStatus = "active" | "paused" | "ended"
 
@@ -27,6 +27,8 @@ export interface Campaign {
   cartAdds: number
   /** Seeded demo campaign (not created by a user) */
   demo?: boolean
+  /** cpm = pay per 1,000 views, cpc = pay per click */
+  billing: Billing
 }
 
 /** A limited-time price cut running on one product in one store. */
@@ -79,6 +81,7 @@ interface PromoState {
     offerText: string
     budget: number
     days: number
+    billing: Billing
   }) => Promise<ActionResult>
   setStatus: (id: string, status: CampaignStatus) => Promise<ActionResult>
   startOffer: (store: string, productId: string, percent: number, days: number) => Promise<ActionResult>
@@ -89,7 +92,7 @@ interface PromoState {
 
 const storeId = (name: string) => name.toLowerCase()
 
-async function post(body: unknown): Promise<ActionResult> {
+export async function post(body: unknown): Promise<ActionResult> {
   try {
     const r = await fetch("/api/admin/promo", {
       method: "POST",
@@ -121,6 +124,7 @@ const fromServer = (c: any): Campaign => ({
   clicks: c.clicks,
   cartAdds: c.cartAdds,
   demo: c.demo,
+  billing: c.billing === "cpm" ? "cpm" : "cpc",
 })
 
 export const usePromoStore = create<PromoState>()(
@@ -165,7 +169,7 @@ export const usePromoStore = create<PromoState>()(
             live: (d.campaigns ?? []).map((c: any): Campaign => ({
               id: c.id, store: c.store, placement: c.placement, productId: c.productId ?? undefined,
               productQuery: c.productQuery, offerText: c.offerText, budget: 1, spent: 0, days: 0,
-              status: "active", createdAt: "", impressions: 0, clicks: 0, cartAdds: 0,
+              status: "active", createdAt: "", impressions: 0, clicks: 0, cartAdds: 0, billing: c.billing === "cpm" ? "cpm" : "cpc",
             })),
           })
         } catch {
@@ -188,6 +192,7 @@ export const usePromoStore = create<PromoState>()(
           offerText: c.offerText,
           budget: c.budget,
           days: c.days,
+          billing: c.billing,
         })
         if (r.ok) {
           await get().load()

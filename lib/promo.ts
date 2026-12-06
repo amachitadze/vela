@@ -66,6 +66,8 @@ export interface Placement {
   minPlan: PlanId
   /** € per click (illustrative) */
   cpc: number
+  /** € per 1,000 views (illustrative) */
+  cpm: number
   /** Demo benchmarks used by the forecast */
   dailyImpressions: number
   ctr: number
@@ -80,6 +82,7 @@ export const PLACEMENTS: Placement[] = [
     why: "Reaches people actively comparing prices right now.",
     minPlan: "basic",
     cpc: 0.2,
+    cpm: 6,
     dailyImpressions: 4000,
     ctr: 0.032,
     cartRate: 0.24,
@@ -91,6 +94,7 @@ export const PLACEMENTS: Placement[] = [
     why: "The buyer already has a recipe and needs the ingredient — the strongest buying intent on the site.",
     minPlan: "growth",
     cpc: 0.35,
+    cpm: 12,
     dailyImpressions: 1500,
     ctr: 0.055,
     cartRate: 0.32,
@@ -102,6 +106,7 @@ export const PLACEMENTS: Placement[] = [
     why: "Broad awareness for a store-wide offer or a new opening.",
     minPlan: "premium",
     cpc: 0.12,
+    cpm: 2,
     dailyImpressions: 9000,
     ctr: 0.011,
     cartRate: 0.12,
@@ -131,6 +136,25 @@ export function forecast(placementId: PlacementId, budget: number, days: number)
     cartAdds: Math.round(clicks * p.cartRate),
     spend: Math.round(clicks * p.cpc * 100) / 100,
     capped: affordable > maxClicks,
+  }
+}
+
+export type Billing = "cpm" | "cpc"
+
+/** Same as forecast, for a chosen billing model: per 1,000 views (cpm) or per click (cpc). */
+export function forecastBilled(placementId: PlacementId, budget: number, days: number, billing: Billing): Forecast {
+  if (billing === "cpc") return forecast(placementId, budget, days)
+  const p = placementById(placementId)
+  const maxViews = p.dailyImpressions * days
+  const affordable = Math.floor((budget / p.cpm) * 1000)
+  const impressions = Math.min(affordable, maxViews)
+  const clicks = Math.round(impressions * p.ctr)
+  return {
+    impressions,
+    clicks,
+    cartAdds: Math.round(clicks * p.cartRate),
+    spend: Math.round((impressions / 1000) * p.cpm * 100) / 100,
+    capped: affordable > maxViews,
   }
 }
 
