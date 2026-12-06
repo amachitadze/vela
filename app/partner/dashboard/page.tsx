@@ -36,6 +36,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Label } from "@/components/ui/label"
 import { useAuthStore } from "@/lib/auth-store"
 import ProtectedRoute from "@/components/protected-route"
+import PromoShell from "@/components/partner/promo-shell"
+import PriceManager, { useAdminUser } from "@/components/admin/price-manager"
+import { useWorkspace } from "@/hooks/use-workspace"
 import { BarcodeScanner } from "@/components/barcode-scanner"
 
 // Mock products data
@@ -129,7 +132,7 @@ const mockAnalytics = {
   ],
 }
 
-export default function PartnerDashboardPage() {
+function LegacyPartnerDashboard() {
   const [products, setProducts] = useState(mockProducts)
   const [filteredProducts, setFilteredProducts] = useState(mockProducts)
   const [analytics, setAnalytics] = useState(mockAnalytics)
@@ -957,6 +960,25 @@ export default function PartnerDashboardPage() {
           </Dialog>
         )}
       </div>
+    </ProtectedRoute>
+  )
+}
+
+/** A store account (or the super admin) works with real prices; demo accounts keep the sample dashboard. */
+export default function PartnerDashboardPage() {
+  const adminUser = useAdminUser()
+  const { store } = useWorkspace()
+  if (adminUser === undefined) return null
+  if (!adminUser) return <LegacyPartnerDashboard />
+  return (
+    <ProtectedRoute>
+      <PromoShell
+        title={adminUser.role === "partner" ? `${store} · Prices` : "Store prices"}
+        subtitle="Set your prices and offers. Shoppers see every change immediately in search, product pages and recipes."
+        demo={false}
+      >
+        <PriceManager user={adminUser} />
+      </PromoShell>
     </ProtectedRoute>
   )
 }

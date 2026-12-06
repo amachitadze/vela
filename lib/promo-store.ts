@@ -3,7 +3,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { CatalogProduct } from "@/lib/catalog"
-import { placementById, type PlacementId, type PlanId } from "@/lib/promo"
+import { PLANS, placementById, type PlacementId, type PlanId } from "@/lib/promo"
 
 export type CampaignStatus = "active" | "paused" | "ended"
 
@@ -28,7 +28,17 @@ export interface Campaign {
   demo?: boolean
 }
 
+/** A plan change made in a store workspace, for the admin "who bought what" list. */
+export interface PlanPurchase {
+  id: string
+  store: string
+  plan: PlanId
+  price: number
+  at: string
+}
+
 interface PromoState {
+  purchases: PlanPurchase[]
   /** Store whose workspace is being viewed (demo accounts can switch) */
   activeStore: string
   plans: Record<string, PlanId>
@@ -71,8 +81,16 @@ export const usePromoStore = create<PromoState>()(
       activeStore: "Mercadona",
       plans: { Mercadona: "premium", Carrefour: "premium", Lidl: "growth", Dia: "growth", Alcampo: "basic" },
       campaigns: SEED,
+      purchases: [],
       setActiveStore: (activeStore) => set({ activeStore }),
-      setPlan: (store, plan) => set((s) => ({ plans: { ...s.plans, [store]: plan } })),
+      setPlan: (store, plan) =>
+        set((s) => ({
+          plans: { ...s.plans, [store]: plan },
+          purchases: [
+            { id: `p-${Date.now().toString(36)}`, store, plan, price: PLANS.find((p) => p.id === plan)!.price, at: new Date().toISOString() },
+            ...(s.purchases ?? []),
+          ],
+        })),
       addCampaign: (c) => {
         const campaign: Campaign = {
           ...c, id: `c-${Date.now().toString(36)}`, spent: 0, impressions: 0, clicks: 0, cartAdds: 0,

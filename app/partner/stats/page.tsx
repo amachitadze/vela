@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { AVG_BASKET_EUR, PURCHASE_RATE, dailyStats, planAtLeast, productStat, sumStats } from "@/lib/promo"
 import { planOf, usePromoStore } from "@/lib/promo-store"
+import { useWorkspace } from "@/hooks/use-workspace"
 
 const num = (n: number) => Math.round(n).toLocaleString("en")
 const eur = (n: number) => `€${n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -25,7 +26,7 @@ const METRICS = [
 
 export default function PartnerStatsPage() {
   const { products } = useCatalog()
-  const store = usePromoStore((s) => s.activeStore)
+  const { store } = useWorkspace()
   const plans = usePromoStore((s) => s.plans)
   const setPlan = usePromoStore((s) => s.setPlan)
   const allCampaigns = usePromoStore((s) => s.campaigns)

@@ -268,3 +268,75 @@ export function partnerRevenue(p: DemoPartner, today = new Date()): PartnerReven
   }
   return rows
 }
+
+/** Every store a workspace can be opened for (the five server stores plus demo local shops). */
+export const WORKSPACE_STORES = DEMO_PARTNERS.map((p) => p.store)
+
+export const REVENUE_SOURCES = [
+  { key: "subscription", label: "Plans", color: "#15803d" },
+  { key: "search", label: "Sponsored search", color: "#ca8a04" },
+  { key: "recipe", label: "Recipe slots", color: "#2563eb" },
+  { key: "banner", label: "Homepage banner", color: "#9333ea" },
+] as const
+
+export type RevenueSource = (typeof REVENUE_SOURCES)[number]["key"]
+
+/**
+ * Revenue model for the admin console. A store's plan comes from `plans` (what the store actually picked in this
+ * demo) and falls back to the demo book, so a plan change made in a store workspace shows up here immediately.
+ */
+export function revenueModel(plans: Record<string, PlanId>, today = new Date()) {
+  const per = DEMO_PARTNERS.map((p) => {
+    const partner: DemoPartner = { ...p, plan: plans[p.store] ?? p.plan }
+    return { partner, months: partnerRevenue(partner, today) }
+  })
+  const byMonth = per[0].months.map((m, i) => {
+    const row = { month: m.month, subscription: 0, search: 0, recipe: 0, banner: 0, total: 0 }
+    per.forEach(({ months }) => {
+      row.subscription += months[i].subscription
+      row.search += months[i].search
+      row.recipe += months[i].recipe
+      row.banner += months[i].banner
+    })
+    row.total = row.subscription + row.search + row.recipe + row.banner
+    return row
+  })
+  const stores = per
+    .map(({ partner, months }) => {
+      const m = months[months.length - 1]
+      const monthTotal = m.subscription + m.search + m.recipe + m.banner
+      const sixTotal = months.reduce((a, r) => a + r.subscription + r.search + r.recipe + r.banner, 0)
+      return { partner, m, monthTotal, sixTotal }
+    })
+    .sort((a, b) => b.monthTotal - a.monthTotal)
+  return { byMonth, last: byMonth[byMonth.length - 1], prev: byMonth[byMonth.length - 2], stores }
+}
+
+export interface SiteDay {
+  date: string
+  visits: number
+  searches: number
+  listAdds: number
+  recipeViews: number
+}
+
+/** Demo whole-site traffic (no analytics are connected yet). */
+export function siteDaily(days = 30, today = new Date()): SiteDay[] {
+  const rnd = seeded("site")
+  const out: SiteDay[] = []
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today)
+    d.setDate(d.getDate() - i)
+    const weekend = d.getDay() === 0 || d.getDay() === 6 ? 1.2 : 1
+    const trend = 1 + (days - i) * 0.008
+    const visits = Math.round((5200 + rnd() * 1200) * weekend * trend)
+    out.push({
+      date: d.toISOString().slice(0, 10),
+      visits,
+      searches: Math.round(visits * (0.62 + rnd() * 0.08)),
+      listAdds: Math.round(visits * (0.21 + rnd() * 0.05)),
+      recipeViews: Math.round(visits * (0.17 + rnd() * 0.05)),
+    })
+  }
+  return out
+}

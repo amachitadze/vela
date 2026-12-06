@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -281,6 +281,12 @@ export default function MarketplaceAdminPage() {
   const [comparisonPeriod, setComparisonPeriod] = useState("previous_period")
   const { toast } = useToast()
   const router = useRouter()
+
+  // Real accounts have their own workspace: the super admin console, or the store's own pages
+  useEffect(() => {
+    if (adminUser?.role === "super_admin") router.replace("/admin?tab=prices")
+    else if (adminUser?.role === "partner") router.replace("/partner/dashboard")
+  }, [adminUser, router])
 
   const filteredProducts = products.filter((product) => product.name.toLowerCase().includes(searchQuery.toLowerCase()))
 

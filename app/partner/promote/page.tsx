@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/components/ui/use-toast"
 import { PLACEMENTS, PLANS, forecast, placementById, planAtLeast, type PlacementId } from "@/lib/promo"
 import { planOf, usePromoStore } from "@/lib/promo-store"
+import { useWorkspace } from "@/hooks/use-workspace"
 
 const eur = (n: number) => `€${n.toLocaleString("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const num = (n: number) => n.toLocaleString("en")
@@ -22,7 +23,7 @@ const num = (n: number) => n.toLocaleString("en")
 export default function PromotePage() {
   const { toast } = useToast()
   const { products } = useCatalog()
-  const store = usePromoStore((s) => s.activeStore)
+  const { store } = useWorkspace()
   const plans = usePromoStore((s) => s.plans)
   const setPlan = usePromoStore((s) => s.setPlan)
   const campaigns = usePromoStore((s) => s.campaigns)

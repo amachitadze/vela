@@ -12,6 +12,7 @@ import {
   FileText,
   Heart,
   HelpCircle,
+  LayoutDashboard,
   List,
   LogOut,
   Megaphone,
@@ -103,7 +104,6 @@ function MobileUserMenu({
   badge,
   showUpgrade,
   canManage,
-  isSuper,
   listItems,
   savedCount,
   favoritesCount,
@@ -114,7 +114,6 @@ function MobileUserMenu({
   badge: string
   showUpgrade: boolean
   canManage: boolean
-  isSuper: boolean
   listItems: number
   savedCount: number
   favoritesCount: number
@@ -157,11 +156,6 @@ function MobileUserMenu({
             title: "Content management",
             items: [
               { href: "/blog/new", icon: Utensils, label: "Add New Recipe", tone: "violet" as const },
-              { href: "/admin/marketplace", icon: Store, label: "Manage Marketplace", tone: "violet" as const },
-              { href: "/partner/promote", icon: Megaphone, label: "Promote & Statistics", tone: "violet" as const },
-              ...(isSuper
-                ? [{ href: "/admin/revenue", icon: TrendingUp, label: "Revenue", tone: "violet" as const }]
-                : []),
             ],
           },
         ]
@@ -338,7 +332,6 @@ export default function UserMenu() {
       badge={badge}
       showUpgrade={!isSuper && !isPartner && !canManage && plan === "free"}
       canManage={canManage}
-      isSuper={isSuper}
       listItems={listItems}
       savedCount={savedLists.length}
       favoritesCount={favorites.length}
@@ -420,10 +413,19 @@ export default function UserMenu() {
         {canManage && (
           <Section title="Content management">
             <MenuLink href="/blog/new" icon={Utensils} label="Add New Recipe" tone="violet" />
-            <MenuLink href="/admin/marketplace" icon={Store} label="Manage Marketplace" tone="violet" />
-            <MenuLink href="/partner/promote" icon={Megaphone} label="Promote & Statistics" tone="violet" />
-            {isSuper && (
-              <MenuLink href="/admin/revenue" icon={TrendingUp} label="Revenue" tone="violet" />
+            {isSuper ? (
+              <MenuLink href="/admin" icon={LayoutDashboard} label="Admin console" tone="violet" />
+            ) : isPartner ? (
+              <>
+                <MenuLink href="/partner/dashboard" icon={Store} label="My store prices" tone="violet" />
+                <MenuLink href="/partner/promote" icon={Megaphone} label="Promote" tone="violet" />
+                <MenuLink href="/partner/stats" icon={TrendingUp} label="Statistics" tone="violet" />
+              </>
+            ) : (
+              <>
+                <MenuLink href="/admin/marketplace" icon={Store} label="Manage Marketplace" tone="violet" />
+                <MenuLink href="/partner/promote" icon={Megaphone} label="Promote & Statistics" tone="violet" />
+              </>
             )}
           </Section>
         )}

@@ -6,11 +6,8 @@ import { BarChart3, LayoutDashboard, Megaphone } from "lucide-react"
 
 import DemoBadge from "@/components/demo-badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { STORES } from "@/lib/catalog"
-import { DEMO_PARTNERS } from "@/lib/promo"
-import { usePromoStore } from "@/lib/promo-store"
-
-export const WORKSPACE_STORES = [...new Set<string>([...STORES, ...DEMO_PARTNERS.map((p) => p.store)])]
+import { WORKSPACE_STORES } from "@/lib/promo"
+import { useWorkspace } from "@/hooks/use-workspace"
 
 const TABS = [
   { href: "/partner/dashboard", label: "Products", Icon: LayoutDashboard },
@@ -19,28 +16,44 @@ const TABS = [
 ]
 
 /** Shared header for the partner growth pages: title, store being viewed (demo) and section tabs. */
-export default function PromoShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
+export default function PromoShell({
+  title,
+  subtitle,
+  demo = true,
+  children,
+}: {
+  title: string
+  subtitle: string
+  /** Show the “Demo data” badge (off for pages that work with real data) */
+  demo?: boolean
+  children: React.ReactNode
+}) {
   const pathname = usePathname()
-  const activeStore = usePromoStore((s) => s.activeStore)
-  const setActiveStore = usePromoStore((s) => s.setActiveStore)
+  const { store, locked, isSuper, setStore } = useWorkspace()
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
       <header className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-green-950 via-green-900 to-green-700 p-5 text-white sm:p-7">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <span className="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Partner workspace</span>
-          <DemoBadge />
+          {demo && <DemoBadge />}
         </div>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">{title}</h1>
             <p className="mt-1 max-w-2xl text-sm text-green-100/90 sm:text-base">{subtitle}</p>
           </div>
+          {locked ? (
+            <div className="rounded-2xl bg-white/15 px-4 py-2 text-sm">
+              <span className="block text-xs text-green-100/90">Your store</span>
+              <span className="text-lg font-bold">{store}</span>
+            </div>
+          ) : (
           <div className="w-full sm:w-56">
             <label htmlFor="workspace-store" className="mb-1 block text-xs font-medium text-green-100/90">
-              Viewing store (demo)
+              {isSuper ? "Store" : "Viewing store (demo)"}
             </label>
-            <Select value={activeStore} onValueChange={setActiveStore}>
+            <Select value={store} onValueChange={setStore}>
               <SelectTrigger id="workspace-store" className="bg-white text-foreground">
                 <SelectValue />
               </SelectTrigger>
@@ -53,6 +66,7 @@ export default function PromoShell({ title, subtitle, children }: { title: strin
               </SelectContent>
             </Select>
           </div>
+          )}
         </div>
       </header>
 
