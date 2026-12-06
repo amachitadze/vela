@@ -65,6 +65,8 @@ export interface RecipeSummary {
   area?: string | null
   steps?: number
   ingredientCount?: number
+  /** Ingredient names as listed by the recipe (when details were loaded) */
+  ingredientNames?: string[]
   featured?: boolean
 }
 

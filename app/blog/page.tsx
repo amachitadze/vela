@@ -1,9 +1,11 @@
 "use client"
 
+import MyFridge from "@/components/my-fridge"
 import { useState, useEffect } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import {
+  Refrigerator,
   Search,
   Filter,
   Clock,
@@ -152,97 +154,9 @@ const mockRecipes = [
   },
 ]
 
-// Common ingredients for the "My Fridge" feature
-const commonIngredients = [
-  "Olive Oil",
-  "Pasta",
-  "Rice",
-  "Eggs",
-  "Chicken",
-  "Beef",
-  "Pork",
-  "Tomatoes",
-  "Onions",
-  "Garlic",
-  "Potatoes",
-  "Carrots",
-  "Bell Peppers",
-  "Broccoli",
-  "Spinach",
-  "Lettuce",
-  "Cheese",
-  "Milk",
-  "Butter",
-  "Yogurt",
-  "Bread",
-  "Flour",
-  "Sugar",
-  "Salt",
-  "Pepper",
-  "Lemon",
-  "Lime",
-  "Avocado",
-  "Beans",
-  "Chickpeas",
-]
-
-// Function to get appropriate icon for each ingredient
-const getIngredientIcon = (ingredient: string) => {
-  switch (ingredient.toLowerCase()) {
-    case "olive oil":
-      return <Droplet className="h-3 w-3" />
-    case "pasta":
-      return <Utensils className="h-3 w-3" />
-    case "rice":
-      return <Soup className="h-3 w-3" />
-    case "eggs":
-      return <Egg className="h-3 w-3" />
-    case "chicken":
-    case "beef":
-    case "pork":
-      return <Drumstick className="h-3 w-3" />
-    case "tomatoes":
-      return <Apple className="h-3 w-3" />
-    case "onions":
-    case "garlic":
-      return <Flower className="h-3 w-3" />
-    case "potatoes":
-    case "carrots":
-    case "bell peppers":
-    case "broccoli":
-    case "spinach":
-    case "lettuce":
-      return <Leaf className="h-3 w-3" />
-    case "cheese":
-    case "milk":
-    case "butter":
-    case "yogurt":
-      return <Milk className="h-3 w-3" />
-    case "bread":
-    case "flour":
-      return <Cookie className="h-3 w-3" />
-    case "sugar":
-    case "salt":
-    case "pepper":
-      return <Salt className="h-3 w-3" />
-    case "lemon":
-    case "lime":
-    case "avocado":
-      return <Lemon className="h-3 w-3" />
-    case "beans":
-    case "chickpeas":
-      return <Bean className="h-3 w-3" />
-    default:
-      return <Utensils className="h-3 w-3" />
-  }
-}
-
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedTags, setSelectedTags] = useState<string[]>([])
-  const [myIngredients, setMyIngredients] = useState<string[]>([])
-  const [newIngredient, setNewIngredient] = useState("")
-  const [showMyFridge, setShowMyFridge] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [filterOpen, setFilterOpen] = useState(false)
   const { t } = useTranslation()
@@ -278,14 +192,6 @@ export default function BlogPage() {
       return false
     }
 
-    // Filter by ingredients in "My Fridge"
-    if (showMyFridge && myIngredients.length > 0) {
-      // Check if the recipe contains at least one ingredient from "My Fridge"
-      return recipe.ingredients.some((ingredient) =>
-        myIngredients.some((myIngredient) => ingredient.toLowerCase().includes(myIngredient.toLowerCase())),
-      )
-    }
-
     return true
   })
 
@@ -297,17 +203,6 @@ export default function BlogPage() {
     } else {
       setSelectedTags([...selectedTags, tag])
     }
-  }
-
-  const handleAddIngredient = () => {
-    if (newIngredient && !myIngredients.includes(newIngredient)) {
-      setMyIngredients([...myIngredients, newIngredient])
-      setNewIngredient("")
-    }
-  }
-
-  const handleRemoveIngredient = (ingredient: string) => {
-    setMyIngredients(myIngredients.filter((i) => i !== ingredient))
   }
 
   const applyFilters = () => {
@@ -331,75 +226,12 @@ export default function BlogPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="flex items-center gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
-                <Plus className="h-4 w-4" />
-                {t ? t("blog.my_fridge") : "My Fridge"}
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>{t ? t("blog.my_fridge") : "My Fridge"}</DialogTitle>
-                <DialogDescription>Add ingredients to fridge</DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Add ingredients"
-                    value={newIngredient}
-                    onChange={(e) => setNewIngredient(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleAddIngredient()
-                      }
-                    }}
-                  />
-                  <Button onClick={handleAddIngredient}>{t ? t("common.add") : "Add"}</Button>
-                </div>
-
-                <div className="flex flex-wrap gap-2 mt-4">
-                  {myIngredients.map((ingredient) => (
-                    <Badge key={ingredient} variant="secondary" className="flex items-center gap-1">
-                      {ingredient}
-                      <X className="h-3 w-3 cursor-pointer" onClick={() => handleRemoveIngredient(ingredient)} />
-                    </Badge>
-                  ))}
-                </div>
-
-                <div className="border-t pt-4">
-                  <h4 className="text-sm font-medium mb-2">Common Ingredients</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {commonIngredients.map((ingredient) => (
-                      <Badge
-                        key={ingredient}
-                        variant="outline"
-                        className="cursor-pointer flex items-center gap-1"
-                        onClick={() => {
-                          if (!myIngredients.includes(ingredient)) {
-                            setMyIngredients([...myIngredients, ingredient])
-                          }
-                        }}
-                      >
-                        {getIngredientIcon(ingredient)}
-                        {ingredient}
-                      </Badge>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={() => {
-                    setShowMyFridge(myIngredients.length > 0)
-                  }}
-                  
-                >
-                  Find matching recipes
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <Button asChild variant="outline" className="flex items-center gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white">
+            <a href="#my-fridge">
+              <Refrigerator className="h-4 w-4" aria-hidden="true" />
+              {t ? t("blog.my_fridge") : "My Fridge"}
+            </a>
+          </Button>
 
           {canAddRecipe && (
             <Link href="/blog/new">
@@ -512,28 +344,7 @@ export default function BlogPage() {
         </div>
       </div>
 
-      {showMyFridge && myIngredients.length > 0 && (
-        <div className="mb-6 rounded-2xl bg-green-50 p-4 ring-1 ring-green-100">
-          <div className="flex justify-between items-center">
-            <h2 className="text-lg font-medium">Recipes using these ingredients</h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setShowMyFridge(false)
-              }}
-            >
-              <X className="h-4 w-4 mr-1" />
-              {t ? t("common.clear") : "Clear"}
-            </Button>
-          </div>
-          <div className="flex flex-wrap gap-2 mt-2">
-            {myIngredients.map((ingredient) => (
-              <Badge key={ingredient}>{ingredient}</Badge>
-            ))}
-          </div>
-        </div>
-      )}
+      <MyFridge />
 
       <Tabs defaultValue="all" className="mb-8">
         <div className="relative overflow-hidden">
