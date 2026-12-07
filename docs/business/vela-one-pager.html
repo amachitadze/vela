@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vela — ერთგვერდიანი პრეზენტაცია</title>
+<style>
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eef2ee; color: #14231a; font: 12px/1.45 "Noto Sans Georgian", "Segoe UI", system-ui, sans-serif; }
+  .page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 10mm; background: #fff; }
+  @media print { body { background: #fff; } .page { width: auto; min-height: 0; padding: 0; } }
+  header { background: linear-gradient(135deg, #14532d, #16a34a); color: #fff; border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.5px; }
+  header p { margin: 2px 0 0; font-size: 12.5px; opacity: .93; max-width: 430px; }
+  .tag { background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #166534; margin: 12px 0 5px; }
+  .grid { display: grid; gap: 10px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .card { border: 1px solid #d7e3d9; border-radius: 10px; padding: 8px 10px; }
+  .card b { display: block; margin-bottom: 2px; }
+  .big { font-size: 20px; font-weight: 800; color: #166534; line-height: 1.1; }
+  .small { font-size: 10px; color: #4b5d51; }
+  ul { margin: 2px 0 0; padding-left: 15px; }
+  li { margin: 1px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #e3ece5; vertical-align: top; }
+  th { background: #f1f7f2; font-size: 10px; text-transform: uppercase; letter-spacing: .4px; }
+  .s { display: inline-block; border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  .ok { background: #dcfce7; color: #14532d; } .built { background: #fef9c3; color: #713f12; }
+  .demo { background: #ffedd5; color: #7c2d12; } .plan { background: #e5e7eb; color: #374151; }
+  .warn { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 7px 10px; font-size: 10.5px; color: #713f12; }
+  footer { margin-top: 8px; font-size: 9.5px; color: #5b6b60; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <h1>Vela</h1>
+      <p>სუპერმარკეტების ფასების შედარება მყიდველისთვის და პატარა ვებგვერდი + რეკლამა მაღაზიისთვის. პირველი ბაზარი — ესპანეთი.</p>
+    </div>
+    <span class="tag">ეტაპი: ფუნქციონალური დემო · vela.avma.ge</span>
+  </header>
+
+  <h2>პრობლემა და შესაძლებლობა</h2>
+  <div class="grid g3">
+    <div class="card"><span class="big">9 / 10</span><span class="small"> ესპანელი ადარებს ფასებს ყიდვამდე (Ipsos, 2026)</span></div>
+    <div class="card"><span class="big">€1 310</span><span class="small"> საშუალო წლიური დანაზოგი მაღაზიის/ქალაქის სწორი არჩევით (OCU, 2026)</span></div>
+    <div class="card"><span class="big">~50%</span><span class="small"> ბრუნვის ფარავს 5 ქსელი: Mercadona ~27–30%, Carrefour ~9%, Lidl ~7%, Dia ~4%, Alcampo ~3% (წყაროები განსხვავდება)</span></div>
+  </div>
+
+  <h2>როგორ მუშაობს პლატფორმა</h2>
+  <div class="grid g3">
+    <div class="card"><b>მყიდველისთვის (უფასო)</b>
+      <ul><li>პროდუქტის ძიება და ფასები მაღაზიებს შორის</li><li>სია: „სად არის ჩემი სია ყველაზე იაფი“</li><li>რეცეპტი → ინგრედიენტების ყიდვა; „My Fridge“</li></ul></div>
+    <div class="card"><b>მაღაზიისთვის (იხდის)</b>
+      <ul><li>საკუთარი ვებგვერდი: ლოგო, ქავერი, საათები, ფილიალები, პოსტები, ჟურნალი</li><li>აქციები, რომლებიც ფასს თავად ცვლის და თავისით მთავრდება</li><li>რეკლამა ძიებასა და რეცეპტებში: გადახდა 1000 ნახვაზე ან კლიკზე; ბიუჯეტი ითვლება სერვერზე</li><li>სტატისტიკა და გეგმები (Basic / Growth / Premium)</li></ul></div>
+    <div class="card"><b>პლატფორმის მფლობელისთვის</b>
+      <ul><li>Super admin კონსოლი: ფასები ყველა მაღაზიაზე, აქტივობის ჟურნალი</li><li>ვინ რა გეგმა/კამპანია აირჩია (ბაზიდან)</li><li>ფასები მხოლოდ სერვერზე იცვლება, უფლებები სერვერზე მოწმდება</li></ul></div>
+  </div>
+
+  <h2>ბიზნეს-მოდელი</h2>
+  <div class="grid g2">
+    <div class="card">შემოსავლის წყარო — <b style="display:inline">მაღაზია</b>, არა მყიდველი: ყოველთვიური გეგმა + სპონსორირებული განთავსება + (მომავალში) საკომისიო. მყიდველისთვის რეკლამა აშკარად „Sponsored“-ია და ფასების რიგს არ ცვლის.</div>
+    <div class="card">შედარებადი პროდუქტები (Idealo, Soysuper, Too Good To Go…) მერჩანტისგან იღებენ კლიკით ან გაყიდვით. გეგმა + კლიკი ერთად ნაპოვნ ანალოგებში არ ჩანს — სწორედ ეს უნდა გადამოწმდეს პილოტით.</div>
+  </div>
+
+  <h2>სად ვართ დღეს (გადამოწმებული სტატუსი)</h2>
+  <table>
+    <tr><th style="width:36%">მოდული</th><th style="width:22%">სტატუსი</th><th>კომენტარი</th></tr>
+    <tr><td>სიები, ანგარიშები და ავტორიზაცია, მაღაზიის ფასების მართვა, build/CI</td><td><span class="s ok">გაკეთებულია და შემოწმებულია</span></td><td>ჯამები ხელით გამოთვლილს ემთხვევა; უფლებები გამოცდილია</td></tr>
+    <tr><td>ფასების შედარება, რეცეპტები, კამპანიები/აქციები, მაღაზიის გვერდი, admin, ბაზა (Neon)</td><td><span class="s built">გაკეთებულია, არ არის სრულად შემოწმებული</span></td><td>მხოლოდ ~15 პროდუქტს აქვს ფასი; ჩამწერი ფუნქციების ნაწილი მფლობელმა გამოსცადა, სრული QA ჯერ არ ყოფილა</td></tr>
+    <tr><td>ტრაფიკი, სტატისტიკა, შემოსავლის მოდელი, მაღაზიის შიგთავსი (ნიმუში)</td><td><span class="s demo">დემო მონაცემია</span></td><td>გენერირებულია და „Demo“-დ არის მონიშნული; რეალური ტრაფიკი/გაყიდვა არ არის</td></tr>
+    <tr><td>გადახდა და ბილინგი, რეალური ფასების წყარო, ფაილების ატვირთვა, ka/es, ავტო-ტესტები</td><td><span class="s plan">გეგმაა</span></td><td>პროვაიდერებს ირჩევს დამფუძნებელი</td></tr>
+  </table>
+
+  <h2>მთავარი რისკები → შემდეგი ნაბიჯი</h2>
+  <div class="grid g2">
+    <div class="card"><b>რისკები</b>
+      <ul><li><b style="display:inline">ფასების მონაცემი:</b> საკმარისი და კანონიერი წყარო ჯერ არ არის</li><li><b style="display:inline">მონეტიზაცია:</b> ფასები (€99/€249; CPM €6/12/2) და CTR საილუსტრაციოა, არავის უყიდია</li><li><b style="display:inline">ორმხრივი ბაზარი:</b> მაღაზიები ჯერ არ ჩართულა</li><li><b style="display:inline">იურიდიული:</b> GDPR, რეკლამის მარკირება, scraping</li></ul></div>
+    <div class="card"><b>პილოტი (ვადები და ბიუჯეტი — დამფუძნებლის გადაწყვეტილება)</b>
+      <ul><li>3–5 პატარა/რეგიონული მაღაზია ესპანეთში</li><li>ფასები მაღაზიისგან წერილობითი თანხმობით; იურისტის დასკვნა</li><li>ვზომავთ: ფასების სიზუსტე, რეალური ტრაფიკი და CTR, მზაობა გადასახდელად, CPM vs CPC</li><li>გადახდის ჩართვა მხოლოდ ამის შემდეგ</li></ul></div>
+  </div>
+
+  <div class="warn" style="margin-top:9px"><b>გულწრფელობისთვის:</b> ამ დოკუმენტში არ არის მომხმარებლების, შემოსავლის, გუნდის ან პარტნიორობების რიცხვები, რადგან ისინი ჯერ არ არსებობს. ბაზრის ზომა ვერ დადასტურდა (წყაროები ~4-ჯერ განსხვავდება; ონლაინ სურსათი — ციფრული მყიდველები ხარჯის ~7.2%, ASEDAS 2025).</div>
+
+  <footer>წყაროები და დეტალები: <code>docs/business/market-analysis.md</code>, <code>docs/business/project-status-and-plan.md</code>. ანალიზი: market-analyst და project-manager აგენტები, 2026-12-07.</footer>
+</main>
+</body>
+</html>
