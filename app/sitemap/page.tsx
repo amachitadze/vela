@@ -122,6 +122,17 @@ export default function SiteMapPage() {
       ],
     },
     {
+      title: "About Vela",
+      icon: <Store className="h-5 w-5 text-green-600" />,
+      links: [
+        {
+          title: "Platform presentation",
+          href: "/platform",
+          description: "What Vela is, why it exists, how it works, where sales fit and what it can earn (Spain example)",
+        },
+      ],
+    },
+    {
       title: "Partner Program",
       icon: <Store className="h-5 w-5 text-green-600" />,
       links: [
