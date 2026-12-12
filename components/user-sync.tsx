@@ -7,7 +7,7 @@ import { useAuthHydrated } from "@/hooks/use-auth-hydrated"
 import { usePersistHydrated } from "@/hooks/use-persist-hydrated"
 
 // Personal data kept on the server for signed-in users (see /api/me/state)
-const KEYS = ["shoppingList", "savedLists", "favorites", "savedRecipes", "searchHistory", "deliveryDetails"] as const
+const KEYS = ["shoppingList", "savedLists", "orders", "favorites", "savedRecipes", "searchHistory", "deliveryDetails"] as const
 type Key = (typeof KEYS)[number]
 type Slice = Partial<Record<Key, any>>
 
@@ -23,6 +23,7 @@ function mergeGuest(local: Slice, server: Slice): Slice {
   return {
     shoppingList: unionBy(server.shoppingList, local.shoppingList, (i: any) => i.productId),
     savedLists: unionBy(server.savedLists, local.savedLists, (l: any) => l.id),
+    orders: unionBy(server.orders, local.orders, (o: any) => o.id),
     favorites: unionBy(server.favorites, local.favorites, (p: any) => p.id),
     savedRecipes: unionBy(server.savedRecipes, local.savedRecipes, (r: any) => r.id),
     searchHistory: [...new Set([...(server.searchHistory ?? []), ...(local.searchHistory ?? [])])].slice(0, 10),

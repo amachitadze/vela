@@ -28,7 +28,7 @@ const stripePromise = loadStripe("pk_test_TYooMQauvdEDq54NiTphI7jx")
 
 export default function PaymentPage() {
   const router = useRouter()
-  const { shoppingList } = useAppStore()
+  const { shoppingList, addOrder, deliveryDetails } = useAppStore()
   const analyticsStore = useAnalyticsStore()
   const [checkoutDetails, setCheckoutDetails] = useState<CheckoutDetails | null>(null)
   const [clientSecret, setClientSecret] = useState("")
@@ -90,6 +90,21 @@ export default function PaymentPage() {
 
   const { deliveryMethod, store, subtotal, deliveryFee, total } = checkoutDetails
 
+  // Called once the (demo) payment succeeds: record the order so it shows up in My Orders
+  const createOrder = () => {
+    const items = shoppingList.map((item) => {
+      const cheapest = item.prices.length ? item.prices.reduce((a, b) => (b.price < a.price ? b : a)) : null
+      return { ...item, selectedStore: store === "mixed" ? (cheapest?.store ?? item.selectedStore) : store }
+    })
+    addOrder({
+      items,
+      total,
+      status: "processing",
+      deliveryMethod,
+      deliveryDetails: deliveryDetails ? { ...deliveryDetails, deliveryService: deliveryMethod === "store-pickup" ? "store-pickup" : deliveryDetails.deliveryService } : undefined,
+    })
+  }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <Link href="/list/checkout" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
@@ -112,7 +127,7 @@ export default function PaymentPage() {
               <CardContent>
                 {clientSecret && (
                   <Elements stripe={stripePromise} options={{ clientSecret }}>
-                    <CheckoutForm total={total} />
+                    <CheckoutForm total={total} onPaid={createOrder} />
                   </Elements>
                 )}
               </CardContent>
@@ -201,7 +216,7 @@ export default function PaymentPage() {
 }
 
 // Checkout form component with Stripe Elements
-function CheckoutForm({ total }: { total: number }) {
+function CheckoutForm({ total, onPaid }: { total: number; onPaid: () => void }) {
   const stripe = useStripe()
   const elements = useElements()
   const [error, setError] = useState<string | null>(null)
@@ -235,6 +250,7 @@ function CheckoutForm({ total }: { total: number }) {
         })
       }
 
+      onPaid()
       // Clear the shopping list
       clearShoppingList()
 

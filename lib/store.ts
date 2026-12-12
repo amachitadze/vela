@@ -82,6 +82,8 @@ export interface SavedShoppingList {
   createdAt: string
   items: ShoppingListItem[]
   isSelfPurchase?: boolean
+  /** Set when this list is shared by link; the shared copy lives on the server */
+  shareToken?: string
 }
 
 export interface DeliveryDetails {
@@ -103,6 +105,10 @@ export interface Order {
   status: "pending" | "processing" | "delivered" | "cancelled"
   deliveryDetails?: DeliveryDetails
   isSelfPurchase?: boolean
+  /** Name of the list this order came from (self-purchase orders) */
+  name?: string
+  completedAt?: string
+  deliveryMethod?: string
 }
 
 interface AppState {
@@ -139,7 +145,8 @@ interface AppState {
   loadSavedList: (listId: string) => void
 
   // Order methods
-  addOrder: (order: Omit<Order, "id" | "date">) => void
+  addOrder: (order: Omit<Order, "id" | "date">) => string
+  updateOrderStatus: (orderId: string, status: Order["status"]) => void
 
   // Search methods
   addToSearchHistory: (query: string) => void
@@ -306,6 +313,16 @@ export const useAppStore = create<AppState>()(
           ...order,
         }
         set({ orders: [...orders, newOrder] })
+        return newOrder.id
+      },
+
+      updateOrderStatus: (orderId, status) => {
+        const { orders } = get()
+        set({
+          orders: orders.map((o) =>
+            o.id === orderId ? { ...o, status, completedAt: status === "delivered" ? new Date().toISOString() : o.completedAt } : o,
+          ),
+        })
       },
 
       addToSearchHistory: (query) => {
