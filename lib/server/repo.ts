@@ -1,5 +1,5 @@
 import "server-only"
-import { randomUUID } from "node:crypto"
+import { randomBytes, randomUUID } from "node:crypto"
 import { getSql } from "@/lib/server/db"
 import type { AdminSession } from "@/lib/server/auth"
 
@@ -275,4 +275,74 @@ export async function getPriceHistory(productId: string): Promise<PricePoint[]> 
       return true
     })
     .sort((a, b) => a.at.localeCompare(b.at))
+}
+
+// ---- shared shopping lists ----
+
+export interface SharedListItem {
+  id: string
+  productId: string
+  name: string
+  image: string
+  quantity: number
+  selectedStore: string
+  prices: { store: string; price: number; originalPrice?: number }[]
+  purchased?: boolean
+}
+
+export interface SharedList {
+  token: string
+  ownerId: string
+  ownerName: string
+  name: string
+  items: SharedListItem[]
+  editable: boolean
+  expiresAt: string
+  updatedAt: string
+  updatedBy: string | null
+}
+
+const SHARE_DAYS = 30
+
+function toSharedList(r: any): SharedList {
+  return {
+    token: r.token,
+    ownerId: r.owner_id,
+    ownerName: r.owner_name,
+    name: r.name,
+    items: r.items,
+    editable: r.editable,
+    expiresAt: new Date(r.expires_at).toISOString(),
+    updatedAt: new Date(r.updated_at).toISOString(),
+    updatedBy: r.updated_by,
+  }
+}
+
+export async function createSharedList(input: { ownerId: string; ownerName: string; name: string; items: SharedListItem[]; editable: boolean }) {
+  const sql = getSql()
+  const token = randomBytes(16).toString("base64url")
+  await sql`INSERT INTO shared_lists (token, owner_id, owner_name, name, items, editable, expires_at, updated_by)
+            VALUES (${token}, ${input.ownerId}, ${input.ownerName}, ${input.name}, ${JSON.stringify(input.items)}, ${input.editable},
+                    now() + ${SHARE_DAYS + " days"}::interval, ${input.ownerName})`
+  return token
+}
+
+/** Returns null when the link does not exist or has expired. */
+export async function getSharedList(token: string): Promise<SharedList | null> {
+  const sql = getSql()
+  const rows = await sql`SELECT * FROM shared_lists WHERE token = ${token} AND expires_at > now()`
+  return rows[0] ? toSharedList(rows[0]) : null
+}
+
+export async function updateSharedListItems(token: string, items: SharedListItem[], by: string) {
+  const sql = getSql()
+  const rows = await sql`UPDATE shared_lists SET items = ${JSON.stringify(items)}, updated_at = now(), updated_by = ${by}
+                         WHERE token = ${token} AND expires_at > now() RETURNING *`
+  return rows[0] ? toSharedList(rows[0]) : null
+}
+
+export async function deleteSharedList(token: string, ownerId: string) {
+  const sql = getSql()
+  const rows = await sql`DELETE FROM shared_lists WHERE token = ${token} AND owner_id = ${ownerId} RETURNING token`
+  return rows.length > 0
 }
