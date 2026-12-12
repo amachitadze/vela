@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, ExternalLink, Maximize2, X } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, ExternalLink, Maximize2, Printer, X } from "lucide-react"
 
 import DemoBadge from "@/components/demo-badge"
 import { MarketChart, StoreCalculator, VelaCalculator } from "@/components/platform/calculators"
 import StepSlider from "@/components/platform/step-slider"
 import { Button } from "@/components/ui/button"
+import { PrintPageMode } from "@/components/print-document"
 import {
   CHAPTERS, GALLERY, PILOT, RISKS, SHOPPER_STEPS, SOURCES, SPAIN, STATUS_ROWS, STORE_STEPS, TOUCHPOINTS, UI, VALUE,
   pick, type Lang, type L,
@@ -383,7 +384,8 @@ export default function PlatformPage() {
 
   return (
     <div>
-      <div className="sticky top-16 z-30 border-b bg-background/90 backdrop-blur">
+      <PrintPageMode />
+      <div className="sticky top-16 z-30 border-b bg-background/90 backdrop-blur print:hidden">
         <div className="container mx-auto flex max-w-6xl items-center gap-3 px-4 py-2">
           <nav aria-label={x(UI.title)} className="flex flex-1 gap-1 overflow-x-auto">
             {CHAPTERS.map((c, n) => (
@@ -399,6 +401,10 @@ export default function PlatformPage() {
             ))}
           </nav>
           {langToggle}
+          <Button size="sm" variant="outline" aria-label={lang === "ka" ? "ბეჭდვა ან PDF-ად შენახვა" : "Print or save as PDF"} onClick={() => window.print()}>
+            <Printer className="h-4 w-4 sm:mr-1.5" aria-hidden="true" />
+            <span className="hidden sm:inline">PDF</span>
+          </Button>
           <Button size="sm" aria-label={x(UI.present)} onClick={() => { setIdx(Math.max(0, CHAPTERS.findIndex((c) => c.id === active))); setPresent(true) }}>
             <Maximize2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{x(UI.present)}</span>

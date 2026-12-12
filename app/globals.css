@@ -108,10 +108,52 @@ img {
   }
 }
 
-/* Optimize for print */
+/* Print / "Save as PDF" */
+#print-root {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
   .no-print {
-    display: none;
+    display: none !important;
+  }
+
+  /* A page with a dedicated document (components/print-document.tsx): print only that document */
+  body.has-print-doc > *:not(#print-root) {
+    display: none !important;
+  }
+  body.has-print-doc #print-root {
+    display: block;
+  }
+
+  /* A page that is itself the document (e.g. /platform): drop the site header, footer and pop-ups */
+  body.print-page > *:not(.app-shell) {
+    display: none !important;
+  }
+  body.print-page .app-shell > *:not(main) {
+    display: none !important;
+  }
+  body.print-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.print-page .shadow-soft,
+  body.print-page .shadow-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  body.print-page section {
+    break-inside: auto;
   }
 }
 

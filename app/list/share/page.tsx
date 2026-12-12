@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
@@ -23,11 +23,61 @@ import { Label } from "@/components/ui/label"
 import QRCodeDisplay from "@/components/qr-code-display"
 import { useToast } from "@/components/ui/use-toast"
 import { useAppStore } from "@/lib/store"
+import PrintDocument from "@/components/print-document"
+
+type Group = { store: string; items: { id: string; name: string; quantity: number; unit: number | null }[]; subtotal: number }
+
+/** The shopping list, grouped by store with a tick box per item (used on screen and in print). */
+function ListSheet({ groups, total, count }: { groups: Group[]; total: number; count: number }) {
+  return (
+    <div className="text-[11pt]">
+      {groups.map((g) => (
+        <section key={g.store} className="mb-4 break-inside-avoid">
+          <h3 className="mb-1 flex justify-between border-b pb-1 font-bold">
+            <span>{g.store || "Any store"}</span>
+            <span>€{g.subtotal.toFixed(2)}</span>
+          </h3>
+          <ul>
+            {g.items.map((i) => (
+              <li key={i.id} className="flex items-start gap-2 py-0.5">
+                <span className="mt-[3px] inline-block h-3 w-3 shrink-0 border border-black" />
+                <span className="flex-1">{i.name}</span>
+                <span className="w-10 text-center">×{i.quantity}</span>
+                <span className="w-16 text-right">{i.unit != null ? `€${(i.unit * i.quantity).toFixed(2)}` : "—"}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p className="flex justify-between border-t-2 border-black pt-2 font-bold">
+        <span>Total · {count} items</span>
+        <span>€{total.toFixed(2)}</span>
+      </p>
+    </div>
+  )
+}
 
 export default function ShareListPage() {
   const [collaborativeEditing, setCollaborativeEditing] = useState(false)
   const { toast } = useToast()
-  const { getShoppingListAsText } = useAppStore()
+  const { getShoppingListAsText, shoppingList } = useAppStore()
+
+  const { groups, total, itemCount } = useMemo(() => {
+    const byStore = new Map<string, Group>()
+    let sum = 0
+    let count = 0
+    for (const item of shoppingList) {
+      const own = item.prices.find((p) => p.store === item.selectedStore)?.price
+      const unit = own ?? (item.prices.length ? Math.min(...item.prices.map((p) => p.price)) : null)
+      const g = byStore.get(item.selectedStore) ?? { store: item.selectedStore, items: [], subtotal: 0 }
+      g.items.push({ id: item.id, name: item.name, quantity: item.quantity, unit })
+      g.subtotal += (unit ?? 0) * item.quantity
+      byStore.set(item.selectedStore, g)
+      sum += (unit ?? 0) * item.quantity
+      count += item.quantity
+    }
+    return { groups: [...byStore.values()].sort((a, b) => a.store.localeCompare(b.store)), total: sum, itemCount: count }
+  }, [shoppingList])
 
   const shareUrl = "https://compareprecios.app/shared-list/abc123"
   const collaborativeUrl = "https://compareprecios.app/shared-list/abc123/edit"
@@ -50,6 +100,11 @@ export default function ShareListPage() {
 
   return (
     <div className="container mx-auto px-4 py-8">
+      {shoppingList.length > 0 && (
+        <PrintDocument title="Shopping list" subtitle={`${itemCount} items · ${groups.length} store${groups.length === 1 ? "" : "s"}`} note="Prices are indicative and may change. Tick items off as you shop.">
+          <ListSheet groups={groups} total={total} count={itemCount} />
+        </PrintDocument>
+      )}
       <Link href="/list" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to shopping list
@@ -154,66 +209,21 @@ export default function ShareListPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Printable Version</CardTitle>
-                <CardDescription>Print your shopping list or save as PDF</CardDescription>
+                <CardDescription>Print your shopping list or save it as a PDF</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="border p-6 rounded-lg mb-4">
-                  <div className="text-center mb-6">
-                    <h2 className="text-2xl font-bold">Shopping List</h2>
-                    <p className="text-sm text-muted-foreground">Generated with Vela</p>
+                {shoppingList.length === 0 ? (
+                  <p className="mb-4 text-sm text-muted-foreground">
+                    Your shopping list is empty. Add products to it, then come back to print it.
+                  </p>
+                ) : (
+                  <div className="mb-4 rounded-lg border p-6">
+                    <ListSheet groups={groups} total={total} count={itemCount} />
                   </div>
+                )}
 
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr className="border-b">
-                        <th className="text-left py-2">Item</th>
-                        <th className="text-center py-2">Quantity</th>
-                        <th className="text-right py-2">Price</th>
-                        <th className="text-right py-2">Store</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-b">
-                        <td className="py-2">Olive Oil Extra Virgin</td>
-                        <td className="text-center py-2">1</td>
-                        <td className="text-right py-2">€6.49</td>
-                        <td className="text-right py-2">Mercadona</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="py-2">Fresh Avocados (Pack of 4)</td>
-                        <td className="text-center py-2">2</td>
-                        <td className="text-right py-2">€6.98</td>
-                        <td className="text-right py-2">Lidl</td>
-                      </tr>
-                      <tr className="border-b">
-                        <td className="py-2">Serrano Ham (100g)</td>
-                        <td className="text-center py-2">1</td>
-                        <td className="text-right py-2">€5.99</td>
-                        <td className="text-right py-2">Carrefour</td>
-                      </tr>
-                    </tbody>
-                    <tfoot>
-                      <tr className="font-bold">
-                        <td className="pt-4">Total</td>
-                        <td className="text-center pt-4">4 items</td>
-                        <td className="text-right pt-4" colSpan={2}>
-                          €19.46
-                        </td>
-                      </tr>
-                    </tfoot>
-                  </table>
-
-                  <div className="mt-6 text-sm">
-                    <p>Notes:</p>
-                    <ul className="list-disc pl-5 mt-2">
-                      <li>Best price combination: Mixed (Mercadona, Lidl, Carrefour)</li>
-                      <li>Prices may vary. Last updated: {new Date().toLocaleDateString()}</li>
-                    </ul>
-                  </div>
-                </div>
-
-                <Button className="w-full">
-                  <Printer className="h-4 w-4 mr-2" />
+                <Button className="w-full" onClick={() => window.print()} disabled={shoppingList.length === 0}>
+                  <Printer className="mr-2 h-4 w-4" />
                   Print / Save as PDF
                 </Button>
               </CardContent>

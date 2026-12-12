@@ -15,6 +15,20 @@ export default function StepSlider({ steps, lang, label }: { steps: Step[]; lang
   const s = steps[i]
 
   return (
+    <>
+    {/* Print: all steps one after another instead of the carousel */}
+    <ol className="hidden space-y-4 print:block">
+      {steps.map((step, n) => (
+        <li key={n} className="grid grid-cols-[55mm_1fr] items-start gap-4 break-inside-avoid">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={step.image} alt="" className="w-full rounded border" />
+          <div>
+            <h3 className="text-[12pt] font-bold">{pick(step.title, lang)}</h3>
+            <p className="text-[10.5pt]">{pick(step.text, lang)}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
     <div
       role="region"
       aria-roledescription="carousel"
@@ -31,7 +45,7 @@ export default function StepSlider({ steps, lang, label }: { steps: Step[]; lang
         if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1))
         touch.current = null
       }}
-      className="rounded-3xl border bg-white p-4 shadow-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
+      className="rounded-3xl border bg-white p-4 shadow-soft print:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
     >
       <div className="grid items-center gap-6 lg:grid-cols-[1.35fr_1fr]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -75,5 +89,6 @@ export default function StepSlider({ steps, lang, label }: { steps: Step[]; lang
         </Button>
       </div>
     </div>
+    </>
   )
 }
