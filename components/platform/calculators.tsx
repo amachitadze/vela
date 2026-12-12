@@ -76,17 +76,42 @@ const T = {
   velaPlan: { ka: "რომელ გეგმაზე არიან", en: "Which plan they are on" },
   adPerStore: { ka: "ერთი მაღაზიის რეკლამის თვიური თანხა", en: "One store's monthly ad spending" },
   adHint: { ka: "საშუალოდ, თითო მაღაზიაზე", en: "On average, per store" },
-  runCost: { ka: "Vela-ს თვიური ხარჯი", en: "Vela's monthly costs" },
-  runCostHint: { ka: "მაგალითია. ჩაწერეთ თქვენი შეფასება", en: "An example. Enter your own estimate" },
   mrr: { ka: "თვიური შემოსავალი", en: "Monthly income" },
   arr: { ka: "წლიური შემოსავალი (თვიური ×12)", en: "Yearly income (monthly ×12)" },
   fromPlans: { ka: "გეგმებიდან", en: "From plans" },
   fromAds: { ka: "რეკლამიდან", en: "From ads" },
-  breakeven: { ka: "რამდენი ფასიანი მაღაზია ფარავს ხარჯს", en: "Paying stores needed to cover costs" },
-  noPaying: { ka: "ფასიანი მაღაზია ჯერ არ არის", en: "No paying stores yet" },
+  breakeven: { ka: "თავის გასტუმრება", en: "Break-even" },
   velaNote: { ka: "გეგმებისა და რეკლამის ფასები დემოსთვის გვაქვს ჩაწერილი და მაღაზიებთან არ გადაგვიმოწმებია.", en: "The plan and ad prices are set for the demo. We have not checked them with stores." },
   chart: { ka: "ესპანეთის სუპერმარკეტების წილი გაყიდვებში, %", en: "Spanish supermarkets' share of sales, %" },
   chartNote: { ka: "Worldpanel/Kantar-ის შეფასება (2026, I კვარტალი). წყაროების გამოთვლის მეთოდი განსხვავდება. ხუთი ქსელი გაყიდვების დაახლოებით ნახევარს იღებს.", en: "Worldpanel/Kantar estimate (Q1 2026). Sources use different methods. The five chains take about half of sales." },
+  costTitle: { ka: "რა ჯდება საიტის შენახვა", en: "What it costs to keep the site running" },
+  costIntro: {
+    ka: "აქ ვითვლით მხოლოდ იმას, რასაც ვიხდით, რომ საიტი ინტერნეტში მუშაობდეს: ჰოსტინგს და მონაცემთა ბაზას. ჰოსტინგი (Vercel Pro) ღირს $20 თვეში. მასში შედის $20-ის კრედიტი, 1 TB ტრაფიკი და 10 მლნ მოთხოვნა. ზედმეტ ტრაფიკში დაახლოებით $0,15 იხდება ყოველ GB-ზე. ბაზას (Neon) ვიხდით მოხმარებით: დაახლოებით $0,106 ერთ „კომპიუტერ-საათზე“ და $0,35 ყოველ GB-ზე თვეში. როცა არავინ სარგებლობს, ბაზა ითიშება და არ ჯდება.",
+    en: "Here we count only what it takes to keep the site online: hosting and the database. Hosting (Vercel Pro) costs $20 a month. That includes $20 of credit, 1 TB of traffic and 10 million requests. Extra traffic costs about $0.15 per GB. The database (Neon) is pay-as-you-go: about $0.106 per “compute hour” and $0.35 per GB per month. When nobody is using it, the database switches off and costs nothing.",
+  },
+  scen1Name: { ka: "საცდელი პროექტი", en: "Pilot project" },
+  scen2Name: { ka: "საშუალო ზომის", en: "Medium" },
+  scen3Name: { ka: "დიდი", en: "Large" },
+  scen1Desc: { ka: "დაახლოებით 5 000 ვიზიტი თვეში", en: "About 5,000 visits a month" },
+  scen2Desc: { ka: "დაახლოებით 100 000 ვიზიტი თვეში", en: "About 100,000 visits a month" },
+  scen3Desc: { ka: "დაახლოებით 1 000 000 ვიზიტი თვეში. ტრაფიკი 1 TB-ს აჭარბებს და ზედმეტს ცალკე ვიხდით", en: "About 1,000,000 visits a month. Traffic goes above 1 TB, and we pay extra for the rest" },
+  perMonth: { ka: "თვეში", en: "per month" },
+  costTotalLabel: { ka: "საიტის შენახვა", en: "Site running costs" },
+  costNote: {
+    ka: "ფასები დოლარშია. თვლისას უხეშად $1 = €1 ვიღებთ. ვიზიტზე საშუალოდ 1,5 MB ვივარაუდეთ. ეს შეფასებაა და არა გაზომვა. წყარო: სერვისების ფასების სიები. გადახდის სერვისის (მაგ. Stripe) საკომისიო ჯერ არ არის არჩეული, ამიტომ აქ არ შედის.",
+    en: "Prices are in dollars, and we count roughly $1 = €1. We assumed about 1.5 MB per visit. This is an estimate, not a measurement. Source: the services’ price lists. The fee of the payment service (for example Stripe) is not chosen yet, so it is not included here.",
+  },
+  costNotIncluded: {
+    ka: "აქ არ შედის: გუნდი, იურისტი, ფასების მონაცემების წყარო და მარკეტინგი. „საიტის შენახვა“ არ არის „სრული ხარჯი“.",
+    en: "Not included here: the team, legal help, the source of price data and marketing. “Running the site” is not the same as “total cost”.",
+  },
+  otherCosts: { ka: "სხვა ხარჯები: გუნდი, იურისტი, მონაცემები…", en: "Other costs: team, legal, data…" },
+  otherCostsHint: { ka: "ჩაწერეთ თქვენი შეფასება თვეში. რაც აქ ჩაიწერება, დაემატება საიტის შენახვას.", en: "Enter your own monthly estimate. Whatever you enter is added to the site running costs." },
+  otherShort: { ka: "სხვა ხარჯი", en: "other costs" },
+  totalCost: { ka: "სულ ხარჯი თვეში", en: "Total cost per month" },
+  breakevenWhy: { ka: "თავის გასტუმრება ნიშნავს, რომ საიტის შემოსავალი ფარავს ყველა ხარჯს.", en: "Breaking even means the site’s income covers all of its costs." },
+  breakevenLine: { ka: "ხარჯის (€{cost}) დასაფარად საჭიროა {n} ფასიანი მაღაზია", en: "To cover the costs (€{cost}) we need {n} paying store{s}" },
+  sourcesLabel: { ka: "წყაროები: ფასების სიები", en: "Sources: price lists" },
 } as const
 
 const t = (k: keyof typeof T, lang: Lang) => T[k][lang]
@@ -265,19 +290,30 @@ export function StoreCalculator({ lang }: { lang: Lang }) {
   )
 }
 
-/** What Vela itself earns from a given number of paying stores. */
+/** Monthly cost of keeping the site online, per traffic scenario. Our estimate from public price lists (USD, treated 1:1 with EUR). */
+const SCENARIOS = [
+  { key: "scen1", usd: 25 },
+  { key: "scen2", usd: 40 },
+  { key: "scen3", usd: 200 },
+] as const
+
+/** What Vela itself earns from a given number of paying stores, and how many it needs to cover its costs. */
 export function VelaCalculator({ lang }: { lang: Lang }) {
   const [stores, setStores] = useState(25)
   const [tier, setTier] = useState<1 | 2>(1)
   const [ad, setAd] = useState(150)
-  const [cost, setCost] = useState(3000)
+  const [scen, setScen] = useState(0)
+  const [other, setOther] = useState(0)
 
   const fee = PLANS[tier].price
   const fromPlans = stores * fee
   const fromAds = stores * ad
   const mrr = fromPlans + fromAds
-  const perStore = stores ? mrr / stores : 0
+  const infra = SCENARIOS[scen].usd
+  const cost = infra + other
+  const perStore = fee + ad
   const breakeven = perStore ? Math.ceil(cost / perStore) : 0
+  const line = T.breakevenLine[lang].replace("{cost}", num(cost)).replace("{n}", String(breakeven)).replace("{s}", lang === "en" && breakeven === 1 ? "" : "s")
 
   return (
     <div className="rounded-3xl border bg-white p-4 shadow-soft sm:p-6">
@@ -286,6 +322,28 @@ export function VelaCalculator({ lang }: { lang: Lang }) {
         <Badge lang={lang} />
       </div>
       <p className="mb-5 max-w-3xl text-gray-700">{t("velaIntro", lang)}</p>
+
+      <div className="mb-6 rounded-2xl bg-gray-50 p-4 ring-1 ring-border">
+        <h4 className="mb-1 font-semibold">{t("costTitle", lang)}</h4>
+        <p className="mb-3 text-sm text-gray-700">{t("costIntro", lang)}</p>
+        <div role="group" aria-label={t("costTitle", lang)} className="grid gap-2 sm:grid-cols-3">
+          {SCENARIOS.map((s, i) => (
+            <button key={s.key} aria-pressed={scen === i} onClick={() => setScen(i)} className={`min-h-11 rounded-xl p-3 text-left ring-1 transition-colors focus-visible:outline-none focus-visible:ring-2 ${scen === i ? "bg-green-50 ring-green-600" : "bg-white ring-border hover:bg-green-50"}`}>
+              <span className="block text-sm font-semibold">{t(`${s.key}Name` as keyof typeof T, lang)}</span>
+              <span className="block text-lg font-bold tabular-nums text-green-800">≈ ${s.usd} <span className="text-xs font-normal text-gray-600">{t("perMonth", lang)}</span></span>
+              <span className="block text-xs text-gray-600">{t(`${s.key}Desc` as keyof typeof T, lang)}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-3 text-xs text-gray-600">{t("costNote", lang)}</p>
+        <p className="mt-1 text-xs font-medium text-gray-800">{t("costNotIncluded", lang)}</p>
+        <p className="mt-1 text-xs text-gray-600">
+          {t("sourcesLabel", lang)}{" "}
+          <a href="https://vercel.com/docs/plans/pro-plan" target="_blank" rel="noopener noreferrer" className="text-green-700 underline">Vercel</a>,{" "}
+          <a href="https://neon.com/pricing" target="_blank" rel="noopener noreferrer" className="text-green-700 underline">Neon</a>
+        </p>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="space-y-4">
           <Range id="v-stores" label={t("stores", lang)} hint={t("storesHint", lang)} value={stores} min={0} max={300} step={1} onChange={setStores} show={String(stores)} />
@@ -298,12 +356,7 @@ export function VelaCalculator({ lang }: { lang: Lang }) {
             ))}
           </div>
           <Range id="v-ad" label={t("adPerStore", lang)} hint={t("adHint", lang)} value={ad} min={0} max={2000} step={10} onChange={setAd} show={eur(ad)} />
-          <details className="rounded-xl border p-3">
-            <summary className="min-h-6 cursor-pointer text-sm font-semibold">{t("more", lang)}</summary>
-            <div className="mt-3">
-              <Range id="v-cost" label={t("runCost", lang)} hint={t("runCostHint", lang)} value={cost} min={0} max={50000} step={500} onChange={setCost} show={eur(cost)} />
-            </div>
-          </details>
+          <Range id="v-other" label={t("otherCosts", lang)} hint={t("otherCostsHint", lang)} value={other} min={0} max={30000} step={250} onChange={setOther} show={eur(other)} />
           <p className="text-xs text-gray-600">{t("velaNote", lang)}</p>
         </div>
         <div className="space-y-3 self-start" aria-live="polite">
@@ -313,7 +366,12 @@ export function VelaCalculator({ lang }: { lang: Lang }) {
             <Out label={t("fromAds", lang)} value={eur(fromAds)} />
           </div>
           <Out label={t("arr", lang)} value={eur(mrr * 12)} />
-          <Out label={t("breakeven", lang)} value={stores ? String(breakeven) : t("noPaying", lang)} hint={`${t("runCost", lang)}: ${eur(cost)}`} />
+          <Out label={t("totalCost", lang)} value={eur(cost)} hint={`${t("costTotalLabel", lang)} ≈ ${eur(infra)} + ${t("otherShort", lang)} ${eur(other)}`} />
+          <div className="rounded-xl bg-green-50 p-3 ring-1 ring-green-200">
+            <p className="text-xs text-gray-600">{t("breakeven", lang)}</p>
+            <p className="font-semibold text-green-900">{line}</p>
+            <p className="mt-1 text-xs text-gray-600">{t("breakevenWhy", lang)}</p>
+          </div>
         </div>
       </div>
     </div>
