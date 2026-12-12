@@ -105,10 +105,31 @@ export default function ShareListPage() {
         if (d?.ok && d.isOwner) {
           setToken(last.token)
           setCollaborativeEditing(d.list.editable)
+          // Links created before My Lists support have no copy yet: add it now
+          ensureSavedCopy(last.token, d.list.items)
         } else localStorage.removeItem("vela-last-share")
       })
       .catch(() => {})
   }, [isAuthenticated])
+
+  /** Keep a copy of a shared list in My Lists, linked to the shared one by its token */
+  const ensureSavedCopy = (shareToken: string, items: typeof shoppingList) => {
+    const app = useAppStore.getState()
+    if (app.savedLists.some((l) => l.shareToken === shareToken)) return
+    useAppStore.setState({
+      savedLists: [
+        ...app.savedLists,
+        {
+          id: `list-${Date.now()}`,
+          name: `Shared list · ${new Date().toLocaleDateString("en-GB")}`,
+          createdAt: new Date().toISOString(),
+          items: items.map((i) => ({ ...i })),
+          isSelfPurchase: true,
+          shareToken,
+        },
+      ],
+    })
+  }
 
   const fail = (description = "Something went wrong. Please try again.") =>
     toast({ title: "Could not complete this", description, variant: "destructive" })
@@ -143,22 +164,7 @@ export default function ShareListPage() {
     localStorage.setItem("vela-last-share", JSON.stringify({ token: data.token, editable: collaborativeEditing }))
     setToken(data.token)
     // The list is now waiting for others, so keep a copy in My Lists (it stays linked to the shared copy)
-    const app = useAppStore.getState()
-    if (!app.savedLists.some((l) => l.shareToken === data.token)) {
-      useAppStore.setState({
-        savedLists: [
-          ...app.savedLists,
-          {
-            id: `list-${Date.now()}`,
-            name: `Shared list · ${new Date().toLocaleDateString("en-GB")}`,
-            createdAt: new Date().toISOString(),
-            items: shoppingList.map((i) => ({ ...i, purchased: false })),
-            isSelfPurchase: true,
-            shareToken: data.token,
-          },
-        ],
-      })
-    }
+    ensureSavedCopy(data.token, shoppingList.map((i) => ({ ...i, purchased: false })))
     toast({ title: "Saved in My Lists", description: "This list is also in My Lists, where you can follow changes and tick items off." })
   }
 
