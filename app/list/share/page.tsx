@@ -85,6 +85,8 @@ export default function ShareListPage() {
   const { isAuthenticated } = useAuthStore()
   const [token, setToken] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [sharedItems, setSharedItems] = useState<typeof shoppingList | null>(null)
+  const savedLists = useAppStore((s) => s.savedLists)
   const shareUrl = token && typeof window !== "undefined" ? `${window.location.origin}/shared/${token}` : null
 
   const stored = () => {
@@ -106,7 +108,7 @@ export default function ShareListPage() {
           setToken(last.token)
           setCollaborativeEditing(d.list.editable)
           // Links created before My Lists support have no copy yet: add it now
-          ensureSavedCopy(last.token, d.list.items)
+          setSharedItems(d.list.items)
         } else localStorage.removeItem("vela-last-share")
       })
       .catch(() => {})
@@ -130,6 +132,12 @@ export default function ShareListPage() {
       ],
     })
   }
+
+  // The account sync can replace the saved lists after this page loads, so (re)add the copy whenever it is missing
+  useEffect(() => {
+    if (token && sharedItems && !savedLists.some((l) => l.shareToken === token)) ensureSavedCopy(token, sharedItems)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, sharedItems, savedLists])
 
   const fail = (description = "Something went wrong. Please try again.") =>
     toast({ title: "Could not complete this", description, variant: "destructive" })
@@ -164,7 +172,7 @@ export default function ShareListPage() {
     localStorage.setItem("vela-last-share", JSON.stringify({ token: data.token, editable: collaborativeEditing }))
     setToken(data.token)
     // The list is now waiting for others, so keep a copy in My Lists (it stays linked to the shared copy)
-    ensureSavedCopy(data.token, shoppingList.map((i) => ({ ...i, purchased: false })))
+    setSharedItems(shoppingList.map((i) => ({ ...i, purchased: false })))
     toast({ title: "Saved in My Lists", description: "This list is also in My Lists, where you can follow changes and tick items off." })
   }
 
