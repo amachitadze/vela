@@ -136,7 +136,7 @@ export default function RootLayout({
       </head>
       <body className={`${inter.variable} ${notoGeorgian.variable} font-sans`}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
-          <div className="flex min-h-screen flex-col">
+          <div className="app-shell flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">
               <CatalogProvider>{children}</CatalogProvider>

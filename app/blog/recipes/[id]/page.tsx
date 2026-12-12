@@ -35,6 +35,7 @@ import { useAuthStore } from "@/lib/auth-store"
 import { useTranslation } from "@/lib/translations"
 import { useAppStore } from "@/lib/store"
 import RecipeShopPanel from "@/components/recipe-shop-panel"
+import PrintDocument from "@/components/print-document"
 
 // Mock recipe data
 const mockRecipes = [
@@ -386,6 +387,64 @@ export default function RecipePage() {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
+      <PrintDocument
+        title={recipe.title}
+        subtitle={[
+          recipe.totalTime ? `${recipe.totalTime} min` : null,
+          recipe.difficulty,
+          recipe.servings ? `${recipe.servings} servings` : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+        note="Recipe from Vela. Ingredient amounts and times are as given by the recipe's author."
+      >
+        {recipe.description && <p className="mb-4">{recipe.description}</p>}
+        <section className="mb-5 break-inside-avoid">
+          <h2 className="mb-2 border-b pb-1 text-[13pt] font-bold">
+            {recipe.servings ? `Ingredients (${recipe.servings} servings)` : "Ingredients"}
+          </h2>
+          <ul className="columns-2 gap-8">
+            {recipe.ingredients.map((ingredient: string, index: number) => (
+              <li key={index} className="mb-1 flex items-start gap-2 break-inside-avoid">
+                <span className="mt-[3px] inline-block h-3 w-3 shrink-0 border border-black" />
+                <span>{ingredient}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="mb-5">
+          <h2 className="mb-2 border-b pb-1 text-[13pt] font-bold">Method</h2>
+          <ol className="space-y-2">
+            {recipe.instructions.map((instruction: string, index: number) => (
+              <li key={index} className="flex gap-3 break-inside-avoid">
+                <span className="w-5 shrink-0 font-bold">{index + 1}.</span>
+                <span>{instruction}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        {recipe.tips && recipe.tips.length > 0 && (
+          <section className="mb-5 break-inside-avoid">
+            <h2 className="mb-2 border-b pb-1 text-[13pt] font-bold">Tips</h2>
+            <ul className="list-disc space-y-1 pl-5">
+              {recipe.tips.map((tip: string, index: number) => (
+                <li key={index}>{tip}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {recipe.nutritionInfo && (
+          <section className="break-inside-avoid">
+            <h2 className="mb-2 border-b pb-1 text-[13pt] font-bold">Nutrition</h2>
+            <p>
+              {recipe.nutritionInfo.calories} kcal · fat {recipe.nutritionInfo.fat} g · carbs {recipe.nutritionInfo.carbs} g · protein{" "}
+              {recipe.nutritionInfo.protein} g · fibre {recipe.nutritionInfo.fiber} g · sugar {recipe.nutritionInfo.sugar} g
+            </p>
+          </section>
+        )}
+        {recipe.sourceUrl && <p className="mt-4 text-[9pt] text-neutral-700">Original recipe: {recipe.sourceUrl}</p>}
+      </PrintDocument>
+
       <Link href="/blog" className="mb-6 inline-flex items-center rounded-full pr-3 text-muted-foreground hover:text-foreground">
         <ArrowLeft className="mr-2 h-4 w-4" />
         {t ? t("common.back") : "Back to blog"}

@@ -28,6 +28,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { useToast } from "@/components/ui/use-toast"
+import PrintDocument from "@/components/print-document"
+
+const STATUS_TEXT: Record<string, string> = {
+  delivered: "Delivered",
+  processing: "Processing",
+  cancelled: "Cancelled",
+  "self-purchased": "Completed",
+}
 
 // Mock orders for demonstration
 const mockOrders = [
@@ -266,6 +274,79 @@ export default function OrderDetailsPage() {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
+      <PrintDocument
+        title={isSelfPurchased ? order.name : `Order #${order.id.split("-")[1]}`}
+        subtitle={`${format(new Date(order.date), "MMMM d, yyyy")} · ${STATUS_TEXT[order.status] ?? "Pending"}`}
+        note="Sample order from the Vela demo. Prices are indicative."
+      >
+        <table className="mb-4 w-full border-collapse text-[10.5pt]">
+          <thead>
+            <tr className="border-b-2 border-black text-left">
+              <th className="py-1.5 pr-2">Item</th>
+              <th className="py-1.5 pr-2">Store</th>
+              <th className="py-1.5 pr-2 text-center">Qty</th>
+              <th className="py-1.5 pr-2 text-right">Price</th>
+              <th className="py-1.5 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item: any) => {
+              const unit = item.price || (item.prices && item.prices[0]?.price) || 0
+              return (
+                <tr key={item.id} className="border-b break-inside-avoid">
+                  <td className="py-1.5 pr-2">{item.name}</td>
+                  <td className="py-1.5 pr-2">{item.selectedStore}</td>
+                  <td className="py-1.5 pr-2 text-center">{item.quantity}</td>
+                  <td className="py-1.5 pr-2 text-right">€{unit.toFixed(2)}</td>
+                  <td className="py-1.5 text-right">€{(unit * item.quantity).toFixed(2)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+          <tfoot>
+            {!isSelfPurchased && (
+              <tr>
+                <td colSpan={4} className="pt-2 text-right">Delivery</td>
+                <td className="pt-2 text-right">€0.00</td>
+              </tr>
+            )}
+            <tr className="font-bold">
+              <td colSpan={4} className="pt-2 text-right">Total</td>
+              <td className="pt-2 text-right">€{order.total.toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        {!isSelfPurchased && order.deliveryDetails && (
+          <section className="mb-4 break-inside-avoid">
+            <h2 className="mb-1 border-b pb-1 text-[12pt] font-bold">Delivery</h2>
+            <p>
+              {order.deliveryDetails.deliveryService === "store-pickup"
+                ? `Store pickup from ${order.items[0].selectedStore}`
+                : `Delivery via ${order.deliveryDetails.deliveryService}`}
+              {" · "}
+              {format(new Date(order.deliveryDetails.deliveryTime), "MMMM d, yyyy 'at' h:mm a")}
+            </p>
+            <p>
+              {order.deliveryDetails.name}, {order.deliveryDetails.phone}
+            </p>
+            <p>
+              {order.deliveryDetails.address}, {order.deliveryDetails.postalCode} {order.deliveryDetails.city}
+            </p>
+            {order.deliveryDetails.instructions && <p>Note: {order.deliveryDetails.instructions}</p>}
+          </section>
+        )}
+
+        {isSelfPurchased && (
+          <section className="mb-4 break-inside-avoid">
+            <h2 className="mb-1 border-b pb-1 text-[12pt] font-bold">Shopping details</h2>
+            <p>Self-purchased at various stores.</p>
+            {order.completedAt && <p>Completed on {format(new Date(order.completedAt), "MMMM d, yyyy 'at' h:mm a")}</p>}
+            {order.notes && <p>Notes: {order.notes}</p>}
+          </section>
+        )}
+      </PrintDocument>
+
       <Link href="/orders" className="inline-flex items-center text-muted-foreground hover:text-foreground mb-6">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Back to orders
