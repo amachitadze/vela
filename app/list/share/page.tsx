@@ -12,6 +12,7 @@ import {
   FileText,
   Users,
   Loader2,
+  Upload,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -117,6 +118,8 @@ export default function ShareListPage() {
     setBusy(true)
     await fetch(`/api/shared-lists/${token}`, { method: "DELETE" }).catch(() => null)
     localStorage.removeItem("vela-last-share")
+    const app = useAppStore.getState()
+    useAppStore.setState({ savedLists: app.savedLists.map((l) => (l.shareToken === token ? { ...l, shareToken: undefined } : l)) })
     setToken(null)
     setBusy(false)
   }
@@ -139,6 +142,24 @@ export default function ShareListPage() {
     const data = await res.json()
     localStorage.setItem("vela-last-share", JSON.stringify({ token: data.token, editable: collaborativeEditing }))
     setToken(data.token)
+    // The list is now waiting for others, so keep a copy in My Lists (it stays linked to the shared copy)
+    const app = useAppStore.getState()
+    if (!app.savedLists.some((l) => l.shareToken === data.token)) {
+      useAppStore.setState({
+        savedLists: [
+          ...app.savedLists,
+          {
+            id: `list-${Date.now()}`,
+            name: `Shared list · ${new Date().toLocaleDateString("en-GB")}`,
+            createdAt: new Date().toISOString(),
+            items: shoppingList.map((i) => ({ ...i, purchased: false })),
+            isSelfPurchase: true,
+            shareToken: data.token,
+          },
+        ],
+      })
+    }
+    toast({ title: "Saved in My Lists", description: "This list is also in My Lists, where you can follow changes and tick items off." })
   }
 
   const updateLink = async () => {
@@ -151,6 +172,10 @@ export default function ShareListPage() {
     }).catch(() => null)
     setBusy(false)
     if (!res || !res.ok) return fail()
+    const app = useAppStore.getState()
+    useAppStore.setState({
+      savedLists: app.savedLists.map((l) => (l.shareToken === token ? { ...l, items: shoppingList.map((i) => ({ ...i })) } : l)),
+    })
     toast({ title: "Shared list updated", description: "People with the link now see your latest list." })
   }
 
@@ -176,6 +201,45 @@ export default function ShareListPage() {
     a.download = filename
     a.click()
     URL.revokeObjectURL(url)
+  }
+
+  const importFile = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      const data = JSON.parse(await file.text())
+      const incoming: any[] = Array.isArray(data) ? data : data?.items
+      const valid = (incoming ?? []).filter(
+        (i) => i && typeof i.productId === "string" && typeof i.name === "string" && Array.isArray(i.prices) && Number.isFinite(i.quantity),
+      )
+      if (valid.length === 0) throw new Error("no items")
+      const mine = useAppStore.getState().shoppingList
+      const merged = mine.map((m) => ({ ...m }))
+      let added = 0
+      for (const i of valid) {
+        const existing = merged.find((m) => m.productId === i.productId)
+        const qty = Math.min(99, Math.max(1, Math.round(i.quantity)))
+        if (existing) existing.quantity = Math.min(99, existing.quantity + qty)
+        else {
+          merged.push({
+            id: `${i.productId}-${Date.now()}-${added}`,
+            productId: i.productId,
+            name: i.name.slice(0, 200),
+            image: typeof i.image === "string" ? i.image : "",
+            quantity: qty,
+            selectedStore: typeof i.selectedStore === "string" ? i.selectedStore : "",
+            prices: i.prices
+              .filter((p: any) => p && typeof p.store === "string" && Number.isFinite(p.price))
+              .map((p: any) => ({ store: p.store, price: p.price, ...(Number.isFinite(p.originalPrice) ? { originalPrice: p.originalPrice } : {}) })),
+            purchased: false,
+          })
+        }
+        added++
+      }
+      useAppStore.setState({ shoppingList: merged })
+      toast({ title: "List imported", description: `${added} item${added === 1 ? "" : "s"} added to your shopping list.` })
+    } catch {
+      toast({ title: "Could not import", description: "Choose a JSON file exported from Vela.", variant: "destructive" })
+    }
   }
 
   const exportList = (format: "json" | "csv") => {
@@ -308,6 +372,12 @@ export default function ShareListPage() {
                         Stop sharing
                       </Button>
                     </div>
+                    <Button asChild variant="outline" className="w-full">
+                      <Link href="/saved-lists">
+                        <FileText className="mr-2 h-4 w-4" />
+                        This list is also in My Lists — open My Lists
+                      </Link>
+                    </Button>
                     <p className="text-sm text-muted-foreground">
                       The link works for 30 days. The shared copy does not change when you edit your own list, so press “Update” to send your latest changes.
                     </p>
@@ -361,7 +431,7 @@ export default function ShareListPage() {
             <Card>
               <CardHeader>
                 <CardTitle>Export Shopping List</CardTitle>
-                <CardDescription>Download your shopping list in different formats</CardDescription>
+                <CardDescription>Download your shopping list, or bring a saved one back</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -384,6 +454,29 @@ export default function ShareListPage() {
                     </div>
                   </div>
                   <Button variant="outline" onClick={() => exportList("csv")} disabled={shoppingList.length === 0}>Download</Button>
+                </div>
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center">
+                    <Upload className="h-6 w-6 mr-3 text-orange-500" />
+                    <div>
+                      <h3 className="font-medium">Import from JSON</h3>
+                      <p className="text-sm text-muted-foreground">Add items from a Vela JSON file to your current list</p>
+                    </div>
+                  </div>
+                  <Button variant="outline" onClick={() => document.getElementById("import-json")?.click()}>
+                    Choose file
+                  </Button>
+                  <input
+                    id="import-json"
+                    type="file"
+                    accept="application/json,.json"
+                    className="sr-only"
+                    aria-label="Choose a JSON file to import"
+                    onChange={(e) => {
+                      importFile(e.target.files?.[0])
+                      e.target.value = ""
+                    }}
+                  />
                 </div>
               </CardContent>
             </Card>

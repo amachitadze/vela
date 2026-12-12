@@ -216,7 +216,7 @@ export async function updateProfile(id: string, p: { name: string; phone: string
 // ---- per-user app data (lists, favourites, …) ----
 
 export const USER_STATE_KEYS = [
-  "shoppingList", "savedLists", "favorites", "savedRecipes", "searchHistory", "deliveryDetails", "loyaltyCards",
+  "shoppingList", "savedLists", "orders", "favorites", "savedRecipes", "searchHistory", "deliveryDetails", "loyaltyCards",
 ] as const
 export type UserStateKey = (typeof USER_STATE_KEYS)[number]
 

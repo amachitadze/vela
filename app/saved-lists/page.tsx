@@ -2,7 +2,7 @@
 
 import { Label } from "@/components/ui/label"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -22,6 +22,7 @@ import {
   Undo2,
   ChevronDown,
   Minus,
+  Users,
 } from "lucide-react"
 import { Textarea } from "@/components/ui/textarea"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -53,6 +54,33 @@ export default function SavedListsPage() {
   const { toast } = useToast()
   const [listToDelete, setListToDelete] = useState<string | null>(null)
   const [activeList, setActiveList] = useState<string | null>(null)
+
+  // Lists shared by link live on the server too: pull what others changed, and notice links that ended
+  const sharedKey = savedLists.map((l) => l.shareToken ?? "").join("|")
+  useEffect(() => {
+    const check = async () => {
+      for (const l of useAppStore.getState().savedLists) {
+        if (!l.shareToken) continue
+        const res = await fetch(`/api/shared-lists/${l.shareToken}`, { cache: "no-store" }).catch(() => null)
+        if (!res) continue
+        if (res.status === 404) {
+          updateSavedList(l.id, { shareToken: undefined })
+          continue
+        }
+        if (!res.ok) continue
+        const { list } = await res.json()
+        if (JSON.stringify(list.items) !== JSON.stringify(l.items)) updateSavedList(l.id, { items: list.items })
+      }
+    }
+    check()
+    const id = setInterval(() => document.visibilityState === "visible" && check(), 8000)
+    return () => clearInterval(id)
+  }, [sharedKey, updateSavedList])
+
+  const pushShared = (token: string | undefined, items: unknown) => {
+    if (!token) return
+    fetch(`/api/shared-lists/${token}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) }).catch(() => {})
+  }
 
   const handleDeleteList = () => {
     if (listToDelete) {
@@ -91,6 +119,7 @@ export default function SavedListsPage() {
       updateSavedList(listId, {
         items: updatedItems,
       })
+      pushShared(list.shareToken, updatedItems)
 
       // Check if all items are purchased
       const allPurchased = updatedItems.every((item) => item.purchased)
@@ -104,9 +133,12 @@ export default function SavedListsPage() {
           }, 0),
           status: "delivered",
           isSelfPurchase: true,
+          name: list.name,
+          completedAt: new Date().toISOString(),
         })
 
-        // Delete the list
+        // Shopping is done: stop sharing and delete the list
+        if (list.shareToken) fetch(`/api/shared-lists/${list.shareToken}`, { method: "DELETE" }).catch(() => {})
         deleteSavedList(listId)
 
         toast({
@@ -176,7 +208,14 @@ export default function SavedListsPage() {
               return (
                 <Card key={list.id} className="overflow-hidden rounded-2xl transition-shadow hover:shadow-card-hover">
                   <CardHeader>
-                    <CardTitle>{list.name}</CardTitle>
+                    <CardTitle className="flex items-center justify-between gap-2">
+                      {list.name}
+                      {list.shareToken && (
+                        <span className="flex shrink-0 items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                          <Users className="h-3 w-3" aria-hidden="true" /> Shared
+                        </span>
+                      )}
+                    </CardTitle>
                     <CardDescription className="flex items-center gap-1">
                       <Calendar className="h-3 w-3" />
                       {format(new Date(list.createdAt), "MMM d, yyyy")}
@@ -200,6 +239,17 @@ export default function SavedListsPage() {
                       </div>
                       {stores.length > 0 && (
                         <div className="text-xs text-muted-foreground mt-2">Stores: {stores.join(", ")}</div>
+                      )}
+
+                      {list.shareToken && (
+                        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                          <Link href={`/shared/${list.shareToken}`} className="text-green-700 underline">
+                            Open shared link
+                          </Link>
+                          <Link href="/list/share" className="text-green-700 underline">
+                            Manage sharing
+                          </Link>
+                        </div>
                       )}
 
                       {isSelfPurchaseList && (

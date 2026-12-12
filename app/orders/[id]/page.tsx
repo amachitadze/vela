@@ -1,6 +1,5 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useParams, useRouter } from "next/navigation"
@@ -29,156 +28,15 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { useToast } from "@/components/ui/use-toast"
 import PrintDocument from "@/components/print-document"
+import { useAppStore } from "@/lib/store"
+import { usePersistHydrated } from "@/hooks/use-persist-hydrated"
 
 const STATUS_TEXT: Record<string, string> = {
-  delivered: "Delivered",
+  delivered: "Received",
   processing: "Processing",
   cancelled: "Cancelled",
   "self-purchased": "Completed",
 }
-
-// Mock orders for demonstration
-const mockOrders = [
-  {
-    id: "order-1",
-    date: "2023-04-15T10:30:00Z",
-    items: [
-      {
-        id: "1-1",
-        productId: "1",
-        name: "Olive Oil Extra Virgin",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Mercadona",
-        prices: [{ store: "Mercadona", price: 6.49 }],
-      },
-      {
-        id: "2-1",
-        productId: "2",
-        name: "Fresh Avocados (Pack of 4)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 2,
-        selectedStore: "Lidl",
-        prices: [{ store: "Lidl", price: 3.49 }],
-      },
-    ],
-    total: 13.47,
-    status: "delivered",
-    deliveryDetails: {
-      address: "Calle Gran Vía 1",
-      city: "Madrid",
-      postalCode: "28013",
-      instructions: "",
-      name: "Avtandil Machitadze",
-      phone: "+34 612345678",
-      deliveryService: "Glovo",
-      deliveryTime: "2023-04-15T14:00:00Z",
-    },
-  },
-  {
-    id: "order-2",
-    date: "2023-04-10T15:45:00Z",
-    items: [
-      {
-        id: "3-2",
-        productId: "3",
-        name: "Serrano Ham (100g)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Carrefour",
-        prices: [{ store: "Carrefour", price: 5.99 }],
-      },
-    ],
-    total: 5.99,
-    status: "processing",
-    deliveryDetails: {
-      address: "Calle Alcalá 45",
-      city: "Madrid",
-      postalCode: "28014",
-      instructions: "Leave at the door",
-      name: "Avtandil Machitadze",
-      phone: "+34 612345678",
-      deliveryService: "store-pickup",
-      deliveryTime: "2023-04-10T18:00:00Z",
-    },
-  },
-]
-
-// Mock self-purchased orders
-const mockSelfPurchased = [
-  {
-    id: "self-1",
-    name: "Weekly Groceries",
-    date: "2023-04-20T14:20:00Z",
-    items: [
-      {
-        id: "4-1",
-        productId: "4",
-        name: "Milk (1L)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 2,
-        selectedStore: "Mercadona",
-        price: 1.19,
-        purchased: true,
-      },
-      {
-        id: "5-1",
-        productId: "5",
-        name: "Bread",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Mercadona",
-        price: 0.89,
-        purchased: true,
-      },
-      {
-        id: "6-1",
-        productId: "6",
-        name: "Eggs (12)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Lidl",
-        price: 2.29,
-        purchased: true,
-      },
-    ],
-    total: 5.56,
-    status: "self-purchased",
-    notes: "Regular weekly shopping for essentials",
-    completedAt: "2023-04-20T15:45:00Z",
-  },
-  {
-    id: "self-2",
-    name: "Weekend Shopping",
-    date: "2023-04-18T11:15:00Z",
-    items: [
-      {
-        id: "7-2",
-        productId: "7",
-        name: "Chicken Breast (500g)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Carrefour",
-        price: 4.99,
-        purchased: true,
-      },
-      {
-        id: "8-2",
-        productId: "8",
-        name: "Potatoes (2kg)",
-        image: "/placeholder.svg?height=200&width=200",
-        quantity: 1,
-        selectedStore: "Carrefour",
-        price: 2.49,
-        purchased: true,
-      },
-    ],
-    total: 7.48,
-    status: "self-purchased",
-    notes: "Items for weekend dinner",
-    completedAt: "2023-04-18T12:30:00Z",
-  },
-]
 
 const getStatusBadge = (status: string, isSelfPurchase?: boolean) => {
   if (isSelfPurchase || status === "self-purchased") {
@@ -193,7 +51,7 @@ const getStatusBadge = (status: string, isSelfPurchase?: boolean) => {
     case "delivered":
       return (
         <Badge className="bg-green-100 text-green-700 hover:bg-green-200">
-          <CheckCircle className="h-3 w-3 mr-1" /> Delivered
+          <CheckCircle className="h-3 w-3 mr-1" /> Received
         </Badge>
       )
     case "processing":
@@ -221,40 +79,65 @@ export default function OrderDetailsPage() {
   const params = useParams()
   const router = useRouter()
   const { toast } = useToast()
-  const [order, setOrder] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
+  const orders = useAppStore((s) => s.orders)
+  const ready = usePersistHydrated(useAppStore)
+  const { updateOrderStatus } = useAppStore()
+  const stored = orders.find((o) => o.id === (params.id as string))
+  const loading = !ready
 
-  useEffect(() => {
-    // In a real app, we would fetch this from an API
-    const orderId = params.id as string
-    let foundOrder = null
-
-    // Check if it's a self-purchased order
-    if (orderId.startsWith("self-")) {
-      foundOrder = mockSelfPurchased.find((o) => o.id === orderId)
-    } else {
-      foundOrder = mockOrders.find((o) => o.id === orderId)
-    }
-
-    if (foundOrder) {
-      setOrder(foundOrder)
-    }
-
-    setLoading(false)
-  }, [params.id])
-
-  const handleDuplicateList = () => {
-    if (order) {
-      // In a real app, this would add items to the shopping list
-      toast({
-        title: "List duplicated",
-        description: "All items have been added to your shopping list",
-      })
-
-      router.push("/list")
-    }
+  // The page below was written for a simple view model: map the stored order onto it
+  const order: any = stored && {
+    ...stored,
+    name: stored.name || `Order #${stored.id.replace("order-", "").slice(-5)}`,
+    status: stored.isSelfPurchase ? "self-purchased" : stored.status,
+    items: stored.items.map((i) => ({
+      ...i,
+      price: i.prices.find((p) => p.store === i.selectedStore)?.price ?? (i.prices[0]?.price || 0),
+    })),
+    deliveryDetails: stored.isSelfPurchase
+      ? undefined
+      : {
+          name: "—",
+          phone: "—",
+          address: "—",
+          city: "",
+          postalCode: "",
+          instructions: "",
+          ...stored.deliveryDetails,
+          deliveryService:
+            stored.deliveryMethod === "store-pickup" || stored.deliveryDetails?.deliveryService === "store-pickup"
+              ? "store-pickup"
+              : "Vela delivery",
+          // a time slot text is not a date: fall back to the order date
+          deliveryTime: Number.isNaN(Date.parse(stored.deliveryDetails?.deliveryTime ?? "")) ? stored.date : stored.deliveryDetails!.deliveryTime,
+        },
   }
 
+  const handleDuplicateList = () => {
+    if (!order) return
+    const current = useAppStore.getState().shoppingList
+    const merged = [...current]
+    for (const item of stored!.items) {
+      const existing = merged.find((m) => m.productId === item.productId)
+      if (existing) existing.quantity = Math.min(99, existing.quantity + item.quantity)
+      else merged.push({ ...item, id: `${item.productId}-${Date.now()}`, purchased: false })
+    }
+    useAppStore.setState({ shoppingList: merged.map((m) => ({ ...m })) })
+    toast({
+      title: "List duplicated",
+      description: "All items have been added to your shopping list",
+    })
+    router.push("/list")
+  }
+
+  const markReceived = () => {
+    updateOrderStatus(order.id, "delivered")
+    toast({ title: "Order received", description: "The order was moved to Received." })
+  }
+  const cancelOrder = () => {
+    updateOrderStatus(order.id, "cancelled")
+    toast({ title: "Order cancelled", description: "The order was moved to Cancelled." })
+  }
   if (loading) {
     return <div className="container mx-auto px-4 py-6 sm:py-8">Loading...</div>
   }
@@ -275,7 +158,7 @@ export default function OrderDetailsPage() {
   return (
     <div className="container mx-auto px-4 py-6 sm:py-8">
       <PrintDocument
-        title={isSelfPurchased ? order.name : `Order #${order.id.split("-")[1]}`}
+        title={isSelfPurchased ? order.name : order.name}
         subtitle={`${format(new Date(order.date), "MMMM d, yyyy")} · ${STATUS_TEXT[order.status] ?? "Pending"}`}
         note="Sample order from the Vela demo. Prices are indicative."
       >
@@ -357,7 +240,7 @@ export default function OrderDetailsPage() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl flex items-center gap-2">
               <ShoppingBag className="h-8 w-8" />
-              {isSelfPurchased ? order.name : `Order #${order.id.split("-")[1]}`}
+              {isSelfPurchased ? order.name : order.name}
             </h1>
             <div className="flex items-center gap-2 text-muted-foreground mt-1">
               <Calendar className="h-4 w-4" />
@@ -511,6 +394,18 @@ export default function OrderDetailsPage() {
             </Card>
 
             <div className="mt-4 space-y-2">
+              {order.status === "processing" || order.status === "pending" ? (
+                <>
+                  <Button className="w-full bg-green-600 hover:bg-green-700" onClick={markReceived}>
+                    <CheckCircle className="mr-2 h-4 w-4" />
+                    Mark as received
+                  </Button>
+                  <Button variant="outline" className="w-full text-red-600" onClick={cancelOrder}>
+                    <XCircle className="mr-2 h-4 w-4" />
+                    Cancel order
+                  </Button>
+                </>
+              ) : null}
               <Button
                 variant="outline"
                 className="w-full flex items-center justify-center gap-2"
@@ -537,7 +432,7 @@ export default function OrderDetailsPage() {
                   if (navigator.share) {
                     navigator
                       .share({
-                        title: isSelfPurchased ? order.name : `Order ${order.id.split("-")[1]}`,
+                        title: isSelfPurchased ? order.name : order.name,
                         text: `Check out my ${isSelfPurchased ? "shopping list" : "order"} with ${order.items.length} items totaling €${order.total.toFixed(2)}`,
                         url: window.location.href,
                       })
