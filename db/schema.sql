@@ -218,4 +218,21 @@ CREATE TABLE IF NOT EXISTS store_locations (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS store_locations_store_idx ON store_locations (store_id)
+CREATE INDEX IF NOT EXISTS store_locations_store_idx ON store_locations (store_id);
+
+-- ===== Shared shopping lists (link / QR) =====
+-- A snapshot of a user's list behind a random token. 'editable' lets other signed-in users change it.
+CREATE TABLE IF NOT EXISTS shared_lists (
+  token       TEXT PRIMARY KEY,
+  owner_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  owner_name  TEXT NOT NULL,
+  name        TEXT NOT NULL DEFAULT 'Shopping list',
+  items       JSONB NOT NULL DEFAULT '[]',
+  editable    BOOLEAN NOT NULL DEFAULT false,
+  expires_at  TIMESTAMPTZ NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_by  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS shared_lists_owner_idx ON shared_lists (owner_id)
